@@ -5,9 +5,17 @@ import {
   FEATURE_KEYWORD_SET,
   type FeatureKeyword,
 } from "../domain/keywords";
-import type { EventType } from "../domain/types";
-import { collectReferencedFacts } from "./evaluate";
-import { computeBuiltInFact, type FactContext } from "./facts";
+import {
+  type EventType,
+  MONEY_OUT_TYPES,
+  type ValidatedEvent,
+} from "../domain/types";
+import { collectReferencedFacts, readEventPath } from "./evaluate";
+import {
+  computeBuiltInFact,
+  type FactContext,
+  type HistoryEntry,
+} from "./facts";
 
 type GroupKey =
   | "account_id"
@@ -34,12 +42,6 @@ interface FeatureSpec {
   lastField?: "memo" | "method" | "new_device_id";
 }
 
-const OUTGOING_TYPES: ReadonlySet<EventType> = new Set([
-  "TRANSFER",
-  "MFS_CASHOUT",
-  "CARD_TXN",
-  "BILL_PAY",
-]);
 const TRANSFER_ONLY: ReadonlySet<EventType> = new Set(["TRANSFER"]);
 const MFS_ONLY: ReadonlySet<EventType> = new Set(["MFS_CASHOUT"]);
 const CARD_ONLY: ReadonlySet<EventType> = new Set(["CARD_TXN"]);
@@ -234,7 +236,7 @@ export const FEATURE_SPECS: Readonly<Record<FeatureKeyword, FeatureSpec>> = {
     "customer.id",
     "success_login",
   ),
-  "f.mins_since_out": minsSinceSpec(OUTGOING_TYPES, "account_id"),
+  "f.mins_since_out": minsSinceSpec(MONEY_OUT_TYPES, "account_id"),
   "f.mins_since_reset": minsSinceSpec(PASSWORD_RESET_ONLY, "customer.id"),
   "f.mins_since_sim_swap": minsSinceSpec(SIM_SWAP_ONLY, "customer.id"),
   "f.new_device": lastFieldSpec(
@@ -242,12 +244,12 @@ export const FEATURE_SPECS: Readonly<Record<FeatureKeyword, FeatureSpec>> = {
     "customer.id",
     "new_device_id",
   ),
-  "f.out_cnt_60m": countSpec(OUTGOING_TYPES, "account_id", 60),
-  "f.out_count_10m": countSpec(OUTGOING_TYPES, "account_id", 10),
-  "f.out_count_15m": countSpec(OUTGOING_TYPES, "account_id", 15),
-  "f.out_count_20m": countSpec(OUTGOING_TYPES, "account_id", 20),
-  "f.out_count_25m": countSpec(OUTGOING_TYPES, "account_id", 25),
-  "f.out_count_30m": countSpec(OUTGOING_TYPES, "account_id", 30),
+  "f.out_cnt_60m": countSpec(MONEY_OUT_TYPES, "account_id", 60),
+  "f.out_count_10m": countSpec(MONEY_OUT_TYPES, "account_id", 10),
+  "f.out_count_15m": countSpec(MONEY_OUT_TYPES, "account_id", 15),
+  "f.out_count_20m": countSpec(MONEY_OUT_TYPES, "account_id", 20),
+  "f.out_count_25m": countSpec(MONEY_OUT_TYPES, "account_id", 25),
+  "f.out_count_30m": countSpec(MONEY_OUT_TYPES, "account_id", 30),
   "f.out_new_sum_90m": sumSpec(
     TRANSFER_ONLY,
     "account_id",
@@ -255,11 +257,11 @@ export const FEATURE_SPECS: Readonly<Record<FeatureKeyword, FeatureSpec>> = {
     false,
     "cp_first_seen_null",
   ),
-  "f.out_sum_30m_inc": sumSpec(OUTGOING_TYPES, "account_id", 30, true),
-  "f.out_sum_15m": sumSpec(OUTGOING_TYPES, "account_id", 15, false),
-  "f.out_sum_30m": sumSpec(OUTGOING_TYPES, "account_id", 30, false),
-  "f.out_sum_60m": sumSpec(OUTGOING_TYPES, "account_id", 60, false),
-  "f.out_sum_90m": sumSpec(OUTGOING_TYPES, "account_id", 90, false),
+  "f.out_sum_30m_inc": sumSpec(MONEY_OUT_TYPES, "account_id", 30, true),
+  "f.out_sum_15m": sumSpec(MONEY_OUT_TYPES, "account_id", 15, false),
+  "f.out_sum_30m": sumSpec(MONEY_OUT_TYPES, "account_id", 30, false),
+  "f.out_sum_60m": sumSpec(MONEY_OUT_TYPES, "account_id", 60, false),
+  "f.out_sum_90m": sumSpec(MONEY_OUT_TYPES, "account_id", 90, false),
   "f.payers_60m": distinctSpec(
     TRANSFER_ONLY,
     "counterparty.account_id",
@@ -285,48 +287,41 @@ export const FEATURE_SPECS: Readonly<Record<FeatureKeyword, FeatureSpec>> = {
   "f.tr_max_60m": maxSpec(TRANSFER_ONLY, "account_id", 60, false),
 };
 
-function readRawPath(raw: Record<string, unknown>, path: string): unknown {
-  const parts = path.split(".");
-  let cur: unknown = raw;
-  for (const part of parts) {
-    if (typeof cur !== "object" || cur === null || Array.isArray(cur)) {
-      return undefined;
-    }
-    const rec = cur as Record<string, unknown>;
-    if (!Object.hasOwn(rec, part)) return undefined;
-    cur = rec[part];
-  }
-  return cur === undefined || cur === null ? undefined : cur;
-}
-
-function readGroupKey(raw: Record<string, unknown>, key: GroupKey): unknown {
-  return readRawPath(raw, key);
-}
-
-function matchesFilter(
-  raw: Record<string, unknown>,
-  type: EventType,
-  filter?: FeatureFilter,
-): boolean {
+function matchesFilter(ev: ValidatedEvent, filter?: FeatureFilter): boolean {
   if (!filter) return true;
   switch (filter) {
     case "failed_login":
-      return type === "LOGIN" && raw.success === false;
+      return ev.type === "LOGIN" && ev.success === false;
     case "success_login":
-      return type === "LOGIN" && raw.success === true;
+      return ev.type === "LOGIN" && ev.success === true;
     case "amount_gte_10000":
-      return typeof raw.amount === "number" && raw.amount >= 10000;
+      return "amount" in ev && ev.amount >= 10000;
     case "amount_lte_100":
-      return typeof raw.amount === "number" && raw.amount <= 100;
-    case "cp_first_seen_null": {
-      const cp = raw.counterparty;
-      if (typeof cp !== "object" || cp === null || Array.isArray(cp)) {
-        return false;
-      }
-      const fs = (cp as Record<string, unknown>).first_seen;
-      return fs === null || fs === undefined;
+      return "amount" in ev && ev.amount <= 100;
+    case "cp_first_seen_null":
+      return ev.type === "TRANSFER" && ev.counterparty.first_seen === null;
+  }
+}
+
+function findLatestMatch(
+  history: readonly HistoryEntry[],
+  spec: FeatureSpec,
+  currentKey: unknown,
+): HistoryEntry | null {
+  for (let i = history.length - 1; i >= 0; i--) {
+    const h = history[i];
+    if (!spec.eventTypes.has(h.event.type)) continue;
+    if (!matchesFilter(h.event, spec.filter)) continue;
+    const pastKey = readEventPath(h.event, spec.groupKey);
+    if (
+      pastKey !== undefined &&
+      typeof pastKey === typeof currentKey &&
+      pastKey === currentKey
+    ) {
+      return h;
     }
   }
+  return null;
 }
 
 /** Compute one of the 49 features over the current event and history. */
@@ -335,51 +330,23 @@ export function computeFeature(
   ctx: FactContext,
 ): unknown {
   const spec = FEATURE_SPECS[keyword];
-  const currentKey = readGroupKey(ctx.rawEvent, spec.groupKey);
+  const currentKey = readEventPath(ctx.event, spec.groupKey);
   if (currentKey === undefined) {
     return null;
   }
 
-  const currentType = ctx.event.type;
   const currentEpoch = ctx.event.tsMeta.epochSec;
 
   if (spec.kind === "last_field") {
-    const fieldName = spec.lastField;
-    if (!fieldName) return null;
-    for (let i = ctx.history.length - 1; i >= 0; i--) {
-      const h = ctx.history[i];
-      if (!spec.eventTypes.has(h.event.type)) continue;
-      if (!matchesFilter(h.rawEvent, h.event.type, spec.filter)) continue;
-      const pastKey = readGroupKey(h.rawEvent, spec.groupKey);
-      if (
-        pastKey === undefined ||
-        typeof pastKey !== typeof currentKey ||
-        pastKey !== currentKey
-      ) {
-        continue;
-      }
-      const val = h.rawEvent[fieldName];
-      return val === undefined || val === null ? null : val;
-    }
-    return null;
+    if (!spec.lastField) return null;
+    const match = findLatestMatch(ctx.history, spec, currentKey);
+    if (!match) return null;
+    return readEventPath(match.event, spec.lastField) ?? null;
   }
 
   if (spec.kind === "mins_since") {
-    for (let i = ctx.history.length - 1; i >= 0; i--) {
-      const h = ctx.history[i];
-      if (!spec.eventTypes.has(h.event.type)) continue;
-      if (!matchesFilter(h.rawEvent, h.event.type, spec.filter)) continue;
-      const pastKey = readGroupKey(h.rawEvent, spec.groupKey);
-      if (
-        pastKey === undefined ||
-        typeof pastKey !== typeof currentKey ||
-        pastKey !== currentKey
-      ) {
-        continue;
-      }
-      return Math.floor((currentEpoch - h.tsEpochSec) / 60);
-    }
-    return null;
+    const match = findLatestMatch(ctx.history, spec, currentKey);
+    return match ? Math.floor((currentEpoch - match.tsEpochSec) / 60) : null;
   }
 
   const windowStart = currentEpoch - (spec.windowMinutes ?? 0) * 60;
@@ -389,15 +356,11 @@ export function computeFeature(
   let maxVal: number | null = null;
   const distinctValues = new Set<string>();
 
-  const visit = (
-    raw: Record<string, unknown>,
-    type: EventType,
-    tsEpoch: number,
-  ) => {
-    if (!spec.eventTypes.has(type)) return;
+  const visit = (ev: ValidatedEvent, tsEpoch: number) => {
+    if (!spec.eventTypes.has(ev.type)) return;
     if (tsEpoch < windowStart || tsEpoch > currentEpoch) return;
-    if (!matchesFilter(raw, type, spec.filter)) return;
-    const keyVal = readGroupKey(raw, spec.groupKey);
+    if (!matchesFilter(ev, spec.filter)) return;
+    const keyVal = readEventPath(ev, spec.groupKey);
     if (
       keyVal === undefined ||
       typeof keyVal !== typeof currentKey ||
@@ -411,20 +374,20 @@ export function computeFeature(
         count++;
         break;
       case "sum":
-        if (typeof raw.amount === "number") {
-          sum += raw.amount;
+        if ("amount" in ev) {
+          sum += ev.amount;
         }
         break;
       case "max":
-        if (typeof raw.amount === "number") {
-          if (maxVal === null || raw.amount > maxVal) {
-            maxVal = raw.amount;
+        if ("amount" in ev) {
+          if (maxVal === null || ev.amount > maxVal) {
+            maxVal = ev.amount;
           }
         }
         break;
       case "distinct": {
         if (!spec.distinctField) break;
-        const val = readRawPath(raw, spec.distinctField);
+        const val = readEventPath(ev, spec.distinctField);
         if (val !== undefined) {
           distinctValues.add(`${typeof val}:${String(val)}`);
         }
@@ -434,10 +397,10 @@ export function computeFeature(
   };
 
   for (const h of ctx.history) {
-    visit(h.rawEvent, h.event.type, h.tsEpochSec);
+    visit(h.event, h.tsEpochSec);
   }
   if (spec.includeCurrent) {
-    visit(ctx.rawEvent, currentType, currentEpoch);
+    visit(ctx.event, currentEpoch);
   }
 
   switch (spec.kind) {

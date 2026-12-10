@@ -153,7 +153,6 @@ export function hydrateSession(sql: SqlStorage): HydratedSession {
       seq: row.seq,
       tsEpochSec: row.ts_epoch,
       event: validated.value,
-      rawEvent,
     });
     if (validated.value.type === "TRANSFER") {
       state.transferPayeeBySeq.set(
@@ -276,7 +275,11 @@ export function persistEventCommit(
         "INSERT OR REPLACE INTO history (seq, ts_epoch, event_json) VALUES (?, ?, ?)",
         h.seq,
         h.tsEpochSec,
-        JSON.stringify(h.rawEvent),
+        JSON.stringify({
+          ...h.event,
+          tsMeta: undefined,
+          receivedAtMeta: undefined,
+        }),
       );
     }
 

@@ -1,16 +1,14 @@
 import type { BuiltInFactKeyword } from "../domain/keywords";
-import { MONEY_OUT_TYPES, type ValidatedEvent } from "../domain/types";
+import { isMoneyOutEvent, type ValidatedEvent } from "../domain/types";
 
 export interface HistoryEntry {
   seq: number;
   tsEpochSec: number;
   event: ValidatedEvent;
-  rawEvent: Record<string, unknown>;
 }
 
 export interface FactContext {
   event: ValidatedEvent;
-  rawEvent: Record<string, unknown>;
   availableBalanceBefore: number | null;
   fraudPayees: ReadonlySet<string>;
   history: readonly HistoryEntry[];
@@ -27,7 +25,7 @@ export function computeBuiltInFact(
   ctx: FactContext,
 ): unknown {
   const ev = ctx.event;
-  const isMoneyOut = MONEY_OUT_TYPES.has(ev.type);
+  const isMoneyOut = isMoneyOutEvent(ev);
 
   switch (keyword) {
     case "account.balance":
@@ -44,12 +42,7 @@ export function computeBuiltInFact(
     }
 
     case "txn.amount_pct_of_monthly_avg": {
-      if (
-        ev.type === "TRANSFER" ||
-        ev.type === "MFS_CASHOUT" ||
-        ev.type === "CARD_TXN" ||
-        ev.type === "BILL_PAY"
-      ) {
+      if (isMoneyOutEvent(ev)) {
         const denom = BigInt(Math.max(1, ev.customer.avg_monthly_out));
         return Number((BigInt(ev.amount) * 100n) / denom);
       }

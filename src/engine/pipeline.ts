@@ -2,9 +2,12 @@ import type { CompiledRuleset, CompileResult } from "../compiler/types";
 import {
   type DecideResponseBody,
   type DecideResult,
-  MONEY_IN_TYPES,
-  type MoneyOutEvent,
+  isMoneyInEvent,
+  isMoneyOutEvent,
+  type RawRuleset,
+  type ReasonCode,
   type SessionConfig,
+  type TransferEvent,
   type ValidatedEvent,
 } from "../domain/types";
 import { evaluateRuleset, resolveEventField } from "./evaluate";
@@ -60,6 +63,25 @@ export const PLAIN_ACK_BODY: DecideResponseBody = {
   actions: [],
 };
 
+function ackOutcome(commit: ProcessCommitHint): ProcessOutcome {
+  return {
+    result: { status: 200, body: PLAIN_ACK_BODY },
+    commit,
+  };
+}
+
+function emptyRuleset(rawRules: RawRuleset): CompiledRuleset {
+  return {
+    version: rawRules.version,
+    default: { ...rawRules.default },
+    rules: [],
+  };
+}
+
+function isInternalTransfer(event: ValidatedEvent): event is TransferEvent {
+  return event.type === "TRANSFER" && event.rail === "INTERNAL";
+}
+
 export function createInitialSessionState(): SessionState {
   return {
     initialized: false,
@@ -94,13 +116,11 @@ function buildMoneyExplanation(
 function appendHistory(
   state: SessionState,
   event: ValidatedEvent,
-  rawEvent: Record<string, unknown>,
 ): HistoryEntry {
   const entry: HistoryEntry = {
     seq: event.seq,
     tsEpochSec: event.tsMeta.epochSec,
     event,
-    rawEvent,
   };
   state.history.push(entry);
   if (event.type === "TRANSFER") {
@@ -121,7 +141,6 @@ function requireAccount(state: SessionState, accountId: string): AccountState {
 export function processEvent(
   state: SessionState,
   event: ValidatedEvent,
-  rawEvent: Record<string, unknown>,
   compileResult?: CompileResult,
 ): ProcessOutcome {
   const commit: ProcessCommitHint = {
@@ -148,11 +167,7 @@ export function processEvent(
     commit.resetAccounts = true;
 
     if (compileResult && !compileResult.ok) {
-      state.activeRuleset = {
-        version: event.config.rules.version,
-        default: { ...event.config.rules.default },
-        rules: [],
-      };
+      state.activeRuleset = emptyRuleset(event.config.rules);
       return {
         result: { status: 422, body: { error: "COMPILATION_FAILED" } },
         commit,
@@ -161,15 +176,8 @@ export function processEvent(
 
     state.activeRuleset = compileResult?.ok
       ? compileResult.ruleset
-      : {
-          version: event.config.rules.version,
-          default: { ...event.config.rules.default },
-          rules: [],
-        };
-    return {
-      result: { status: 200, body: PLAIN_ACK_BODY },
-      commit,
-    };
+      : emptyRuleset(event.config.rules);
+    return ackOutcome(commit);
   }
 
   if (event.type === "RULES_UPDATE") {
@@ -182,17 +190,11 @@ export function processEvent(
     if (compileResult?.ok) {
       state.activeRuleset = compileResult.ruleset;
     }
-    return {
-      result: { status: 200, body: PLAIN_ACK_BODY },
-      commit,
-    };
+    return ackOutcome(commit);
   }
 
   if (event.type === "SESSION_END") {
-    return {
-      result: { status: 200, body: PLAIN_ACK_BODY },
-      commit,
-    };
+    return ackOutcome(commit);
   }
 
   if (event.type === "ANALYST_VERDICT") {
@@ -227,33 +229,16 @@ export function processEvent(
       }
     }
 
-    commit.addedHistoryEntry = appendHistory(state, event, rawEvent);
-    return {
-      result: { status: 200, body: PLAIN_ACK_BODY },
-      commit,
-    };
+    commit.addedHistoryEntry = appendHistory(state, event);
+    return ackOutcome(commit);
   }
 
-  if (
-    event.type === "LOGIN" ||
-    event.type === "DEVICE_CHANGE" ||
-    event.type === "SIM_SWAP" ||
-    event.type === "PASSWORD_RESET" ||
-    event.type === "BENEFICIARY_ADD"
-  ) {
-    commit.addedHistoryEntry = appendHistory(state, event, rawEvent);
-    return {
-      result: { status: 200, body: PLAIN_ACK_BODY },
-      commit,
-    };
-  }
-
-  // Step 1: Money coming in (credited even into a frozen account, skips rules)
-  if (MONEY_IN_TYPES.has(event.type)) {
+  if (isMoneyInEvent(event)) {
+    // Step 1: Money coming in (credited even into a frozen account, skips rules)
     const account = requireAccount(state, event.account_id);
     account.balance += event.amount;
     commit.touchedAccountIds.push(account.accountId);
-    commit.addedHistoryEntry = appendHistory(state, event, rawEvent);
+    commit.addedHistoryEntry = appendHistory(state, event);
     return {
       result: {
         status: 200,
@@ -270,12 +255,16 @@ export function processEvent(
     };
   }
 
-  const moneyOut = event as MoneyOutEvent;
-  const account = requireAccount(state, moneyOut.account_id);
+  if (!isMoneyOutEvent(event)) {
+    commit.addedHistoryEntry = appendHistory(state, event);
+    return ackOutcome(commit);
+  }
+
+  const account = requireAccount(state, event.account_id);
 
   // Step 2: Frozen account
   if (account.frozen) {
-    commit.addedHistoryEntry = appendHistory(state, moneyOut, rawEvent);
+    commit.addedHistoryEntry = appendHistory(state, event);
     return {
       result: {
         status: 200,
@@ -285,7 +274,7 @@ export function processEvent(
           matched_rules: [],
           actions: [],
           balance_after: account.balance,
-          explanation: `DECLINE because account ${moneyOut.account_id} is frozen (ACCOUNT_FROZEN).`,
+          explanation: `DECLINE because account ${event.account_id} is frozen (ACCOUNT_FROZEN).`,
         },
       },
       commit,
@@ -293,8 +282,8 @@ export function processEvent(
   }
 
   // Step 3: Insufficient funds
-  if (account.balance < moneyOut.amount) {
-    commit.addedHistoryEntry = appendHistory(state, moneyOut, rawEvent);
+  if (account.balance < event.amount) {
+    commit.addedHistoryEntry = appendHistory(state, event);
     return {
       result: {
         status: 200,
@@ -304,7 +293,7 @@ export function processEvent(
           matched_rules: [],
           actions: [],
           balance_after: account.balance,
-          explanation: `DECLINE because available balance ${account.balance} is below ${moneyOut.amount} (INSUFFICIENT_FUNDS).`,
+          explanation: `DECLINE because available balance ${account.balance} is below ${event.amount} (INSUFFICIENT_FUNDS).`,
         },
       },
       commit,
@@ -320,27 +309,28 @@ export function processEvent(
     );
   }
   const facts = computeFactsForEvent(ruleset, {
-    event: moneyOut,
-    rawEvent,
+    event,
     availableBalanceBefore: account.balance,
     fraudPayees: state.fraudPayees,
     history: state.history,
   });
 
-  const evalResult = evaluateRuleset(ruleset, (name) =>
-    name.startsWith("event.") ? resolveEventField(rawEvent, name) : facts[name],
-  );
+  const evalResult = evaluateRuleset(ruleset, (name) => {
+    if (name.startsWith("event.")) {
+      return resolveEventField(event, name);
+    }
+    return Object.hasOwn(facts, name) ? facts[name] : undefined;
+  });
 
   let decision = evalResult.decision;
-  let reasonCodes = evalResult.reason_codes;
+  let reasonCodes: ReasonCode[] = evalResult.reason_codes;
   const matchedRules = evalResult.matched_rules;
 
   // Step 5: Hold capacity per Dhaka hour
   if (decision === "HOLD") {
-    const bucket = moneyOut.tsMeta.dhakaDateHour;
+    const bucket = event.tsMeta.dhakaDateHour;
     const used = state.holdCapacityUsed.get(bucket) ?? 0;
-    const cap = config.hold_capacity_per_hour;
-    if (used >= cap) {
+    if (used >= config.hold_capacity_per_hour) {
       decision = "APPROVE";
       reasonCodes = ["HOLD_CAPACITY_EXCEEDED"];
     } else {
@@ -354,39 +344,38 @@ export function processEvent(
   if (decision === "DECLINE" && evalResult.freeze) {
     account.frozen = true;
     commit.touchedAccountIds.push(account.accountId);
-    actions.push({ type: "FREEZE", account_id: moneyOut.account_id });
+    actions.push({ type: "FREEZE", account_id: event.account_id });
   }
 
   // Step 7: Apply money effect and store
   if (decision === "APPROVE") {
-    account.balance -= moneyOut.amount;
+    account.balance -= event.amount;
     commit.touchedAccountIds.push(account.accountId);
-    if (moneyOut.type === "TRANSFER" && moneyOut.rail === "INTERNAL") {
-      const receiver = requireAccount(state, moneyOut.counterparty.account_id);
-      receiver.balance += moneyOut.amount;
+    if (isInternalTransfer(event)) {
+      const receiver = requireAccount(state, event.counterparty.account_id);
+      receiver.balance += event.amount;
       if (receiver.accountId !== account.accountId) {
         commit.touchedAccountIds.push(receiver.accountId);
       }
     }
   } else if (decision === "HOLD") {
-    account.balance -= moneyOut.amount;
+    account.balance -= event.amount;
     commit.touchedAccountIds.push(account.accountId);
-    const receiverAccountId =
-      moneyOut.type === "TRANSFER" && moneyOut.rail === "INTERNAL"
-        ? moneyOut.counterparty.account_id
-        : null;
-    state.holds.set(moneyOut.seq, {
-      seq: moneyOut.seq,
-      accountId: moneyOut.account_id,
-      amount: moneyOut.amount,
+    const receiverAccountId = isInternalTransfer(event)
+      ? event.counterparty.account_id
+      : null;
+    state.holds.set(event.seq, {
+      seq: event.seq,
+      accountId: event.account_id,
+      amount: event.amount,
       receiverAccountId,
       status: "OPEN",
     });
-    commit.touchedHoldSeq = moneyOut.seq;
+    commit.touchedHoldSeq = event.seq;
   }
 
   const balanceAfter = account.balance;
-  commit.addedHistoryEntry = appendHistory(state, moneyOut, rawEvent);
+  commit.addedHistoryEntry = appendHistory(state, event);
 
   return {
     result: {

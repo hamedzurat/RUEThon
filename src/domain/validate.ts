@@ -11,6 +11,7 @@ import {
   ENTRY_MODE_SET,
   type ErrorCode,
   EVENT_TYPE_SET,
+  type EventEnvelope,
   type EventType,
   FRAUD_REASON_SET,
   type FraudReason,
@@ -407,20 +408,10 @@ function validateSessionConfig(
   });
 }
 
-export interface ValidatedEnvelope {
-  session_id: string;
-  seq: number;
-  type: EventType;
-  ts: string;
-  received_at: string;
-  tsMeta: ParsedDhakaTimestamp;
-  receivedAtMeta: ParsedDhakaTimestamp;
-}
-
 /** Validate raw JSON body shape and envelope fields before routing to a session DO. */
 export function validateEnvelope(
   raw: unknown,
-): ValidationResult<ValidatedEnvelope> {
+): ValidationResult<EventEnvelope> {
   if (!isPlainObject(raw)) return fail("MALFORMED_JSON");
 
   const sessionIdPresent = requirePresent(raw, "session_id");
@@ -465,12 +456,11 @@ export function validateEnvelope(
   });
 }
 
-/** Validate all type-specific fields on an already-envelope-validated event. */
+/** Validate envelope and all type-specific fields on an event object. */
 export function validateEventFields(
   raw: Record<string, unknown>,
-  envelope?: ValidatedEnvelope,
 ): ValidationResult<ValidatedEvent> {
-  const envRes = envelope ? ok(envelope) : validateEnvelope(raw);
+  const envRes = validateEnvelope(raw);
   if (!envRes.ok) return envRes;
   const env = envRes.value;
 

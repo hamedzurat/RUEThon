@@ -17,8 +17,4 @@ export type {
  * Replace `dummyRuleCompiler` with an API-backed compiler (plus optional D1 `env.DB`
  * cache keyed by rule text) once text-to-ruleset generation is ready.
  */
-export let activeRuleCompiler: RuleCompiler = dummyRuleCompiler;
-
-export function setRuleCompiler(compiler: RuleCompiler): void {
-  activeRuleCompiler = compiler;
-}
+export const activeRuleCompiler: RuleCompiler = dummyRuleCompiler;

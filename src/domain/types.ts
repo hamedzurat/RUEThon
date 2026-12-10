@@ -86,6 +86,8 @@ export const SYSTEM_REASONS = [
 ] as const;
 export type SystemReason = (typeof SYSTEM_REASONS)[number];
 
+export type ReasonCode = FraudReason | SystemReason;
+
 export type ResponseDecision = RuleDecision | "ACK";
 
 export type ErrorCode =
@@ -316,6 +318,14 @@ export type MoneyInEvent = SalaryCreditEvent | RemittanceInEvent;
 
 export type MoneyEvent = MoneyInEvent | MoneyOutEvent;
 
+export function isMoneyInEvent(event: ValidatedEvent): event is MoneyInEvent {
+  return MONEY_IN_TYPES.has(event.type);
+}
+
+export function isMoneyOutEvent(event: ValidatedEvent): event is MoneyOutEvent {
+  return MONEY_OUT_TYPES.has(event.type);
+}
+
 export function isMoneyEvent(event: ValidatedEvent): event is MoneyEvent {
   return MONEY_TYPES.has(event.type);
 }
@@ -327,7 +337,7 @@ export interface FreezeAction {
 
 export interface DecideResponseBody {
   decision: ResponseDecision;
-  reason_codes: string[];
+  reason_codes: ReasonCode[];
   matched_rules: string[];
   actions: FreezeAction[];
   balance_after?: number;

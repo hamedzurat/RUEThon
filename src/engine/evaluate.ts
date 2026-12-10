@@ -4,13 +4,19 @@ import type {
   Condition,
   LeafCondition,
 } from "../compiler/types";
+import { compareCodePoints } from "../domain/canonical";
 import { GRADED_FACT_KEYWORD_SET } from "../domain/keywords";
-import type { RuleDecision } from "../domain/types";
+import type {
+  FraudReason,
+  ReasonCode,
+  RuleDecision,
+  ValidatedEvent,
+} from "../domain/types";
 import { isPlainObject } from "../domain/validate";
 
 export interface RulesetEvalResult {
   decision: RuleDecision;
-  reason_codes: string[];
+  reason_codes: ReasonCode[];
   matched_rules: string[];
   freeze: boolean;
 }
@@ -21,11 +27,10 @@ const DECISION_RANK: Readonly<Record<RuleDecision, number>> = {
   DECLINE: 2,
 };
 
-function compareCodePoints(a: string, b: string): number {
-  if (a < b) return -1;
-  if (a > b) return 1;
-  return 0;
-}
+const INTERNAL_EVENT_FIELDS: ReadonlySet<string> = new Set([
+  "tsMeta",
+  "receivedAtMeta",
+]);
 
 function collectFromCondition(cond: Condition, out: Set<string>): void {
   if ("all" in cond) {
@@ -54,15 +59,17 @@ export function collectReferencedFacts(ruleset: CompiledRuleset): Set<string> {
   return out;
 }
 
-/** Resolve an `event.<dotted.path>` keyword against the raw JSON event object. */
-export function resolveEventField(
-  rawEvent: Record<string, unknown>,
-  keyword: string,
+/** Read a dotted path from a validated event, ignoring internal metadata and prototype properties. */
+export function readEventPath(
+  event: ValidatedEvent,
+  dottedPath: string,
 ): unknown {
-  if (!keyword.startsWith("event.")) return undefined;
-  const segments = keyword.slice(6).split(".");
-  let current: unknown = rawEvent;
+  const segments = dottedPath.split(".");
+  if (segments.length === 0 || INTERNAL_EVENT_FIELDS.has(segments[0])) {
+    return undefined;
+  }
 
+  let current: unknown = event;
   for (const seg of segments) {
     if (!isPlainObject(current) || !Object.hasOwn(current, seg)) {
       return undefined;
@@ -73,6 +80,15 @@ export function resolveEventField(
     }
   }
   return current;
+}
+
+/** Resolve an `event.<dotted.path>` keyword against a validated event. */
+export function resolveEventField(
+  event: ValidatedEvent,
+  keyword: string,
+): unknown {
+  if (!keyword.startsWith("event.")) return undefined;
+  return readEventPath(event, keyword.slice(6));
 }
 
 function evaluateLeaf(
@@ -157,7 +173,7 @@ export function evaluateCondition(
   return evaluateLeaf(cond, getFact);
 }
 
-/** Filter enabled rules and sort by ascending priority, then ascending code-point `id`. */
+/** Filter enabled rules and sort by ascending priority, then ascending Unicode code-point `id`. */
 export function sortEnabledRules(rules: CompiledRule[]): CompiledRule[] {
   return rules
     .filter((r) => r.enabled)
@@ -183,8 +199,8 @@ export function aggregateMatchedRules(
 
   let decision: RuleDecision = matched[0].outcome.decision;
   const matchedRules: string[] = [];
-  const uniqueReasons: string[] = [];
-  const seenReasons = new Set<string>();
+  const uniqueReasons: FraudReason[] = [];
+  const seenReasons = new Set<FraudReason>();
 
   for (const rule of matched) {
     matchedRules.push(rule.id);
@@ -198,7 +214,8 @@ export function aggregateMatchedRules(
   }
 
   const nonNoneReasons = uniqueReasons.filter((r) => r !== "NONE");
-  const reasonCodes = nonNoneReasons.length > 0 ? nonNoneReasons : ["NONE"];
+  const reasonCodes: ReasonCode[] =
+    nonNoneReasons.length > 0 ? nonNoneReasons : ["NONE"];
   const freeze =
     decision === "DECLINE" &&
     matched.some((r) => r.outcome.decision === "DECLINE" && r.outcome.freeze);

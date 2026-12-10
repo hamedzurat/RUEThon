@@ -20,7 +20,6 @@ import {
 interface PendingRecord {
   seq: number;
   event: ValidatedEvent;
-  rawEvent: Record<string, unknown>;
   fingerprint: string;
   arrivedAt: number;
   promise: Promise<DecideResult>;
@@ -29,6 +28,7 @@ interface PendingRecord {
 }
 
 const DEFAULT_GAP_TIMEOUT_MS = 1500;
+const COMPILE_TIMEOUT_MS = 5500;
 
 /** Single-threaded per-session_id coordinator with embedded SQLite storage. */
 export class NightSession extends DurableObject<Env> {
@@ -97,17 +97,30 @@ export class NightSession extends DurableObject<Env> {
   private compileSafe(
     event: ValidatedEvent,
   ): Promise<CompileResult> | undefined {
-    if (event.type === "SESSION_START") {
-      return activeRuleCompiler
-        .compileRuleset(event.config.rules, this.env)
-        .catch((err) => ({ ok: false, error: String(err) }));
-    }
-    if (event.type === "RULES_UPDATE") {
-      return activeRuleCompiler
-        .compileRuleset(event.rules, this.env)
-        .catch((err) => ({ ok: false, error: String(err) }));
-    }
-    return undefined;
+    const rawRules =
+      event.type === "SESSION_START"
+        ? event.config.rules
+        : event.type === "RULES_UPDATE"
+          ? event.rules
+          : undefined;
+    if (!rawRules) return undefined;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<CompileResult>((resolve) => {
+      timer = setTimeout(
+        () => resolve({ ok: false, error: "Compilation timed out" }),
+        COMPILE_TIMEOUT_MS,
+      );
+    });
+
+    return Promise.race([
+      activeRuleCompiler
+        .compileRuleset(rawRules, this.env)
+        .catch((err) => ({ ok: false as const, error: String(err) })),
+      timeout,
+    ]).finally(() => {
+      if (timer !== undefined) clearTimeout(timer);
+    });
   }
 
   private toRpcResult(result: DecideResult): RpcDecideResult {
@@ -189,7 +202,6 @@ export class NightSession extends DurableObject<Env> {
     const rec: PendingRecord = {
       seq: event.seq,
       event,
-      rawEvent,
       fingerprint,
       arrivedAt: Date.now(),
       promise,
@@ -218,12 +230,7 @@ export class NightSession extends DurableObject<Env> {
 
           let result: DecideResult;
           try {
-            const outcome = processEvent(
-              this.state,
-              rec.event,
-              rec.rawEvent,
-              compiled,
-            );
+            const outcome = processEvent(this.state, rec.event, compiled);
             result = outcome.result;
             this.pending.delete(rec.seq);
             this.state.nextSeq += 1;

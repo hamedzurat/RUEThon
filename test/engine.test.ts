@@ -14,6 +14,10 @@ import {
   computeFeature,
   FEATURE_SPECS,
 } from "../src/engine/features";
+import {
+  createInitialSessionState,
+  processEvent,
+} from "../src/engine/pipeline";
 
 function mustValidate(raw: Record<string, unknown>): HistoryEntry {
   const res = validateEventFields(raw);
@@ -24,7 +28,6 @@ function mustValidate(raw: Record<string, unknown>): HistoryEntry {
     seq: res.value.seq,
     tsEpochSec: res.value.tsMeta.epochSec,
     event: res.value as ValidatedEvent,
-    rawEvent: raw,
   };
 }
 
@@ -225,7 +228,6 @@ describe("AST condition evaluator", () => {
     const current = makeTransfer(1, "2026-12-10T22:00:00+06:00");
     const facts = computeFactsForEvent(ruleset, {
       event: current.event,
-      rawEvent: current.rawEvent,
       availableBalanceBefore: 10000,
       fraudPayees: new Set(),
       history: [],
@@ -236,8 +238,10 @@ describe("AST condition evaluator", () => {
 
     const res = evaluateRuleset(ruleset, (name) =>
       name.startsWith("event.")
-        ? resolveEventField(current.rawEvent, name)
-        : facts[name],
+        ? resolveEventField(current.event, name)
+        : Object.hasOwn(facts, name)
+          ? facts[name]
+          : undefined,
     );
     expect(res).toEqual({
       decision: "DECLINE",
@@ -280,7 +284,6 @@ describe("built-in facts and 49 keyword features", () => {
 
     const ctx = {
       event: current.event,
-      rawEvent: current.rawEvent,
       availableBalanceBefore: 999,
       fraudPayees: new Set(["X-9"]),
       history: [benAdd],
@@ -335,7 +338,6 @@ describe("built-in facts and 49 keyword features", () => {
 
     const ctx = {
       event: cur.event,
-      rawEvent: cur.rawEvent,
       availableBalanceBefore: 50000,
       fraudPayees: new Set<string>(),
       history: [tTooOld, tAtBoundary, tLatestNoMemo, cash1],
@@ -366,9 +368,141 @@ describe("built-in facts and 49 keyword features", () => {
     const cashCtx = {
       ...ctx,
       event: curCash.event,
-      rawEvent: curCash.rawEvent,
     };
     expect(computeFeature("f.dev_big_60m", cashCtx)).toBeNull();
     expect(computeFeature("f.agents_90m", cashCtx)).toBe(2); // AG-1 + current AG-2
+  });
+
+  it("sorts astral-plane rule IDs by true Unicode code-point order rather than UTF-16 units", () => {
+    const ruleset: CompiledRuleset = {
+      version: "V-CP",
+      default: { decision: "APPROVE", reason: "NONE" },
+      rules: [
+        {
+          id: "\u{10000}",
+          priority: 1,
+          enabled: true,
+          when: { fact: "event.amount", op: "gte", value: 1 },
+          outcome: { decision: "HOLD", reason: "MULE_ACTIVITY", freeze: false },
+          stop: true,
+        },
+        {
+          id: "\uE000",
+          priority: 1,
+          enabled: true,
+          when: { fact: "event.amount", op: "gte", value: 1 },
+          outcome: {
+            decision: "DECLINE",
+            reason: "ACCOUNT_TAKEOVER",
+            freeze: false,
+          },
+          stop: true,
+        },
+      ],
+    };
+
+    const res = evaluateRuleset(ruleset, (name) =>
+      name === "event.amount" ? 100 : undefined,
+    );
+    // U+E000 < U+10000 in Unicode code points (unlike UTF-16 surrogate 0xD800 < 0xE000)
+    expect(res.matched_rules).toEqual(["\uE000"]);
+    expect(res.decision).toBe("DECLINE");
+  });
+
+  it("treats prototype property names as missing facts and ignores unlisted JSON fields in features", () => {
+    const state = createInitialSessionState();
+    const start = mustValidate({
+      session_id: "S-PROTO",
+      seq: 1,
+      type: "SESSION_START",
+      ts: "2026-12-10T22:00:00+06:00",
+      received_at: "2026-12-10T22:00:00+06:00",
+      config: {
+        night_start: "2026-12-10T22:00:00+06:00",
+        night_end: "2026-12-11T04:00:00+06:00",
+        hold_capacity_per_hour: 5,
+        gap_timeout_ms: 1500,
+        accounts: [{ account_id: "A-1", customer_id: "C-1", balance: 50000 }],
+        rules: {
+          version: "R-PROTO",
+          default: { decision: "APPROVE", reason: "NONE" },
+          rules: [],
+        },
+      },
+    });
+    processEvent(state, start.event, {
+      ok: true,
+      ruleset: {
+        version: "R-PROTO",
+        default: { decision: "APPROVE", reason: "NONE" },
+        rules: [
+          {
+            id: "R-PROTO-MISSING",
+            priority: 1,
+            enabled: true,
+            when: {
+              all: [
+                { fact: "toString", op: "is_missing" },
+                { fact: "event.tsMeta", op: "is_missing" },
+                { fact: "event.device_id", op: "is_missing" },
+              ],
+            },
+            outcome: {
+              decision: "HOLD",
+              reason: "ACCOUNT_TAKEOVER",
+              freeze: false,
+            },
+            stop: false,
+          },
+          {
+            id: "R-PROTO-NEQ",
+            priority: 2,
+            enabled: true,
+            when: { fact: "constructor", op: "neq", value: "anything" },
+            outcome: {
+              decision: "DECLINE",
+              reason: "MULE_ACTIVITY",
+              freeze: false,
+            },
+            stop: false,
+          },
+        ],
+      },
+    });
+
+    // Unlisted device_id on MFS_CASHOUT must NOT leak into event.device_id or f.dev_big_60m
+    const cashWithExtra = mustValidate({
+      session_id: "S-PROTO",
+      seq: 2,
+      type: "MFS_CASHOUT",
+      ts: "2026-12-10T22:05:00+06:00",
+      received_at: "2026-12-10T22:05:00+06:00",
+      customer: customer(),
+      account_id: "A-1",
+      amount: 15000,
+      agent_id: "AG-1",
+      geo: "Dhaka",
+      device_id: "D-UNLISTED",
+    });
+
+    const out = processEvent(state, cashWithExtra.event);
+    expect(out.result.status).toBe(200);
+    if ("decision" in out.result.body) {
+      expect(out.result.body.decision).toBe("HOLD");
+      expect(out.result.body.matched_rules).toEqual(["R-PROTO-MISSING"]);
+    }
+
+    const tr = makeTransfer(3, "2026-12-10T22:10:00+06:00", {
+      session_id: "S-PROTO",
+      device_id: "D-UNLISTED",
+    });
+    expect(
+      computeFeature("f.dev_big_60m", {
+        event: tr.event,
+        availableBalanceBefore: 35000,
+        fraudPayees: new Set(),
+        history: state.history,
+      }),
+    ).toBe(0);
   });
 });

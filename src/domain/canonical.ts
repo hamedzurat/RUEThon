@@ -1,7 +1,15 @@
-function compareCodePoints(a: string, b: string): number {
-  if (a < b) return -1;
-  if (a > b) return 1;
-  return 0;
+/** Compare two strings in ascending Unicode code-point order (handling surrogate pairs). */
+export function compareCodePoints(a: string, b: string): number {
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    const cpA = a.codePointAt(i) ?? 0;
+    const cpB = b.codePointAt(j) ?? 0;
+    if (cpA !== cpB) return cpA - cpB;
+    i += cpA > 0xffff ? 2 : 1;
+    j += cpB > 0xffff ? 2 : 1;
+  }
+  return a.length - b.length;
 }
 
 /** Deterministic JSON serialization with recursively sorted object keys. */
