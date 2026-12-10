@@ -8,6 +8,8 @@ export default defineConfig({
   plugins: [
     cloudflareTest({
       wrangler: { configPath: "./wrangler.toml" },
+      // Tests must never reach the real API, whatever key `.env` holds.
+      miniflare: { bindings: { GROQ_API_KEY: "" } },
     }),
   ],
 });

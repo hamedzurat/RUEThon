@@ -10,6 +10,7 @@ import {
   VERDICTS,
 } from "../domain/types";
 import { FEATURE_SPECS } from "../engine/features";
+import { EVENT_FIELDS, SYSTEM_PROMPT } from "./llm-prompt";
 import { maskQuotedStrings, splitRuleText } from "./outcome-parser";
 import { parserRuleCompiler, tryExtractPrecompiled } from "./parser-compiler";
 import type { CompiledRule, Condition, RuleCompiler } from "./types";
@@ -22,89 +23,9 @@ type LlmEnv = Env & {
 };
 
 const DEFAULT_BASE_URL = "https://api.groq.com/openai/v1";
-const DEFAULT_MODEL = "openai/gpt-oss-120b";
+const DEFAULT_MODEL = "qwen/qwen3.8-27b";
 // Below COMPILE_TIMEOUT_MS, so a slow LLM still leaves time to fall back to the parser.
 const LLM_TIMEOUT_MS = 5000;
-
-const EVENT_FIELDS: Readonly<Record<string, string>> = {
-  "event.type": EVENT_TYPES.join(", "),
-  "event.amount": "Taka",
-  "event.account_id": "customer's own account",
-  "event.customer.id": "customer",
-  "event.customer.segment": SEGMENTS.join(", "),
-  "event.customer.age_band": AGE_BANDS.join(", "),
-  "event.customer.account_age_days": "days since the account was opened",
-  "event.customer.last_active_days": "days since last active before tonight",
-  "event.customer.avg_monthly_out": "average monthly outgoing Taka",
-  "event.customer.home_geo": "usual city/district",
-  "event.geo": "where this event was made",
-  "event.device_id": "device used",
-  "event.rail": RAILS.join(", "),
-  "event.memo": "memo of this event",
-  "event.counterparty.account_id": "payee's account",
-  "event.counterparty.bank": "payee's bank",
-  "event.counterparty.name": "payee's name",
-  "event.counterparty.first_seen": "date first paid, null if never",
-  "event.agent_id": "MFS agent",
-  "event.card_id": "card used",
-  "event.merchant.id": "merchant",
-  "event.merchant.category": "what the merchant sells",
-  "event.merchant.country": "merchant's country",
-  "event.entry_mode": ENTRY_MODES.join(", "),
-  "event.biller_category": "kind of bill",
-  "event.source": "who paid the salary",
-  "event.source_country": "where the remittance came from",
-  "event.success": "boolean: whether this login worked",
-  "event.old_device_id": "device before the change",
-  "event.new_device_id": "device after the change",
-  "event.method": "how the password was reset",
-  "event.beneficiary.account_id": "account saved as payee",
-  "event.beneficiary.bank": "saved payee's bank",
-  "event.beneficiary.name": "saved payee's name",
-  "event.ref_seq": "seq the verdict is about",
-  "event.verdict": VERDICTS.join(", "),
-};
-
-const BUILTIN_FACTS = `account.balance: available balance before this event
-txn.hour: Dhaka clock hour, 0-23
-txn.geo_is_home: boolean, event made in the customer's home city/district
-txn.amount_pct_of_monthly_avg: amount as a whole percent of average monthly outgoing
-counterparty.is_new: boolean, transfer to a payee this customer never paid before
-counterparty.first_seen_days: days since the customer first paid this payee
-counterparty.confirmed_fraud: boolean, analysts confirmed this payee as a fraudster
-counterparty.mins_since_beneficiary_add: minutes since this customer saved this payee as a beneficiary`;
-
-const FEATURE_FACTS = Object.entries(FEATURE_SPECS)
-  .map(([name, s]) =>
-    [
-      `${name}: ${s.kind} of earlier ${[...s.eventTypes].join("/")} sharing ${s.groupKey}`,
-      s.windowMinutes && `within ${s.windowMinutes} minutes`,
-      s.filter && `only ${s.filter}`,
-      s.distinctField && `distinct ${s.distinctField}`,
-      s.lastField && `field ${s.lastField}`,
-      s.includeCurrent && "this event also counts",
-    ]
-      .filter(Boolean)
-      .join(", "),
-  )
-  .join("\n");
-
-const SYSTEM_PROMPT = `Translate each bank fraud rule into JSON. Translate exactly; never fix, simplify or improve a rule.
-
-Output: {"rules":[{"index":0,"when":CONDITION,"decision":"APPROVE|HOLD|DECLINE","reason":"ACCOUNT_TAKEOVER|MULE_ACTIVITY|SOCIAL_ENGINEERING_SCAM|CARD_TESTING|DORMANT_REACTIVATION|NONE","freeze":false,"stop":false}]}
-CONDITION: {"all":[CONDITION]} | {"any":[CONDITION]} | {"not":CONDITION} | {"fact":FACT,"op":OP,"value":VALUE}
-OP: eq, neq, gt, gte (X or more), lt, lte (X or less), in, not_in, contains_any (these three take a list), is_missing (no value).
-VALUE: copy numbers and quoted text exactly, keeping their type.
-stop is true only when the rule says not to check further rules. freeze is true only when it says to freeze the account.
-
-FACT must be a name below, with the same event types, key, window and filter as the rule. Each customer owns one account.
-If no name matches exactly, use "unknown.<short_name>".
-
-${Object.entries(EVENT_FIELDS)
-  .map(([k, v]) => `${k}: ${v}`)
-  .join("\n")}
-${BUILTIN_FACTS}
-${FEATURE_FACTS}`;
 
 const ENUM_VALUES: ReadonlySet<unknown> = new Set([
   ...EVENT_TYPES,
@@ -170,6 +91,27 @@ function isGrounded(cond: Condition, text: string): boolean {
   });
 }
 
+const DECISION_WORDS = {
+  APPROVE: /\bapprov/i,
+  HOLD: /\b(?:hold|held)/i,
+  DECLINE: /\bdeclin/i,
+};
+
+/** The outcome word, empty groups and "not"s must all come from the rule text. */
+function matchesText(rule: CompiledRule, text: string): boolean {
+  const { masked } = maskQuotedStrings(text);
+  const tree = JSON.stringify(rule.when);
+  const nots = tree.match(/"not":/g)?.length ?? 0;
+  const saidNots = masked.match(/it is not the case that/gi)?.length ?? 0;
+  return (
+    DECISION_WORDS[rule.outcome.decision].test(masked) &&
+    // An empty `all` matches every event, so it must be asked for.
+    (!/"(?:all|any)":\[\]/.test(tree) || /\bempty list\b/i.test(masked)) &&
+    nots >= saidNots &&
+    isGrounded(rule.when, text)
+  );
+}
+
 /**
  * `GROQ_API_KEY` holds one key or several, comma separated. Returns them in the
  * order to try: from a random one, then the rest as fallbacks.
@@ -205,6 +147,8 @@ async function askLlm(
         temperature: 0,
         response_format: { type: "json_object" },
         ...(model.includes("gpt-oss") && { reasoning_effort: "low" }),
+        // qwen thinks out loud by default, which blows the time budget.
+        ...(model.includes("qwen") && { reasoning_effort: "none" }),
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           {
@@ -237,7 +181,7 @@ async function askLlm(
       outcome: split.ok ? split.outcome : answer,
       stop: split.ok ? split.stop : answer.stop,
     });
-    if (compiled && isGrounded(compiled.when, rule.text)) {
+    if (compiled && matchesText(compiled, rule.text)) {
       out.set(rule.text, compiled);
     } else {
       console.warn(`LLM answer rejected for rule ${rule.id}`);

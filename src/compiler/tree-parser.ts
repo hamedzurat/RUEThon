@@ -396,6 +396,24 @@ function findMatchingBinaryOp(
   return tok ? tok.index : -1;
 }
 
+/** A list inside a `;` list runs until the next list starts: re-attach its items to it. */
+function groupNestedLists(items: string[]): string[] {
+  const out: string[] = [];
+  let inList = false;
+  for (const item of items) {
+    const body = item.replace(/^it is not the case that\s+/i, "");
+    if (COLON_ALL_RE.test(body) || COLON_ANY_RE.test(body)) {
+      out.push(item);
+      inList = true;
+    } else if (inList) {
+      out[out.length - 1] += `; ${item}`;
+    } else {
+      out.push(item);
+    }
+  }
+  return out;
+}
+
 function splitColonListItems(body: string, kind: "all" | "any"): string[] {
   const semiTokens = walkBooleanTokens(body).filter((t) => t.kind === "semi");
   if (semiTokens.length > 0) {
@@ -406,14 +424,16 @@ function splitColonListItems(body: string, kind: "all" | "any"): string[] {
       last = tok.index + tok.length;
     }
     semiParts.push(body.slice(last).trim());
-    return semiParts
-      .map((item) =>
-        item.replace(
-          new RegExp(`^(?:${kind === "all" ? "and" : "or"})\\s+`, "i"),
-          "",
-        ),
-      )
-      .filter((s) => s.length > 0);
+    return groupNestedLists(
+      semiParts
+        .map((item) =>
+          item.replace(
+            new RegExp(`^(?:${kind === "all" ? "and" : "or"})\\s+`, "i"),
+            "",
+          ),
+        )
+        .filter((s) => s.length > 0),
+    );
   }
 
   // Otherwise split on depth-0 commas and matching `, and` / `, or`

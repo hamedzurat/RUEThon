@@ -1,6 +1,8 @@
 import { env } from "cloudflare:test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hybridRuleCompiler } from "../src/compiler/hybrid-compiler";
+import { KEYWORD_TABLE } from "../src/compiler/llm-prompt";
+import { GRADED_FACT_KEYWORD_SET } from "../src/domain/keywords";
 
 const EASY =
   "If the amount is more than 10000, then decline it as card testing, and don't check any further rules.";
@@ -38,12 +40,28 @@ function mockLlm(when: unknown) {
 
 // Rule texts differ between tests because LLM answers are cached by text.
 const hard = (amount: number) =>
-  `Money above ${amount} Taka needs a human look, mule activity suspected, carry on with other rules.`;
+  `Money above ${amount} Taka: hold that one for a human, mule activity suspected, carry on with other rules.`;
 const above = (value: number) => ({ fact: "event.amount", op: "gt", value });
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("hybrid rule compiler", () => {
+  it("lists every engine keyword in the LLM prompt", () => {
+    // `f.out_count_{N}m: ...; N is 10, 15 or 20 only` stands for one keyword per window.
+    const listed = KEYWORD_TABLE.split("\n").flatMap((line) => {
+      const name = /^([a-z_]+\.[\w{}]+):/.exec(line)?.[1];
+      if (!name) return [];
+      if (!name.includes("{N}")) return [name];
+      const windows = line.split("N is ")[1].match(/\d+/g) ?? [];
+      return windows.map((n) => name.replace("{N}", n));
+    });
+    expect(listed.sort()).toEqual([...GRADED_FACT_KEYWORD_SET].sort());
+  });
+
+  it("runs tests without the real key from .env", () => {
+    expect((env as { GROQ_API_KEY?: string }).GROQ_API_KEY).toBe("");
+  });
+
   it("does not call the LLM for a rule the parser understands", async () => {
     const fetchSpy = mockLlm(above(1));
     expect((await compile(EASY)).ok).toBe(true);
@@ -94,6 +112,12 @@ describe("hybrid rule compiler", () => {
     fetchSpy.mockResolvedValue(new Response(null, { status: 429 }));
     expect((await compile(hard(7006), "k1,k2,k3,k4")).ok).toBe(false);
     expect(fetchSpy).toHaveBeenCalledTimes(4);
+  });
+
+  it("never compiles text that is not a rule, or an always-true guess", async () => {
+    mockLlm({ all: [] });
+    expect((await compile("__FAIL_COMPILE__")).ok).toBe(false);
+    expect((await compile(hard(7007))).ok).toBe(false);
   });
 
   it("behaves like the parser without an API key", async () => {

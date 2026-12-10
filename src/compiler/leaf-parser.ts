@@ -42,7 +42,10 @@ function parseTypedValue(
   rawToken: string,
   quotes: readonly string[],
 ): { ok: true; value: unknown } | { ok: false } {
-  const tok = rawToken.trim();
+  // Rule Language 1.7: "Taka" or "minutes" may follow a number.
+  const tok = rawToken
+    .trim()
+    .replace(/^(-?\d+)\s+(?:Taka|minutes?|days?)$/i, "$1");
   if (!tok) return { ok: false };
 
   const numTyped = /^the number\s+(-?\d+)$/i.exec(tok);
@@ -307,7 +310,7 @@ function tryImplicitCondition(
   if (hasExplicitOp || mods.windowMinutes !== undefined) return null;
 
   if (
-    /\b(?:already paid (?:this payee )?before|existing payee|(?:payee|counterparty)\s+(?:is not|isn't)\s+(?:a\s+)?new(?:\s+payee)?|not a new payee)\b/i.test(
+    /\b(?:already paid (?:this payee )?before|(?:have|has) paid before|existing payee|(?:payee|counterparty)\s+(?:is not|isn't)\s+(?:a\s+)?new(?:\s+payee)?|not a new payee)\b/i.test(
       text,
     )
   ) {
@@ -335,7 +338,7 @@ function tryImplicitCondition(
   }
 
   if (
-    /\b(?:from|in|matches|at|come from|comes from|(?:was )?made in|happened in|occurred in)\s+the customer'?s (?:home|usual) (?:city|district|geo|location)\b|\bgeo is home\b/i.test(
+    /\b(?:from|in|matches|at|outside|away from|come from|comes from|(?:was )?made in|happened in|occurred in)\s+the customer'?s (?:home|usual) (?:city|district|geo|location)\b|\bgeo is home\b/i.test(
       text,
     )
   ) {
@@ -1122,7 +1125,10 @@ function resolveNonWindowedFact(
       /\bMFS agent(?:'s)?(?: id)?\b(?!\s*'s\b)|\bagent who paid\b|\bagent(?:'s)? id\b|^(?:the |this )?(?:MFS )?agent$/i,
       "event.agent_id",
     ],
-    [/\bbiller category\b|\bkind of bill\b/i, "event.biller_category"],
+    [
+      /\bbiller category\b|\bkind of bill\b|\bbill is for\b/i,
+      "event.biller_category",
+    ],
     [
       /\b(?:remittance\b.*\bsource country|source country|remittance (?:came|comes) from)\b/i,
       "event.source_country",

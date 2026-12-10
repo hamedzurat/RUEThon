@@ -126,7 +126,7 @@ function stripTrailingStopSentence(text: string): {
   stopText: string;
 } {
   const trailingStopRe =
-    /(?:[,;]\s*(?:and|but)|\s+(?:and|but)|\.\s*(?:once that matches|if it matches|when that matches|if this rule matches|when it matches|if so)?,?\s*(?:then\s+)?|\.\s+then\s+|;\s*)\s*((?:don'?t|do not) check any further rules|keep checking the rest|continue checking(?: the rest)?)\s*\.?\s*$/i;
+    /(?:[,;]\s*(?:and|but)|\s+(?:and|but)|\.\s*(?:after that|once that matches|if it matches|when that matches|if this rule matches|when it matches|if so)?,?\s*(?:then\s+)?|\.\s+then\s+|;\s*)\s*((?:don'?t|do not) check any further rules|keep checking the rest|continue checking(?: the rest)?)\s*\.?\s*$/i;
   const m = trailingStopRe.exec(text);
   if (m) {
     return {
