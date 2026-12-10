@@ -2,14 +2,12 @@ import { env, SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 
 describe("health & openapi", () => {
-  it("GET /health returns ok status and valid ISO timestamp", async () => {
+  it("GET /health returns exact ok status", async () => {
     const res = await SELF.fetch("http://example.com/health");
     expect(res.status).toBe(200);
 
-    const body = await res.json<{ status: string; timestamp: string }>();
-    expect(body.status).toBe("ok");
-    expect(Number.isNaN(Date.parse(body.timestamp))).toBe(false);
-    expect(new Date(body.timestamp).toISOString()).toBe(body.timestamp);
+    const body = await res.json<{ status: string }>();
+    expect(body).toEqual({ status: "ok" });
   });
 
   it("GET /openapi.json returns OpenAPI spec with /health route", async () => {

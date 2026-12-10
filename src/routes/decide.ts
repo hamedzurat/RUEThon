@@ -79,7 +79,10 @@ export const decideRoute = new Hono<AppEnv>().post(
       return c.json({ error: envRes.error }, 400);
     }
 
-    const fingerprint = canonicalJson(parsed);
+    // Network arrival time (`received_at`) varies across redeliveries and must not trigger 409 PAYLOAD_MISMATCH
+    const { received_at: _receivedAt, ...fingerprintPayload } =
+      parsed as Record<string, unknown>;
+    const fingerprint = canonicalJson(fingerprintPayload);
     const id = c.env.NIGHT_SESSION.idFromName(envRes.value.session_id);
     const stub = c.env.NIGHT_SESSION.get(id);
     const result = await stub.decide(rawText, fingerprint);

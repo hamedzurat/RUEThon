@@ -5,7 +5,6 @@ import type { AppEnv } from "../types";
 
 export const HealthResponseSchema = v.object({
   status: v.literal("ok"),
-  timestamp: v.string(),
 });
 
 export const healthRoute = new Hono<AppEnv>().get(
@@ -28,7 +27,6 @@ export const healthRoute = new Hono<AppEnv>().get(
     return c.json(
       {
         status: "ok" as const,
-        timestamp: new Date().toISOString(),
       },
       200,
     );

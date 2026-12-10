@@ -1,6 +1,6 @@
 import { SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import night0 from "../BYTECITY_AIHackathon_RUET_CSEFEST_2K27/problem_set/Night_Watch_Night_0.json";
+import night0 from "./fixtures/Night_Watch_Night_0.json";
 
 interface Delivery {
   wave: string;

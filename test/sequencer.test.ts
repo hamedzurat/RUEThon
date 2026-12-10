@@ -250,6 +250,13 @@ describe("Sequencer, concurrency, ledger, and HTTP errors", () => {
     const dupAfterUpdate = await postJson(reorderedEv2);
     expect(dupAfterUpdate).toEqual(first);
 
+    // Duplicate delivery with a different network `received_at` must still replay the original response
+    const dupWithLaterReceivedAt = await postJson({
+      ...ev2,
+      received_at: "2026-12-10T22:09:59+06:00",
+    });
+    expect(dupWithLaterReceivedAt).toEqual(first);
+
     // Different payload on seq 2 -> 409 PAYLOAD_MISMATCH
     const mismatch = await postJson({ ...ev2, amount: 9999 });
     expect(mismatch).toEqual({
