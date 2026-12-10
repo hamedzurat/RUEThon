@@ -389,11 +389,24 @@ function tryImplicitCondition(
   return null;
 }
 
+const VERB_PREP_SRC =
+  "(?:was paid by|is paid by|came from|was made in|happened in|occurred in|sells)";
+const IN_OR_NOT_IN_LIST_RE = new RegExp(
+  `\\b(is|${VERB_PREP_SRC})\\s+(none|one) of(?:\\s+(?:these|the following))?(?:\\s+(?:values|items))?\\s*:?\\s*(.+)$`,
+  "i",
+);
+const VERB_NEQ_RE = new RegExp(
+  `\\b(${VERB_PREP_SRC})\\s+(?:something other than|anything other than|other than)\\s+`,
+  "i",
+);
+const VERB_EQ_RE = new RegExp(`\\b(${VERB_PREP_SRC})\\s+`, "i");
+
 function findRightmostTypedMatch(
   text: string,
   opRe: RegExp,
   op: Operator,
   quotes: readonly string[],
+  preservePrefixGroup = false,
 ): ExtractedPredicate | null {
   const globalRe = new RegExp(opRe.source, "gi");
   const matches = [...text.matchAll(globalRe)];
@@ -403,8 +416,9 @@ function findRightmostTypedMatch(
     const rhs = text.slice(idx + m[0].length);
     const val = parseTypedValue(rhs, quotes);
     if (val.ok) {
+      const subjectEnd = preservePrefixGroup && m[1] ? idx + m[1].length : idx;
       return {
-        subject: text.slice(0, idx).trim(),
+        subject: text.slice(0, subjectEnd).trim(),
         op,
         value: val.value,
       };
@@ -462,31 +476,18 @@ function extractPredicate(
     };
   }
 
-  // 3. not_in / in
-  const notInMatch =
-    /\bis none of(?:\s+these|\s+the following)?(?:\s+(?:values|items))?\s*:?\s*(.+)$/i.exec(
-      text,
-    );
-  if (notInMatch) {
-    const list = parseValueList(notInMatch[1], quotes);
+  // 3. not_in / in (supports both `is one/none of` and `<verb-prep> one/none of`)
+  const listMatch = IN_OR_NOT_IN_LIST_RE.exec(text);
+  if (listMatch) {
+    const list = parseValueList(listMatch[3], quotes);
     if (!list.ok) return null;
+    const prefix = listMatch[1];
+    const subjectEnd = /^is$/i.test(prefix)
+      ? listMatch.index
+      : listMatch.index + prefix.length;
     return {
-      subject: text.slice(0, notInMatch.index).trim(),
-      op: "not_in",
-      value: list.values,
-    };
-  }
-
-  const inMatch =
-    /\bis one of(?:\s+these|\s+the following)?(?:\s+(?:values|items))?\s*:?\s*(.+)$/i.exec(
-      text,
-    );
-  if (inMatch) {
-    const list = parseValueList(inMatch[1], quotes);
-    if (!list.ok) return null;
-    return {
-      subject: text.slice(0, inMatch.index).trim(),
-      op: "in",
+      subject: text.slice(0, subjectEnd).trim(),
+      op: listMatch[2].toLowerCase() === "none" ? "not_in" : "in",
       value: list.values,
     };
   }
@@ -502,12 +503,13 @@ function extractPredicate(
   }
 
   // 5. neq
-  const neqPred = findRightmostTypedMatch(
-    text,
-    /\b(?:is not equal to|is something other than|does not equal|is other than)\s+/,
-    "neq",
-    quotes,
-  );
+  const neqPred =
+    findRightmostTypedMatch(
+      text,
+      /\b(?:is not equal to|is something other than|is anything other than|does not equal|is other than)\s+/,
+      "neq",
+      quotes,
+    ) ?? findRightmostTypedMatch(text, VERB_NEQ_RE, "neq", quotes, true);
   if (neqPred) return neqPred;
 
   // 6. Numeric boundary operators — choose rightmost match so outer thresholds beat inline clauses
@@ -580,6 +582,30 @@ function extractPredicate(
     quotes,
   );
   if (eqIsPred) return eqIsPred;
+
+  const verbEqPred = findRightmostTypedMatch(
+    text,
+    VERB_EQ_RE,
+    "eq",
+    quotes,
+    true,
+  );
+  if (verbEqPred) return verbEqPred;
+
+  const agoMatches = [
+    ...text.matchAll(
+      /\b(?:the number\s+)?(-?\d+)\s*(?:days?|minutes?|mins?)\s+ago\b/gi,
+    ),
+  ];
+  if (agoMatches.length > 0) {
+    const lastAgo = agoMatches[agoMatches.length - 1];
+    const idx = lastAgo.index ?? 0;
+    const end = idx + lastAgo[0].length;
+    const subject = `${text.slice(0, idx)} ${text.slice(end)}`
+      .replace(/\s+/g, " ")
+      .trim();
+    return { subject, op: "eq", value: Number(lastAgo[1]) };
+  }
 
   return null;
 }
@@ -915,9 +941,10 @@ function resolveNonWindowedFact(
     return "counterparty.is_new";
   }
   if (
-    /\bdays ago\b.*\bfirst paid\b|\bfirst paid\b.*\bdays ago\b|\bdays since first pay/i.test(
-      s,
-    )
+    (/\bdays?\b/i.test(full) &&
+      /\bfirst paid\b/i.test(s) &&
+      !/\bdate\b/i.test(s)) ||
+    /\bdays since first pay/i.test(s)
   ) {
     return "counterparty.first_seen_days";
   }
@@ -969,7 +996,7 @@ function resolveNonWindowedFact(
     [/\b(?:beneficiary|saved payee)(?:'s)? bank\b/i, "event.beneficiary.bank"],
     [/\b(?:beneficiary|saved payee)(?:'s)? name\b/i, "event.beneficiary.name"],
     [
-      /\bmerchant(?:'s)? category\b|\bwhat the merchant sells\b/i,
+      /\bmerchant(?:'s)? category\b|\bwhat the merchant sells\b|\bmerchant sells\b/i,
       "event.merchant.category",
     ],
     [/\bmerchant(?:'s)? country\b/i, "event.merchant.country"],

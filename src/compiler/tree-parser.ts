@@ -38,7 +38,7 @@ const FILLER_PREFIXES: readonly RegExp[] = [
 ];
 
 const VALUE_LIST_TRIGGER_RE =
-  /\b(?:is one of|is none of|contains any of)(?:\s+these|\s+the following)?(?:,?\s*ignoring case)?\s*:?\s*/gi;
+  /\b(?:is one of|is none of|contains any of|(?:was paid by|is paid by|came from|was made in|happened in|occurred in|sells)\s+(?:one of|none of))(?:\s+(?:these|the following))?(?:\s+(?:values|items))?(?:,?\s*ignoring case)?\s*:?\s*/gi;
 
 const WORD_COUNT_RE = "(?:two|three|four|five|six|seven|eight|nine|ten|\\d+)";
 

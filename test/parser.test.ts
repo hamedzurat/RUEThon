@@ -555,5 +555,54 @@ describe("In-Worker deterministic English rule parser", () => {
       });
       expect(reasonFirstOutcomeFirst.compiled.stop).toBe(true);
     }
+
+    // 13. Direct verb-preposition eq/in, exact `ago` durations, and `first_seen_days`
+    const verbAndAgoCases: Array<[string, Record<string, unknown>]> = [
+      [
+        'If the salary was paid by "Evil Corp", then hold it for the analysts as mule activity, and keep checking the rest.',
+        { fact: "event.source", op: "eq", value: "Evil Corp" },
+      ],
+      [
+        'If the remittance came from "SG", then hold it for the analysts as mule activity, and keep checking the rest.',
+        { fact: "event.source_country", op: "eq", value: "SG" },
+      ],
+      [
+        'If the event was made in "Dhaka", then approve it with no fraud reason, and keep checking the rest.',
+        { fact: "event.geo", op: "eq", value: "Dhaka" },
+      ],
+      [
+        'If the merchant sells "CRYPTO", then decline it as card testing, and don\'t check any further rules.',
+        { fact: "event.merchant.category", op: "eq", value: "CRYPTO" },
+      ],
+      [
+        'If the salary was paid by one of "Acme" or "Globex", then approve it with no fraud reason, and keep checking the rest.',
+        { fact: "event.source", op: "in", value: ["Acme", "Globex"] },
+      ],
+      [
+        'If the remittance came from one of "SG" or "AE", then approve it with no fraud reason, and keep checking the rest.',
+        { fact: "event.source_country", op: "in", value: ["SG", "AE"] },
+      ],
+      [
+        'If the event was made in one of "Dhaka" or "Chattogram", then approve it with no fraud reason, and keep checking the rest.',
+        { fact: "event.geo", op: "in", value: ["Dhaka", "Chattogram"] },
+      ],
+      [
+        "If the account was opened 30 days ago, then hold it for the analysts as dormant reactivation, and keep checking the rest.",
+        { fact: "event.customer.account_age_days", op: "eq", value: 30 },
+      ],
+      [
+        "If the customer's SIM was swapped 15 minutes ago, then hold it for the analysts as account takeover, and keep checking the rest.",
+        { fact: "f.mins_since_sim_swap", op: "eq", value: 15 },
+      ],
+      [
+        "If the customer first paid this payee 10 days ago or less, then hold it for the analysts as social engineering scam, and keep checking the rest.",
+        { fact: "counterparty.first_seen_days", op: "lte", value: 10 },
+      ],
+    ];
+    for (const [text, expected] of verbAndAgoCases) {
+      const res = parseRule(text);
+      expect(res.ok, text).toBe(true);
+      if (res.ok) expect(res.compiled.when).toEqual(expected);
+    }
   });
 });
