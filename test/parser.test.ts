@@ -315,4 +315,245 @@ describe("In-Worker deterministic English rule parser", () => {
     );
     expect(res.ok).toBe(false);
   });
+
+  it("passes all 12 audit probe edge cases accurately", () => {
+    // 1. Explicit `is false` booleans never collapse to implicit `eq true`
+    const boolCases: Array<[string, Record<string, unknown>]> = [
+      [
+        "If whether the payee is new is false, then approve it with no fraud reason, and keep checking the rest.",
+        { fact: "counterparty.is_new", op: "eq", value: false },
+      ],
+      [
+        "If whether the login worked is false, then approve it with no fraud reason, and keep checking the rest.",
+        { fact: "event.success", op: "eq", value: false },
+      ],
+      [
+        "If whether geo is home is false, then approve it with no fraud reason, and keep checking the rest.",
+        { fact: "txn.geo_is_home", op: "eq", value: false },
+      ],
+      [
+        "If confirmed fraud is false, then approve it with no fraud reason, and keep checking the rest.",
+        { fact: "counterparty.confirmed_fraud", op: "eq", value: false },
+      ],
+    ];
+    for (const [text, expected] of boolCases) {
+      const res = parseRule(text);
+      expect(res.ok, text).toBe(true);
+      if (res.ok) expect(res.compiled.when).toEqual(expected);
+    }
+
+    // 2. Non-table metrics & sub-attributes go to `unknown.*`; account age days still maps properly
+    for (const text of [
+      "If the merchant's risk score is 80 or more, then hold it for the analysts as card testing, and keep checking the rest.",
+      "If the payee account's age is 10 or less, then hold it for the analysts as mule activity, and keep checking the rest.",
+      "If the amount of the latest earlier transfer is 5000 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+      "If 80 percent of the available balance is 5000 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+      "If the event's amount is more than 80 percent of the available balance, then hold it for the analysts as mule activity, and keep checking the rest.",
+    ]) {
+      const res = parseRule(text);
+      expect(res.ok, text).toBe(true);
+      if (res.ok) {
+        const leaf = res.compiled.when as { fact: string };
+        expect(
+          leaf.fact.startsWith("unknown."),
+          `${text} -> ${leaf.fact}`,
+        ).toBe(true);
+      }
+    }
+    const accAge = parseRule(
+      "If the account was opened 30 days ago or less, then hold it for the analysts as dormant reactivation, and keep checking the rest.",
+    );
+    expect(accAge.ok).toBe(true);
+    if (accAge.ok) {
+      expect(accAge.compiled.when).toEqual({
+        fact: "event.customer.account_age_days",
+        op: "lte",
+        value: 30,
+      });
+    }
+
+    // 3. Mismatched group keys ("by the same customer" on outgoing / card features) -> `unknown.*`
+    for (const text of [
+      "If the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) by the same customer in the 30 minutes before this event is 3 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+      "If the number of earlier card payments by the same customer in the 10 minutes before this event is 3 or more, then hold it for the analysts as card testing, and keep checking the rest.",
+    ]) {
+      const res = parseRule(text);
+      expect(res.ok, text).toBe(true);
+      if (res.ok) {
+        const leaf = res.compiled.when as { fact: string };
+        expect(leaf.fact.startsWith("unknown.")).toBe(true);
+      }
+    }
+
+    // 4. `f.dev_big_60m` keeps outer count threshold (`3`) instead of inline `10000`
+    const devBig = parseRule(
+      "If the number of earlier transfers or MFS cash-outs of 10000 Taka or more from this device in the 60 minutes before this event is 3 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+    );
+    expect(devBig.ok).toBe(true);
+    if (devBig.ok) {
+      expect(devBig.compiled.when).toEqual({
+        fact: "f.dev_big_60m",
+        op: "gte",
+        value: 3,
+      });
+    }
+
+    // 5. Value lists with age bands (`60+`, `18-25`), multi-word event types & customer segments
+    const listCases: Array<[string, Record<string, unknown>]> = [
+      [
+        "If the customer's age band is one of 18-25 or 26-35, then hold it for the analysts as social engineering scam, and keep checking the rest.",
+        {
+          fact: "event.customer.age_band",
+          op: "in",
+          value: ["18-25", "26-35"],
+        },
+      ],
+      [
+        "If the customer's age band is one of 46-59 or 60+, then hold it for the analysts as social engineering scam, and keep checking the rest.",
+        { fact: "event.customer.age_band", op: "in", value: ["46-59", "60+"] },
+      ],
+      [
+        "If the event type is one of SIM swap or password reset, then hold it for the analysts as account takeover, and keep checking the rest.",
+        { fact: "event.type", op: "in", value: ["SIM_SWAP", "PASSWORD_RESET"] },
+      ],
+      [
+        "If the customer's segment is one of elderly customers or students, then hold it for the analysts as social engineering scam, and keep checking the rest.",
+        {
+          fact: "event.customer.segment",
+          op: "in",
+          value: ["ELDERLY", "STUDENT"],
+        },
+      ],
+    ];
+    for (const [text, expected] of listCases) {
+      const res = parseRule(text);
+      expect(res.ok, text).toBe(true);
+      if (res.ok) expect(res.compiled.when).toEqual(expected);
+    }
+
+    // 6. Rightmost `is` beats embedded relative clause `is`
+    const refSeq = parseRule(
+      "If the seq of the earlier event the verdict is about is 5, then approve it with no fraud reason, and keep checking the rest.",
+    );
+    expect(refSeq.ok).toBe(true);
+    if (refSeq.ok) {
+      expect(refSeq.compiled.when).toEqual({
+        fact: "event.ref_seq",
+        op: "eq",
+        value: 5,
+      });
+    }
+
+    // 7. Plain meanings (`salary was paid by`, `remittance came from`, `event was made in`, `the number -5`, undefined boolean)
+    const plainCases: Array<[string, Record<string, unknown>]> = [
+      [
+        'If who the salary was paid by equals "Acme Ltd", then approve it with no fraud reason, and keep checking the rest.',
+        { fact: "event.source", op: "eq", value: "Acme Ltd" },
+      ],
+      [
+        'If the country the remittance came from equals "SG", then approve it with no fraud reason, and keep checking the rest.',
+        { fact: "event.source_country", op: "eq", value: "SG" },
+      ],
+      [
+        'If the city the event was made in is "Dhaka", then approve it with no fraud reason, and keep checking the rest.',
+        { fact: "event.geo", op: "eq", value: "Dhaka" },
+      ],
+      [
+        "If the event's amount is at least the number -5, then approve it with no fraud reason, and keep checking the rest.",
+        { fact: "event.amount", op: "gte", value: -5 },
+      ],
+      [
+        "If the payee is on the watchlist, then decline it as mule activity, and don't check any further rules.",
+        {
+          fact: "unknown.the_payee_is_on_the_watchlist",
+          op: "eq",
+          value: true,
+        },
+      ],
+    ];
+    for (const [text, expected] of plainCases) {
+      const res = parseRule(text);
+      expect(res.ok, text).toBe(true);
+      if (res.ok) expect(res.compiled.when).toEqual(expected);
+    }
+
+    // 8 & 9 & 10 & 11. Descriptive conjunctions, empty list `one of`, inclusivity variants, missing feature phrases
+    const advCases: Array<[string, Record<string, unknown>]> = [
+      [
+        "If the number of different customers who logged in or transferred from this device in the 60 minutes before this event is 3 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.dev_people_60m", op: "gte", value: 3 },
+      ],
+      [
+        "If the total amount across earlier transfers and logins by the same customer in the 60 minutes before this event is 50000 or more, then decline it as account takeover, and don't check any further rules.",
+        { fact: "f.cust_amt_60m", op: "gte", value: 50000 },
+      ],
+      [
+        "If the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event, with this one not counted, is 40000 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.out_sum_30m", op: "gte", value: 40000 },
+      ],
+      [
+        "If one of an empty list of conditions, then approve it with no fraud reason, and keep checking the rest.",
+        { any: [] },
+      ],
+      [
+        "If the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event, counting this one too, is 40000 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.out_sum_30m_inc", op: "gte", value: 40000 },
+      ],
+      [
+        "If the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event (this one included) is 40000 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.out_sum_30m_inc", op: "gte", value: 40000 },
+      ],
+      [
+        "If the number of different devices this customer logged in from in the 60 minutes before this event is 3 or more, then hold it for the analysts as account takeover, and keep checking the rest.",
+        { fact: "f.devices_60m", op: "gte", value: 3 },
+      ],
+      [
+        "If the number of different sender accounts among earlier transfers to this payee in the 30 minutes before this event (this one included) is 3 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.cp_senders_30m", op: "gte", value: 3 },
+      ],
+      [
+        "If full minutes since the customer last logged in successfully is 5 or less, then hold it for the analysts as account takeover, and keep checking the rest.",
+        { fact: "f.mins_since_login", op: "lte", value: 5 },
+      ],
+    ];
+    for (const [text, expected] of advCases) {
+      const res = parseRule(text);
+      expect(res.ok, text).toBe(true);
+      if (res.ok) expect(res.compiled.when).toEqual(expected);
+    }
+
+    // 12. `. In that case ...` and reason-first outcomes (both outcome-last and outcome-first)
+    for (const text of [
+      "The customer's age band is 60+. In that case hold it for the analysts as social engineering scam, and keep checking the rest.",
+      "If the customer's age band is 60+, then as social engineering scam, hold it for the analysts, and keep checking the rest.",
+    ]) {
+      const res = parseRule(text);
+      expect(res.ok, text).toBe(true);
+      if (res.ok) {
+        expect(res.compiled.when).toEqual({
+          fact: "event.customer.age_band",
+          op: "eq",
+          value: "60+",
+        });
+        expect(res.compiled.outcome).toEqual({
+          decision: "HOLD",
+          reason: "SOCIAL_ENGINEERING_SCAM",
+          freeze: false,
+        });
+        expect(res.compiled.stop).toBe(false);
+      }
+    }
+    const reasonFirstOutcomeFirst = parseRule(
+      "As an account takeover, decline it when the login failed, and don't check any further rules.",
+    );
+    expect(reasonFirstOutcomeFirst.ok).toBe(true);
+    if (reasonFirstOutcomeFirst.ok) {
+      expect(reasonFirstOutcomeFirst.compiled.outcome).toEqual({
+        decision: "DECLINE",
+        reason: "ACCOUNT_TAKEOVER",
+        freeze: false,
+      });
+      expect(reasonFirstOutcomeFirst.compiled.stop).toBe(true);
+    }
+  });
 });

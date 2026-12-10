@@ -5,12 +5,18 @@ export type LeafParser = (
   quotes: readonly string[],
 ) => Condition | null;
 
-const NON_BOOL_OR_PAIRS: ReadonlyArray<[RegExp, RegExp]> = [
+const NON_BOOL_WORD_PAIRS: ReadonlyArray<[RegExp, RegExp]> = [
   [/\b(?:missing|null)\s+$/i, /^(?:null|missing)\b/i],
   [/\bcity\s+$/i, /^district\b/i],
   [/\btransfers?\s+$/i, /^(?:MFS cash-?outs?|logins?)\b/i],
+  [/\bMFS cash-?outs?\s+$/i, /^transfers?\b/i],
   [/\blogins?\s+$/i, /^transfers?\b/i],
   [/\bcard payments?\s+$/i, /^bill payments?\b/i],
+  [/\bbill payments?\s+$/i, /^card payments?\b/i],
+  [/\blogged\s+in\s+$/i, /^transferred\b/i],
+  [/\btransferred\s+$/i, /^logged\s+in\b/i],
+  [/\bSIM swaps?\s+$/i, /^password resets?\b/i],
+  [/\bpassword resets?\s+$/i, /^SIM swaps?\b/i],
   [/\bONLINE\s+$/i, /^POS\b/i],
   [/\bPOS\s+$/i, /^ONLINE\b/i],
   [/\bFRAUD\s+$/i, /^LEGIT\b/i],
@@ -81,10 +87,13 @@ function unmaskParens(text: string, parens: readonly string[]): string {
 }
 
 const VALUE_ITEM_START_RE =
-  /^(?:the string\s+__Q\d+__|the number\s+-?\d+|__Q\d+__|true|false|null|-?\d+|NPSB|BEFTN|RTGS|INTERNAL|ONLINE|POS|FRAUD|LEGIT|STUDENT|SALARIED|BUSINESS|ELDERLY|EXPAT_FAMILY|GENERAL|18-25|26-35|36-45|46-59|60\+|LOGIN|DEVICE_CHANGE|SIM_SWAP|PASSWORD_RESET|BENEFICIARY_ADD|TRANSFER|MFS_CASHOUT|CARD_TXN|BILL_PAY|SALARY_CREDIT|REMITTANCE_IN|ANALYST_VERDICT)\b/i;
+  /^(?:(?:a|an|the)\s+)?(?:the string\s+__Q\d+__|the number\s+-?\d+|__Q\d+__|18-25|26-35|36-45|46-59|60\+|true|false|null|-?\d+|NPSB|BEFTN|RTGS|INTERNAL|ONLINE|point of sale|POS|FRAUD|LEGIT|elderly customers?|students?(?: customers?)?|salaried(?: customers?)?|business(?: customers?)?|expat[_ ]family(?: customers?)?|general(?: customers?)?|ELDERLY|STUDENT|SALARIED|BUSINESS|EXPAT_FAMILY|EXPAT FAMILY|GENERAL|LOGIN|logins?|DEVICE_CHANGE|device changes?|SIM_SWAP|SIM swaps?|PASSWORD_RESET|password resets?|BENEFICIARY_ADD|beneficiary adds?|TRANSFER|transfers?|MFS_CASHOUT|MFS cash-?outs?|CARD_TXN|card payments?|BILL_PAY|bill payments?|SALARY_CREDIT|salary credits?|REMITTANCE_IN|incoming remittances?|ANALYST_VERDICT|analyst verdicts?)(?=$|[\s,;.)])/i;
 
 const NEXT_CLAUSE_HINT_RE =
   /^(?:the\s+(?:customer|account|amount|rail|card|merchant|payee|counterparty|beneficiary|memo|device|login|event|hour|number|biller|source|salary|remittance|method|verdict|entry|minutes|days)|it(?:'s|\s+is|\s+was)|\bit\b|both\b|either\b|all\b|any\b|there\b|this\b|that\b|whose\b)/i;
+
+const OPERATOR_AFTER_VALUE_RE =
+  /^(?:is|was|has|equals|does not|less than|more than|at least|at most|no more than)\b/i;
 
 /**
  * Mask literal value lists after `is one of` / `is none of` / `contains any of`
@@ -114,25 +123,17 @@ function maskValueLists(text: string): {
     while (pos < text.length) {
       const rem = text.slice(pos).replace(/^\s+/, "");
       const leadingWs = text.slice(pos).length - rem.length;
-      if (!VALUE_ITEM_START_RE.test(rem)) break;
-
       const itemMatch = VALUE_ITEM_START_RE.exec(rem);
       if (!itemMatch) break;
-      const afterItem = pos + leadingWs + itemMatch[0].length;
 
-      // Check if an operator follows a value token (meaning it's actually a new subject, not a value)
-      const trailingAfterItem = text.slice(afterItem).trimStart();
-      if (
-        /^(?:is|was|has|equals|does not|less than|more than|at least|at most|no more than)\b/i.test(
-          trailingAfterItem,
-        )
-      ) {
+      const afterItem = pos + leadingWs + itemMatch[0].length;
+      if (OPERATOR_AFTER_VALUE_RE.test(text.slice(afterItem).trimStart())) {
         break;
       }
 
       pos = afterItem;
 
-      // Consume comma or conjunction to next value item if the next item looks like a value
+      // Consume comma or conjunction to next value item if the next item looks like a value (not an operator subject)
       const sepMatch = /^(\s*(?:,\s*(?:or|and)?|,?\s+(?:or|and))\s+)/i.exec(
         text.slice(pos),
       );
@@ -140,12 +141,15 @@ function maskValueLists(text: string): {
 
       const candidateStart = pos + sepMatch[0].length;
       const candidate = text.slice(candidateStart);
-      if (
-        NEXT_CLAUSE_HINT_RE.test(candidate) ||
-        !VALUE_ITEM_START_RE.test(candidate)
-      ) {
+      if (NEXT_CLAUSE_HINT_RE.test(candidate)) break;
+
+      const nextItemMatch = VALUE_ITEM_START_RE.exec(candidate);
+      if (!nextItemMatch) break;
+      const afterNext = candidateStart + nextItemMatch[0].length;
+      if (OPERATOR_AFTER_VALUE_RE.test(text.slice(afterNext).trimStart())) {
         break;
       }
+
       pos = candidateStart;
     }
 
@@ -185,23 +189,29 @@ function stripFillers(text: string): string {
   return cur;
 }
 
-function isNonBooleanOr(text: string, idx: number, sepLen: number): boolean {
+function matchesNonBoolPair(
+  text: string,
+  idx: number,
+  sepLen: number,
+): boolean {
   const left = text.slice(Math.max(0, idx - 48), idx);
   const right = text.slice(idx + sepLen).trimStart();
-  if (NON_BOOL_BOUNDARY_OR_RE.test(right)) return true;
-  return NON_BOOL_OR_PAIRS.some(
+  return NON_BOOL_WORD_PAIRS.some(
     ([leftRe, rightRe]) => leftRe.test(left) && rightRe.test(right),
   );
 }
 
-function isNonBooleanAnd(text: string, idx: number, sepLen: number): boolean {
-  const left = text.slice(Math.max(0, idx - 48), idx);
+function isNonBooleanOr(text: string, idx: number, sepLen: number): boolean {
   const right = text.slice(idx + sepLen).trimStart();
-  if (/\btransfers?\s+$/i.test(left) && /^MFS cash-?outs?\b/i.test(right)) {
-    return true;
-  }
+  if (NON_BOOL_BOUNDARY_OR_RE.test(right)) return true;
+  return matchesNonBoolPair(text, idx, sepLen);
+}
+
+function isNonBooleanAnd(text: string, idx: number, sepLen: number): boolean {
+  const right = text.slice(idx + sepLen).trimStart();
+  if (matchesNonBoolPair(text, idx, sepLen)) return true;
   if (
-    /^(?:the\s+)?current\s+(?:event|one|transfer|payment|cash-?out)\s+also\s+counts\b/i.test(
+    /^(?:(?:with\s+)?(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:also\s+counts|not\s+counted|included|excluded)|(?:also\s+counting|counting|including|excluding|not\s+counting)\s+(?:this|the current)\s+(?:one|event))\b/i.test(
       right,
     )
   ) {
@@ -212,9 +222,18 @@ function isNonBooleanAnd(text: string, idx: number, sepLen: number): boolean {
 
 function isNonBooleanComma(text: string, commaIdx: number): boolean {
   const right = text.slice(commaIdx + 1).trimStart();
-  return /^(?:ignoring case\b|whose\b|rounded down\b|both ends\b|which is (?:never|always) true\b|MFS cash-?outs?\b|card payments?\b|bill payments?\b|Banglish\b|English\b)/i.test(
+  return /^(?:ignoring case\b|whose\b|rounded down\b|both ends\b|which is (?:never|always) true\b|MFS cash-?outs?\b|card payments?\b|bill payments?\b|transfers?\b|logins?\b|Banglish\b|English\b|with\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:not\s+counting|excluding|including|also\s+counting|counting)\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:not\s+counted|included|excluded|also\s+counts)\b|(?:is|are|was|were|equals|does not equal)\b)/i.test(
     right,
   );
+}
+
+interface ScannedToken {
+  kind: "open_both" | "open_either" | "and" | "or" | "comma" | "semi";
+  index: number;
+  length: number;
+  depthBefore: number;
+  depthAfter: number;
+  closedOpener?: "both" | "either";
 }
 
 interface TopToken {
@@ -224,39 +243,50 @@ interface TopToken {
 }
 
 /**
- * Scan boolean group tokens (`both`, `either`, `and`, `or`, `,`) at `depth === 0`,
- * tracking nested `both ... and ...` and `either ... or ...` pairs.
+ * Shared scanner for `both ... and ...`, `either ... or ...`, commas, and semicolons.
  */
-function scanDepthZeroTokens(text: string): TopToken[] {
-  const tokens: TopToken[] = [];
-  const stack: Array<"both" | "either"> = [];
+function walkBooleanTokens(
+  text: string,
+  initialStack: ReadonlyArray<"both" | "either"> = [],
+): ScannedToken[] {
+  const tokens: ScannedToken[] = [];
+  const stack: Array<"both" | "either"> = [...initialStack];
   let i = 0;
 
   while (i < text.length) {
     const slice = text.slice(i);
+    const depthBefore = stack.length;
 
     if (
       (i === 0 || /[\s,;:]/.test(text[i - 1])) &&
-      !/^both of (?:those|these)\b/i.test(slice) &&
+      !/^both of\b/i.test(slice) &&
       /^both\b\s+/i.test(slice)
     ) {
-      if (stack.length === 0) {
-        tokens.push({ kind: "open_both", index: i, length: 4 });
-      }
       stack.push("both");
+      tokens.push({
+        kind: "open_both",
+        index: i,
+        length: 4,
+        depthBefore,
+        depthAfter: stack.length,
+      });
       i += 4;
       continue;
     }
 
     if (
       (i === 0 || /[\s,;:]/.test(text[i - 1])) &&
-      !/^either of these\b/i.test(slice) &&
+      !/^either of\b/i.test(slice) &&
       /^either\b\s+/i.test(slice)
     ) {
-      if (stack.length === 0) {
-        tokens.push({ kind: "open_either", index: i, length: 6 });
-      }
       stack.push("either");
+      tokens.push({
+        kind: "open_either",
+        index: i,
+        length: 6,
+        depthBefore,
+        depthAfter: stack.length,
+      });
       i += 6;
       continue;
     }
@@ -264,47 +294,65 @@ function scanDepthZeroTokens(text: string): TopToken[] {
     const andMatch = /^(?:,\s*and|\band)\s+/i.exec(slice);
     if (
       andMatch &&
-      (i === 0 || /[\s,]/.test(text[i - 1]) || andMatch[0].startsWith(","))
+      (i === 0 || /[\s,]/.test(text[i - 1]) || andMatch[0].startsWith(",")) &&
+      !isNonBooleanAnd(text, i, andMatch[0].length)
     ) {
-      if (!isNonBooleanAnd(text, i, andMatch[0].length)) {
-        if (stack.length > 0 && stack[stack.length - 1] === "both") {
-          stack.pop();
-        } else if (stack.length === 0) {
-          tokens.push({
-            kind: "and",
-            index: i,
-            length: andMatch[0].length,
-          });
-        }
-        i += andMatch[0].length;
-        continue;
+      let closedOpener: "both" | undefined;
+      if (stack.length > 0 && stack[stack.length - 1] === "both") {
+        stack.pop();
+        closedOpener = "both";
       }
+      tokens.push({
+        kind: "and",
+        index: i,
+        length: andMatch[0].length,
+        depthBefore,
+        depthAfter: stack.length,
+        closedOpener,
+      });
+      i += andMatch[0].length;
+      continue;
     }
 
     const orMatch = /^(?:,\s*or|\bor)\s+/i.exec(slice);
     if (
       orMatch &&
-      (i === 0 || /[\s,]/.test(text[i - 1]) || orMatch[0].startsWith(","))
+      (i === 0 || /[\s,]/.test(text[i - 1]) || orMatch[0].startsWith(",")) &&
+      !isNonBooleanOr(text, i, orMatch[0].length)
     ) {
-      if (!isNonBooleanOr(text, i, orMatch[0].length)) {
-        if (stack.length > 0 && stack[stack.length - 1] === "either") {
-          stack.pop();
-        } else if (stack.length === 0) {
-          tokens.push({
-            kind: "or",
-            index: i,
-            length: orMatch[0].length,
-          });
-        }
-        i += orMatch[0].length;
-        continue;
+      let closedOpener: "either" | undefined;
+      if (stack.length > 0 && stack[stack.length - 1] === "either") {
+        stack.pop();
+        closedOpener = "either";
       }
+      tokens.push({
+        kind: "or",
+        index: i,
+        length: orMatch[0].length,
+        depthBefore,
+        depthAfter: stack.length,
+        closedOpener,
+      });
+      i += orMatch[0].length;
+      continue;
     }
 
-    if (text[i] === "," && stack.length === 0) {
-      if (!isNonBooleanComma(text, i)) {
-        tokens.push({ kind: "comma", index: i, length: 1 });
-      }
+    if (text[i] === "," && stack.length === 0 && !isNonBooleanComma(text, i)) {
+      tokens.push({
+        kind: "comma",
+        index: i,
+        length: 1,
+        depthBefore: 0,
+        depthAfter: 0,
+      });
+    } else if (text[i] === ";" && stack.length === 0) {
+      tokens.push({
+        kind: "semi",
+        index: i,
+        length: 1,
+        depthBefore: 0,
+        depthAfter: 0,
+      });
     }
 
     i++;
@@ -313,118 +361,36 @@ function scanDepthZeroTokens(text: string): TopToken[] {
   return tokens;
 }
 
-/** Find the matching closing connector (`and` for `both`, `or` for `either`) at depth 1. */
+function scanDepthZeroTokens(text: string): TopToken[] {
+  return walkBooleanTokens(text)
+    .filter(
+      (t): t is ScannedToken & { kind: TopToken["kind"] } =>
+        t.depthBefore === 0 &&
+        t.closedOpener === undefined &&
+        t.kind !== "semi",
+    )
+    .map(({ kind, index, length }) => ({ kind, index, length }));
+}
+
 function findMatchingBinaryOp(
   textAfterOpener: string,
   opener: "both" | "either",
 ): number {
-  const stack: Array<"both" | "either"> = [opener];
-  let i = 0;
-
-  while (i < textAfterOpener.length) {
-    const slice = textAfterOpener.slice(i);
-
-    if (
-      (i === 0 || /[\s,;:]/.test(textAfterOpener[i - 1])) &&
-      !/^both of (?:those|these)\b/i.test(slice) &&
-      /^both\b\s+/i.test(slice)
-    ) {
-      stack.push("both");
-      i += 4;
-      continue;
-    }
-
-    if (
-      (i === 0 || /[\s,;:]/.test(textAfterOpener[i - 1])) &&
-      !/^either of these\b/i.test(slice) &&
-      /^either\b\s+/i.test(slice)
-    ) {
-      stack.push("either");
-      i += 6;
-      continue;
-    }
-
-    const andMatch = /^(?:,\s*and|\band)\s+/i.exec(slice);
-    if (
-      andMatch &&
-      (i === 0 ||
-        /[\s,]/.test(textAfterOpener[i - 1]) ||
-        andMatch[0].startsWith(",")) &&
-      !isNonBooleanAnd(textAfterOpener, i, andMatch[0].length)
-    ) {
-      if (stack[stack.length - 1] === "both") {
-        stack.pop();
-        if (stack.length === 0) return i;
-      }
-      i += andMatch[0].length;
-      continue;
-    }
-
-    const orMatch = /^(?:,\s*or|\bor)\s+/i.exec(slice);
-    if (
-      orMatch &&
-      (i === 0 ||
-        /[\s,]/.test(textAfterOpener[i - 1]) ||
-        orMatch[0].startsWith(",")) &&
-      !isNonBooleanOr(textAfterOpener, i, orMatch[0].length)
-    ) {
-      if (stack[stack.length - 1] === "either") {
-        stack.pop();
-        if (stack.length === 0) return i;
-      }
-      i += orMatch[0].length;
-      continue;
-    }
-
-    i++;
-  }
-
-  return -1;
+  const tok = walkBooleanTokens(textAfterOpener, [opener]).find(
+    (t) => t.depthAfter === 0 && t.closedOpener === opener,
+  );
+  return tok ? tok.index : -1;
 }
 
 function splitColonListItems(body: string, kind: "all" | "any"): string[] {
-  // Prefer semicolons if any appear at depth 0
-  const semiParts: string[] = [];
-  const stack: Array<"both" | "either"> = [];
-  let last = 0;
-  for (let i = 0; i < body.length; i++) {
-    const slice = body.slice(i);
-    if (
-      (i === 0 || /[\s,;:]/.test(body[i - 1])) &&
-      !/^both of (?:those|these)\b/i.test(slice) &&
-      /^both\s+/i.test(slice)
-    ) {
-      stack.push("both");
-    } else if (
-      (i === 0 || /[\s,;:]/.test(body[i - 1])) &&
-      !/^either of these\b/i.test(slice) &&
-      /^either\s+/i.test(slice)
-    ) {
-      stack.push("either");
-    } else if (stack.length > 0 && (i === 0 || /[\s,]/.test(body[i - 1]))) {
-      const andMatch = /^(?:,\s*and|\band)\s+/i.exec(slice);
-      if (
-        andMatch &&
-        stack[stack.length - 1] === "both" &&
-        !isNonBooleanAnd(body, i, andMatch[0].length)
-      ) {
-        stack.pop();
-      }
-      const orMatch = /^(?:,\s*or|\bor)\s+/i.exec(slice);
-      if (
-        orMatch &&
-        stack[stack.length - 1] === "either" &&
-        !isNonBooleanOr(body, i, orMatch[0].length)
-      ) {
-        stack.pop();
-      }
+  const semiTokens = walkBooleanTokens(body).filter((t) => t.kind === "semi");
+  if (semiTokens.length > 0) {
+    const semiParts: string[] = [];
+    let last = 0;
+    for (const tok of semiTokens) {
+      semiParts.push(body.slice(last, tok.index).trim());
+      last = tok.index + tok.length;
     }
-    if (body[i] === ";" && stack.length === 0) {
-      semiParts.push(body.slice(last, i).trim());
-      last = i + 1;
-    }
-  }
-  if (semiParts.length > 0) {
     semiParts.push(body.slice(last).trim());
     return semiParts
       .map((item) =>
@@ -474,14 +440,14 @@ export function parseConditionTree(
     if (!cleaned) return null;
 
     if (
-      /^(?:all of an empty list of conditions|an empty list of all conditions)/i.test(
+      /^(?:(?:all(?:\s+of)?|every\s+one\s+of)\s+an\s+empty\s+list\s+of\s+conditions|an\s+empty\s+list\s+of\s+(?:all|and)\s+conditions)\b/i.test(
         cleaned,
       )
     ) {
       return { all: [] };
     }
     if (
-      /^(?:any(?: one)? of an empty list of conditions|an empty list of any conditions)/i.test(
+      /^(?:(?:any(?:\s+one)?|at\s+least\s+one|either|one)\s+of\s+an\s+empty\s+list\s+of\s+conditions|an\s+empty\s+list\s+of\s+(?:any|or)\s+conditions)\b/i.test(
         cleaned,
       )
     ) {

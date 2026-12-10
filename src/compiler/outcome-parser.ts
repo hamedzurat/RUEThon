@@ -141,6 +141,18 @@ function cleanConditionLead(cond: string): string {
     .trim();
 }
 
+const REASON_PHRASE_SRC =
+  "(?:account takeover|mule activity|social engineering scam|card testing|dormant reactivation|no fraud reason)";
+const OUTCOME_VERB_OBJ_SRC =
+  "(?:always\\s+)?(?:approve|hold|decline)\\s+(?:it|the\\s+(?:event|payment|transaction|transfer))";
+const OUTCOME_REASON_FIRST_SRC = `(?:as\\s+(?:an?\\s+)?|with\\s+|for\\s+)${REASON_PHRASE_SRC}\\s*,?\\s*(?:always\\s+)?(?:approve|hold|decline)(?:\\s+(?:it|the\\s+(?:event|payment|transaction|transfer)))?`;
+const OUTCOME_LEAD_SRC = `(?:${OUTCOME_REASON_FIRST_SRC}|${OUTCOME_VERB_OBJ_SRC})`;
+const STARTS_WITH_OUTCOME_RE = new RegExp(`^${OUTCOME_LEAD_SRC}`, "i");
+const OUTCOME_LAST_RE = new RegExp(
+  `(?:,\\s*(?:(?:then|so|in that case),?\\s+)?|\\.\\s*(?:(?:in that case|if so|then|(?:when|if) (?:that|it) (?:matches|happens)),?\\s*)?|;\\s*(?:(?:then|in that case),?\\s*)?)(${OUTCOME_LEAD_SRC}[\\s\\S]*)$`,
+  "i",
+);
+
 /**
  * Mask quoted literals, isolate outcome + stop flag from the condition clause,
  * supporting both outcome-first and outcome-last (1- or 2-sentence) rules.
@@ -157,11 +169,8 @@ export function splitRuleText(
   let outcomePart = "";
   let conditionPart = "";
 
-  // Case 1: Outcome-first ("Decline it as ... when <COND>" / "Hold it ... . This applies when <COND>")
-  const startsWithOutcome =
-    /^(?:always\s+)?(?:approve|hold|decline)\s+(?:it|the\s+(?:event|payment|transaction|transfer))/i.test(
-      body,
-    );
+  // Case 1: Outcome-first ("Decline it as ... when <COND>" / "As account takeover, decline it when <COND>")
+  const startsWithOutcome = STARTS_WITH_OUTCOME_RE.test(body);
 
   if (startsWithOutcome) {
     const twoSentenceCond =
@@ -181,10 +190,8 @@ export function splitRuleText(
       conditionPart = inlineCond[1].trim();
     }
   } else {
-    // Case 2: Outcome-last ("If <COND>, then <OUTCOME>" or "<COND>. Then <OUTCOME>")
-    const outcomeLastRe =
-      /(?:,\s*then\s+|,\s+|\.\s*then\s+|\.\s+)((?:approve|hold|decline)\s+(?:it|the\s+(?:event|payment|transaction|transfer))[\s\S]*)$/i;
-    const m = outcomeLastRe.exec(body);
+    // Case 2: Outcome-last ("If <COND>, then <OUTCOME>" or "<COND>. In that case <OUTCOME>")
+    const m = OUTCOME_LAST_RE.exec(body);
     if (!m) {
       return { ok: false, error: "Could not locate outcome clause" };
     }
