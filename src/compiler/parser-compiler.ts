@@ -50,7 +50,7 @@ function isValidCondition(node: unknown, depth = 0): node is Condition {
   );
 }
 
-function tryExtractPrecompiled(rule: RawRule): CompiledRule | null {
+export function tryExtractPrecompiled(rule: RawRule): CompiledRule | null {
   if (!isValidCondition(rule.when)) return null;
   if (!isPlainObject(rule.outcome)) return null;
   const decision = rule.outcome.decision;

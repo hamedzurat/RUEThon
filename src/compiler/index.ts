@@ -1,5 +1,5 @@
 import type { RawRuleset } from "../domain/types";
-import { parserRuleCompiler } from "./parser-compiler";
+import { hybridRuleCompiler } from "./hybrid-compiler";
 import type { CompileResult, RuleCompiler } from "./types";
 
 export type {
@@ -15,11 +15,8 @@ export type {
 
 export const COMPILE_TIMEOUT_MS = 5500;
 
-/**
- * Active in-Worker deterministic RuleCompiler (no external LLM calls).
- * Can be swapped back to an API-backed compiler here if needed later.
- */
-export const activeRuleCompiler: RuleCompiler = parserRuleCompiler;
+/** In-Worker parser first; an LLM only for the rules it cannot read. */
+export const activeRuleCompiler: RuleCompiler = hybridRuleCompiler;
 
 /** Run a RuleCompiler under an abortable timeout, catching sync throws and rejections. */
 export function compileWithTimeout(
