@@ -26,17 +26,21 @@ export function maskQuotedStrings(text: string): {
   let i = 0;
 
   while (i < text.length) {
-    if (text[i] === '"') {
+    if (text[i] === '"' || text[i] === "\u201C") {
       let j = i + 1;
       let buf = "";
       let closed = false;
       while (j < text.length) {
-        if (text[j] === "\\" && j + 1 < text.length && text[j + 1] === '"') {
-          buf += '"';
+        if (
+          text[j] === "\\" &&
+          j + 1 < text.length &&
+          (text[j + 1] === '"' || text[j + 1] === "\u201D")
+        ) {
+          buf += text[j + 1];
           j += 2;
           continue;
         }
-        if (text[j] === '"') {
+        if (text[j] === '"' || text[j] === "\u201D") {
           closed = true;
           j++;
           break;
@@ -122,7 +126,7 @@ function stripTrailingStopSentence(text: string): {
   stopText: string;
 } {
   const trailingStopRe =
-    /(?:[,;]\s*and|\s+and|\.\s*(?:once that matches|if it matches|when that matches|if this rule matches|when it matches)?,?\s*(?:then\s+)?|\.\s+then\s+|;\s*)\s*((?:don'?t|do not) check any further rules|keep checking the rest|continue checking(?: the rest)?)\s*\.?\s*$/i;
+    /(?:[,;]\s*(?:and|but)|\s+(?:and|but)|\.\s*(?:once that matches|if it matches|when that matches|if this rule matches|when it matches|if so)?,?\s*(?:then\s+)?|\.\s+then\s+|;\s*)\s*((?:don'?t|do not) check any further rules|keep checking the rest|continue checking(?: the rest)?)\s*\.?\s*$/i;
   const m = trailingStopRe.exec(text);
   if (m) {
     return {
@@ -144,12 +148,12 @@ function cleanConditionLead(cond: string): string {
 const REASON_PHRASE_SRC =
   "(?:account takeover|mule activity|social engineering scam|card testing|dormant reactivation|no fraud reason)";
 const OUTCOME_VERB_OBJ_SRC =
-  "(?:always\\s+)?(?:approve|hold|decline)\\s+(?:it|the\\s+(?:event|payment|transaction|transfer))";
-const OUTCOME_REASON_FIRST_SRC = `(?:as\\s+(?:an?\\s+)?|with\\s+|for\\s+)${REASON_PHRASE_SRC}\\s*,?\\s*(?:always\\s+)?(?:approve|hold|decline)(?:\\s+(?:it|the\\s+(?:event|payment|transaction|transfer)))?`;
+  "(?:freeze\\s+(?:the|this)\\s+account(?:\\s*,?\\s*and|\\s+and)\\s+)?(?:always\\s+)?(?:approve|hold|decline)\\s+(?:it|(?:the|this)\\s+(?:event|payment|transaction|transfer))";
+const OUTCOME_REASON_FIRST_SRC = `(?:as\\s+(?:an?\\s+)?|with\\s+|for\\s+)${REASON_PHRASE_SRC}\\s*,?\\s*(?:freeze\\s+(?:the|this)\\s+account(?:\\s*,?\\s*and|\\s+and)\\s+)?(?:always\\s+)?(?:approve|hold|decline)(?:\\s+(?:it|(?:the|this)\\s+(?:event|payment|transaction|transfer)))?`;
 const OUTCOME_LEAD_SRC = `(?:${OUTCOME_REASON_FIRST_SRC}|${OUTCOME_VERB_OBJ_SRC})`;
 const STARTS_WITH_OUTCOME_RE = new RegExp(`^${OUTCOME_LEAD_SRC}`, "i");
 const OUTCOME_LAST_RE = new RegExp(
-  `(?:,\\s*(?:(?:then|so|in that case),?\\s+)?|\\.\\s*(?:(?:in that case|if so|then|(?:when|if) (?:that|it) (?:matches|happens)),?\\s*)?|;\\s*(?:(?:then|in that case),?\\s*)?)(${OUTCOME_LEAD_SRC}[\\s\\S]*)$`,
+  `(?:,\\s*(?:(?:then|so|in that case),?\\s+)?|\\s+then\\s+|\\.\\s*(?:(?:in that case|if so|then|(?:when|if) (?:that|it) (?:matches|happens)),?\\s*)?|;\\s*(?:(?:then|in that case),?\\s*)?)(${OUTCOME_LEAD_SRC}[\\s\\S]*)$`,
   "i",
 );
 
@@ -226,7 +230,8 @@ export function splitRuleText(
   }
 
   const freeze =
-    decision === "DECLINE" && /\bfreeze the account\b/i.test(outcomePart);
+    decision === "DECLINE" &&
+    /\bfreeze (?:the|this) account\b/i.test(outcomePart);
 
   if (!conditionPart) {
     return { ok: false, error: "Empty condition clause" };

@@ -845,4 +845,274 @@ describe("In-Worker deterministic English rule parser", () => {
       expect(curlyStop.compiled.stop).toBe(true);
     }
   });
+
+  it("passes all re-check v3 adversarial probes (C1-C4, H1-H5, Medium)", () => {
+    const checkWhen = (probe: string, expectedWhen: unknown) => {
+      const ruleText = `If ${probe}, hold it as mule activity and keep checking the rest.`;
+      const res = parseRule(ruleText);
+      expect(res.ok, `Failed: ${ruleText}`).toBe(true);
+      if (res.ok) expect(res.compiled.when, probe).toEqual(expectedWhen);
+    };
+
+    // C1. `not including this one` / `without including this one` never trigger inclusive features
+    checkWhen(
+      "the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from this account in the 30 minutes before this one, not including this one, is at least 5",
+      { fact: "f.out_sum_30m", op: "gte", value: 5 },
+    );
+    checkWhen(
+      "the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from this account in the 30 minutes before this one, without including this one, is at least 5",
+      { fact: "f.out_sum_30m", op: "gte", value: 5 },
+    );
+    checkWhen(
+      "the number of different accounts that transferred to this payee in the 60 minutes before this one, not including this one, is at least 5",
+      { fact: "f.payers_60m", op: "gte", value: 5 },
+    );
+
+    // C2. Boolean connectors, colons, `;`, multi-item `either`, and rejecting bare mixed `and`/`or`
+    const twoExpected = {
+      all: [
+        { fact: "event.amount", op: "gte", value: 5 },
+        { fact: "counterparty.is_new", op: "eq", value: true },
+      ],
+    };
+    for (const probe of [
+      "the amount is at least 5 and, on top of that, the payee is new",
+      "the amount is at least 5 and, in addition, the payee is new",
+      "the amount is at least 5; the payee is new",
+      "all of the following are true: the amount is at least 5, the payee is new",
+      "all of these conditions hold: the amount is at least 5, the payee is new",
+      "both of these: the amount is at least 5, the payee is new",
+    ]) {
+      checkWhen(probe, twoExpected);
+    }
+    checkWhen(
+      "either of the following: the amount is at least 5, the payee is new",
+      {
+        any: [
+          { fact: "event.amount", op: "gte", value: 5 },
+          { fact: "counterparty.is_new", op: "eq", value: true },
+        ],
+      },
+    );
+    checkWhen(
+      "either the payee is new, the rail is RTGS, or the amount is at least 5",
+      {
+        any: [
+          { fact: "counterparty.is_new", op: "eq", value: true },
+          { fact: "event.rail", op: "eq", value: "RTGS" },
+          { fact: "event.amount", op: "gte", value: 5 },
+        ],
+      },
+    );
+    const bareMixed = parseRule(
+      "If the amount is at least 5 and the rail is RTGS or the payee is new, hold it as mule activity and keep checking the rest.",
+    );
+    expect(bareMixed.ok).toBe(false);
+
+    // C3. Inline card<=100 and device>=10000 filters with `of at most`, `with this`, `each of`
+    checkWhen(
+      "the number of card payments of at most 100 Taka with this card in the 10 minutes before this one is at least 3",
+      { fact: "f.small_card_10m", op: "gte", value: 3 },
+    );
+    checkWhen(
+      "this card made at least 3 card payments of at most 100 Taka in the 10 minutes before this one",
+      { fact: "f.small_card_10m", op: "gte", value: 3 },
+    );
+    checkWhen(
+      "the number of transfers or MFS cash-outs of at least 10000 Taka with this device in the 60 minutes before this one is at least 2",
+      { fact: "f.dev_big_60m", op: "gte", value: 2 },
+    );
+    checkWhen(
+      "the number of transfers or MFS cash-outs, each of at least 10000 Taka, from this device in the 60 minutes before this one is at least 2",
+      { fact: "f.dev_big_60m", op: "gte", value: 2 },
+    );
+
+    // C4. Natural paraphrases for is_new, confirmed_fraud, geo_is_home
+    checkWhen("the customer has never paid this payee before", {
+      fact: "counterparty.is_new",
+      op: "eq",
+      value: true,
+    });
+    checkWhen("the analysts have confirmed the payee as a fraudster", {
+      fact: "counterparty.confirmed_fraud",
+      op: "eq",
+      value: true,
+    });
+    checkWhen("the event was made in the customer's usual city or district", {
+      fact: "txn.geo_is_home",
+      op: "eq",
+      value: true,
+    });
+    checkWhen("the event was made in the customer's home district", {
+      fact: "txn.geo_is_home",
+      op: "eq",
+      value: true,
+    });
+
+    // H1. Account balance
+    checkWhen("the account balance is less than 1000", {
+      fact: "account.balance",
+      op: "lt",
+      value: 1000,
+    });
+
+    // H2. Outcome and stop forms
+    const outcomeCases: Array<
+      [string, { decision: string; reason: string; freeze: boolean }, boolean]
+    > = [
+      [
+        "Hold it as mule activity when the amount is at least 5, but keep checking the rest.",
+        { decision: "HOLD", reason: "MULE_ACTIVITY", freeze: false },
+        false,
+      ],
+      [
+        "Hold it as mule activity when the amount is at least 5. If so, don't check any further rules.",
+        { decision: "HOLD", reason: "MULE_ACTIVITY", freeze: false },
+        true,
+      ],
+      [
+        "If the amount is at least 5 then hold it as mule activity and keep checking the rest.",
+        { decision: "HOLD", reason: "MULE_ACTIVITY", freeze: false },
+        false,
+      ],
+      [
+        "If the amount is at least 5, then hold this payment as mule activity and keep checking the rest.",
+        { decision: "HOLD", reason: "MULE_ACTIVITY", freeze: false },
+        false,
+      ],
+      [
+        "When the amount is at least 5, freeze the account and decline it as mule activity, and don't check any further rules.",
+        { decision: "DECLINE", reason: "MULE_ACTIVITY", freeze: true },
+        true,
+      ],
+    ];
+    for (const [text, expectedOutcome, expectedStop] of outcomeCases) {
+      const res = parseRule(text);
+      expect(res.ok, text).toBe(true);
+      if (res.ok) {
+        expect(res.compiled.outcome).toEqual(expectedOutcome);
+        expect(res.compiled.stop).toBe(expectedStop);
+      }
+    }
+
+    // H3. Window wordings
+    for (const probe of [
+      "the customer had at least 3 failed logins in 30 minutes",
+      "the customer had at least 3 failed logins during 30 minutes",
+      "the customer had at least 3 failed logins in the preceding 30 minutes",
+      "the customer had at least 3 failed logins in the previous 30 minutes",
+      "the customer had at least 3 failed logins in the 30-minute window before this one",
+    ]) {
+      checkWhen(probe, { fact: "f.failed_logins_30m", op: "gte", value: 3 });
+    }
+
+    // H4. Shorthand & negated event types, failed login, transfer+amount, new payee
+    checkWhen("it is not a transfer", {
+      fact: "event.type",
+      op: "neq",
+      value: "TRANSFER",
+    });
+    checkWhen("the event is not a card payment", {
+      fact: "event.type",
+      op: "neq",
+      value: "CARD_TXN",
+    });
+    checkWhen("this is a failed login", {
+      fact: "event.success",
+      op: "eq",
+      value: false,
+    });
+    checkWhen("it's a transfer of at least 5 Taka", {
+      all: [
+        { fact: "event.type", op: "eq", value: "TRANSFER" },
+        { fact: "event.amount", op: "gte", value: 5 },
+      ],
+    });
+    checkWhen("it is a transfer to a payee this customer has not paid before", {
+      fact: "counterparty.is_new",
+      op: "eq",
+      value: true,
+    });
+    checkWhen(
+      "the total amount of transfers from this account to payees the customer had never paid before in the 90 minutes before this one is at least 5000",
+      { fact: "f.out_new_sum_90m", op: "gte", value: 5000 },
+    );
+
+    // H5. Explicit false home geo check
+    checkWhen(
+      "whether the event was made in the customer's usual city or district is false",
+      {
+        fact: "txn.geo_is_home",
+        op: "eq",
+        value: false,
+      },
+    );
+
+    // Medium: chained boundaries, negated boundaries, 60+, `of the ...`, inactive, inclusion/exclusion, curly double quotes
+    checkWhen("the amount is at least 5 and at most 10", {
+      all: [
+        { fact: "event.amount", op: "gte", value: 5 },
+        { fact: "event.amount", op: "lte", value: 10 },
+      ],
+    });
+    checkWhen("the amount is not more than 5", {
+      fact: "event.amount",
+      op: "lte",
+      value: 5,
+    });
+    checkWhen("the amount is not at least 5", {
+      fact: "event.amount",
+      op: "lt",
+      value: 5,
+    });
+    checkWhen("the customer is 60 or older", {
+      fact: "event.customer.age_band",
+      op: "eq",
+      value: "60+",
+    });
+    checkWhen('the bank of the payee is "X"', {
+      fact: "event.counterparty.bank",
+      op: "eq",
+      value: "X",
+    });
+    checkWhen('the country of the merchant is "BD"', {
+      fact: "event.merchant.country",
+      op: "eq",
+      value: "BD",
+    });
+    checkWhen('the category of the merchant is "X"', {
+      fact: "event.merchant.category",
+      op: "eq",
+      value: "X",
+    });
+    checkWhen("the age of the customer's account in days is less than 30", {
+      fact: "event.customer.account_age_days",
+      op: "lt",
+      value: 30,
+    });
+    checkWhen("the customer has been inactive for at least 90 days", {
+      fact: "event.customer.last_active_days",
+      op: "gte",
+      value: 90,
+    });
+    for (const incPhrase of [
+      "with this one",
+      "together with this one",
+      "this one counting too",
+    ]) {
+      checkWhen(
+        `the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from this account in the 30 minutes before this one, ${incPhrase}, is at least 5`,
+        { fact: "f.out_sum_30m_inc", op: "gte", value: 5 },
+      );
+    }
+    checkWhen(
+      "the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from this account in the 30 minutes before this one, and this one does not count, is at least 5",
+      { fact: "f.out_sum_30m", op: "gte", value: 5 },
+    );
+    checkWhen("the memo contains any of ignoring case: “otp”", {
+      fact: "event.memo",
+      op: "contains_any",
+      value: ["otp"],
+    });
+  });
 });

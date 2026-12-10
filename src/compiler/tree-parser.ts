@@ -35,9 +35,9 @@ const NON_BOOL_BOUNDARY_OR_RE =
   /^(?:more(?!\s+than\b)|less(?!\s+than\b)|fewer(?!\s+than\b)|older\b|null\b|missing\b)/i;
 
 const FILLER_PREFIXES: readonly RegExp[] = [
-  /^on top of both of those\s+/i,
-  /^on top of all of that\s+/i,
-  /^on top of that\s+/i,
+  /^on top of both of those,?\s+/i,
+  /^on top of all of that,?\s+/i,
+  /^on top of that,?\s+/i,
   /^in addition,?\s+/i,
   /^additionally,?\s+/i,
   /^also,?\s+/i,
@@ -49,12 +49,12 @@ const VALUE_LIST_TRIGGER_RE =
 const WORD_COUNT_RE = "(?:two|three|four|five|six|seven|eight|nine|ten|\\d+)";
 
 const COLON_ALL_RE = new RegExp(
-  `^(?:all of these(?: conditions)?|all of the following(?: conditions)?|all ${WORD_COUNT_RE} of these(?: conditions)?|when ${WORD_COUNT_RE} things come together|${WORD_COUNT_RE} things come together|${WORD_COUNT_RE} things(?: hold| are true| apply)?|these ${WORD_COUNT_RE} things)\\s*:\\s*([\\s\\S]+)$`,
+  `^(?:(?:all|both|every(?:\\s+one)?)\\s+of\\s+(?:these|the\\s+following)(?:\\s+(?:conditions|things|rules))?(?:\\s+(?:hold|are\\s+true|apply|are\\s+met))?|all\\s+${WORD_COUNT_RE}\\s+of\\s+(?:these|the\\s+following)(?:\\s+(?:conditions|things|rules))?(?:\\s+(?:hold|are\\s+true|apply|are\\s+met))?|when\\s+${WORD_COUNT_RE}\\s+things\\s+come\\s+together|${WORD_COUNT_RE}\\s+things\\s+(?:come\\s+together|hold|are\\s+true|apply|are\\s+met)|these\\s+${WORD_COUNT_RE}\\s+things(?:\\s+(?:hold|are\\s+true|apply|are\\s+met))?)\\s*:\\s*([\\s\\S]+)$`,
   "i",
 );
 
 const COLON_ANY_RE =
-  /^(?:any one of these(?: conditions)?|any of these(?: conditions)?|at least one of these(?: conditions)?|any of the following(?: conditions)?|either of these(?: conditions)?|one of these(?: conditions)?|at least one of the following)\s*:\s*([\s\S]+)$/i;
+  /^(?:(?:any(?:\s+one)?|at\s+least\s+one|either|one)\s+of\s+(?:these|the\s+following)(?:\s+(?:conditions|things|rules))?(?:\s+(?:holds?|is\s+true|are\s+true|appl(?:y|ies)|is\s+met|are\s+met))?)\s*:\s*([\s\S]+)$/i;
 
 /** Mask `(...)` parenthetical glosses outside quotes so inner commas/ors do not split clauses. */
 function maskParens(text: string): { masked: string; parens: string[] } {
@@ -217,7 +217,7 @@ function isNonBooleanAnd(text: string, idx: number, sepLen: number): boolean {
   const right = text.slice(idx + sepLen).trimStart();
   if (matchesNonBoolPair(text, idx, sepLen)) return true;
   if (
-    /^(?:(?:with\s+)?(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:also\s+counts|not\s+counted|included|excluded)|(?:also\s+counting|counting|including|excluding|(?:not|without)\s+counting)\s+(?:this|the current)\s+(?:one|event))\b/i.test(
+    /^(?:(?:(?:together\s+)?with\s+)?(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:also\s+counts|does\s+not\s+count|doesn't\s+count|not\s+counted|included|excluded|counting(?:\s+too)?)|(?:also\s+counting|counting|including|excluding|(?:not|without)\s+(?:counting|including))\s+(?:this|the current)\s+(?:one|event))\b/i.test(
       right,
     )
   ) {
@@ -227,8 +227,16 @@ function isNonBooleanAnd(text: string, idx: number, sepLen: number): boolean {
 }
 
 function isNonBooleanComma(text: string, commaIdx: number): boolean {
+  const left = text.slice(Math.max(0, commaIdx - 48), commaIdx);
+  if (
+    /\b(?:on top of (?:both of those|all of that|that)|in addition|additionally|also|if so|however|moreover)\s*$/i.test(
+      left,
+    )
+  ) {
+    return true;
+  }
   const right = text.slice(commaIdx + 1).trimStart();
-  return /^(?:ignoring case\b|whose\b|rounded down\b|both ends\b|which is (?:never|always) true\b|MFS cash-?outs?\b|card payments?\b|bill payments?\b|transfers?\b|logins?\b|Banglish\b|English\b|with\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:(?:not|without)\s+counting|excluding|including|also\s+counting|counting)\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:not\s+counted|included|excluded|also\s+counts)\b|(?:is|are|was|were|equals|does not equal)\b)/i.test(
+  return /^(?:ignoring case\b|whose\b|rounded down\b|both ends\b|which is (?:never|always) true\b|MFS cash-?outs?\b|card payments?\b|bill payments?\b|transfers?\b|logins?\b|Banglish\b|English\b|each\s+of\b|(?:from|on|with)\s+(?:this|the same|that|the)\s+(?:device|account|card)\b|(?:(?:and|or)\s+)?(?:(?:together\s+)?with\s+)?(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:not\s+counted|does\s+not\s+count|doesn't\s+count|included|excluded|also\s+counts|counting(?:\s+too)?)\b|(?:(?:and|or)\s+)?(?:together\s+)?with\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:(?:and|or)\s+)?(?:(?:not|without)\s+(?:counting|including)|excluding|including|also\s+counting|counting)\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:is|are|was|were|equals|does not equal)\b)/i.test(
     right,
   );
 }
@@ -297,7 +305,7 @@ function walkBooleanTokens(
       continue;
     }
 
-    const andMatch = /^(?:,\s*and|\band)\s+/i.exec(slice);
+    const andMatch = /^(?:,\s*and|\band)(?:,\s*|\s+)/i.exec(slice);
     if (
       andMatch &&
       (i === 0 || /[\s,]/.test(text[i - 1]) || andMatch[0].startsWith(",")) &&
@@ -320,7 +328,7 @@ function walkBooleanTokens(
       continue;
     }
 
-    const orMatch = /^(?:,\s*or|\bor)\s+/i.exec(slice);
+    const orMatch = /^(?:,\s*or|\bor)(?:,\s*|\s+)/i.exec(slice);
     if (
       orMatch &&
       (i === 0 || /[\s,]/.test(text[i - 1]) || orMatch[0].startsWith(",")) &&
@@ -507,43 +515,107 @@ export function parseConditionTree(
     const andTokens = tokens.filter((t) => t.kind === "and");
     const orTokens = tokens.filter((t) => t.kind === "or");
 
-    // Binary `both ... and ...` spanning the entire clause (no outer `and`/`or`)
+    // Binary `both ... and ...` spanning the entire clause (no outer `and`/`or`), including 3+ comma-separated items
     if (
       /^both\b\s+/i.test(cleaned) &&
-      !/^both of (?:those|these)\b/i.test(cleaned) &&
+      !/^both of\b/i.test(cleaned) &&
       andTokens.length === 0 &&
       orTokens.length === 0
     ) {
       const rest = cleaned.slice(4).trimStart();
       const splitIdx = findMatchingBinaryOp(rest, "both");
       if (splitIdx !== -1) {
-        const opMatch = /^(?:,\s*and|\band)\s+/i.exec(rest.slice(splitIdx));
+        const opMatch = /^(?:,\s*and|\band)(?:,\s*|\s+)/i.exec(
+          rest.slice(splitIdx),
+        );
         if (opMatch) {
-          const left = parseInternal(rest.slice(0, splitIdx));
-          const right = parseInternal(rest.slice(splitIdx + opMatch[0].length));
-          return left && right ? { all: [left, right] } : null;
+          const rawLeft = rest.slice(0, splitIdx);
+          const leftCommas = scanDepthZeroTokens(rawLeft).filter(
+            (t) => t.kind === "comma",
+          );
+          const itemTexts: string[] = [];
+          let pos = 0;
+          for (const c of leftCommas) {
+            const seg = rawLeft.slice(pos, c.index).trim();
+            if (seg) itemTexts.push(seg);
+            pos = c.index + c.length;
+          }
+          const lastLeft = rawLeft.slice(pos).trim();
+          if (lastLeft) itemTexts.push(lastLeft);
+          itemTexts.push(rest.slice(splitIdx + opMatch[0].length));
+
+          const children: Condition[] = [];
+          for (const item of itemTexts) {
+            const parsedItem = parseInternal(item);
+            if (!parsedItem) return null;
+            children.push(parsedItem);
+          }
+          return { all: children };
         }
       }
     }
 
-    // Binary `either ... or ...` spanning the entire clause (no outer `and`/`or`)
+    // Binary `either ... or ...` spanning the entire clause (no outer `and`/`or`), including 3+ comma-separated items
     if (
       /^either\b\s+/i.test(cleaned) &&
-      !/^either of these\b/i.test(cleaned) &&
+      !/^either of\b/i.test(cleaned) &&
       andTokens.length === 0 &&
       orTokens.length === 0
     ) {
       const rest = cleaned.slice(6).trimStart();
       const splitIdx = findMatchingBinaryOp(rest, "either");
       if (splitIdx !== -1) {
-        const opMatch = /^(?:,\s*or|\bor)\s+/i.exec(rest.slice(splitIdx));
+        const opMatch = /^(?:,\s*or|\bor)(?:,\s*|\s+)/i.exec(
+          rest.slice(splitIdx),
+        );
         if (opMatch) {
-          const left = parseInternal(rest.slice(0, splitIdx));
-          const right = parseInternal(rest.slice(splitIdx + opMatch[0].length));
-          return left && right ? { any: [left, right] } : null;
+          const rawLeft = rest.slice(0, splitIdx);
+          const leftCommas = scanDepthZeroTokens(rawLeft).filter(
+            (t) => t.kind === "comma",
+          );
+          const itemTexts: string[] = [];
+          let pos = 0;
+          for (const c of leftCommas) {
+            const seg = rawLeft.slice(pos, c.index).trim();
+            if (seg) itemTexts.push(seg);
+            pos = c.index + c.length;
+          }
+          const lastLeft = rawLeft.slice(pos).trim();
+          if (lastLeft) itemTexts.push(lastLeft);
+          itemTexts.push(rest.slice(splitIdx + opMatch[0].length));
+
+          const children: Condition[] = [];
+          for (const item of itemTexts) {
+            const parsedItem = parseInternal(item);
+            if (!parsedItem) return null;
+            children.push(parsedItem);
+          }
+          return { any: children };
         }
       }
     }
+
+    const propagateSharedSubject = (parts: string[]): string[] => {
+      const barePredRe =
+        /^(?:(?:is|was|are)\s+)?(?:(?:not\s+)?(?:at least|at most|no more than|more than|greater than|less than|fewer than|equal to|one of|none of|missing)|equals|-?\d+\s*(?:taka|minutes?|days?)?\s*(?:ago\s+)?or\s+(?:more|less))\b/i;
+      const needsIsRe =
+        /^(?:(?:not\s+)?(?:one of|none of|equal to|something other than|anything other than|other than)|missing)\b/i;
+      const out = [...parts];
+      for (let k = 1; k < out.length; k++) {
+        if (!barePredRe.test(out[k])) continue;
+        const prev = out[k - 1];
+        const subjMatch =
+          /^(.*?)(?=\s+(?:is|was|are|equals)\b|\s+(?:not\s+)?(?:at least|at most|no more than|more than|greater than|less than|fewer than)\b)/i.exec(
+            prev,
+          );
+        if (subjMatch && subjMatch[1].trim().length > 0) {
+          const subj = subjMatch[1].trim();
+          const glue = needsIsRe.test(out[k]) ? " is " : " ";
+          out[k] = `${subj}${glue}${out[k]}`;
+        }
+      }
+      return out;
+    };
 
     // Top-level flat `and` chain (includes comma-separated items before final `, and`)
     if (andTokens.length > 0 && orTokens.length === 0) {
@@ -561,8 +633,9 @@ export function parseConditionTree(
       if (tail) parts.push(tail);
 
       if (parts.length > 1) {
+        const resolvedParts = propagateSharedSubject(parts);
         const children: Condition[] = [];
-        for (const p of parts) {
+        for (const p of resolvedParts) {
           const child = parseInternal(p);
           if (!child) return null;
           children.push(child);
@@ -587,14 +660,61 @@ export function parseConditionTree(
       if (tail) parts.push(tail);
 
       if (parts.length > 1) {
+        const resolvedParts = propagateSharedSubject(parts);
         const children: Condition[] = [];
-        for (const p of parts) {
+        for (const p of resolvedParts) {
           const child = parseInternal(p);
           if (!child) return null;
           children.push(child);
         }
         return { any: children };
       }
+    }
+
+    // Top-level semicolon chain when no outer `and` / `or` connectors are present
+    const semiTokens = walkBooleanTokens(cleaned).filter(
+      (t) => t.kind === "semi" && t.depthBefore === 0,
+    );
+    if (
+      semiTokens.length > 0 &&
+      andTokens.length === 0 &&
+      orTokens.length === 0
+    ) {
+      const parts: string[] = [];
+      let cursor = 0;
+      for (const tok of semiTokens) {
+        const seg = cleaned.slice(cursor, tok.index).trim();
+        if (seg) parts.push(seg);
+        cursor = tok.index + tok.length;
+      }
+      const tail = cleaned.slice(cursor).trim();
+      if (tail) parts.push(tail);
+
+      if (parts.length > 1) {
+        const hasAnd = parts.some((p) => /^and\s+/i.test(p));
+        const hasOr = parts.some((p) => /^or\s+/i.test(p));
+        if (hasAnd && hasOr) return null;
+        const stripped = propagateSharedSubject(
+          parts.map((p) => p.replace(/^(?:and|or)\s+/i, "").trim()),
+        );
+        const children: Condition[] = [];
+        for (const p of stripped) {
+          const child = parseInternal(p);
+          if (!child) return null;
+          children.push(child);
+        }
+        return hasOr ? { any: children } : { all: children };
+      }
+    }
+
+    // Never silently drop unsplit depth-0 connectors or commas inside an atomic leaf
+    if (
+      tokens.some(
+        (t) => t.kind === "and" || t.kind === "or" || t.kind === "comma",
+      ) ||
+      semiTokens.length > 0
+    ) {
+      return null;
     }
 
     // Atomic leaf: restore value lists and parentheticals before parsing

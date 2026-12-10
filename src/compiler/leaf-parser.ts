@@ -134,14 +134,14 @@ function extractModifiers(clause: string): ExtractedModifiers {
 
   let includeCurrent: boolean | undefined;
   const excPhraseRe =
-    /\b(?:(?:not\s+counting|excluding|without\s+counting)\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)|(?:with\s+)?(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:not\s+counted|excluded|does\s+not\s+count))\b/i;
+    /\b(?:(?:not\s+counting|excluding|without\s+counting|(?:not|without)\s+including)\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)|(?:with\s+)?(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:not\s+counted|excluded|does\s+not\s+count|doesn't\s+count|is\s+not\s+(?:counted|included)))\b/i;
   const excRes = stripInclusionModifier(text, excPhraseRe);
   if (excRes.matched) {
     includeCurrent = false;
     text = excRes.text;
   } else {
     const incPhraseRe =
-      /\b(?:(?:including|also\s+counting)\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)(?:\s+too)?|(?:with\s+)?(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:also\s+counts|(?:also\s+)?included|counted(?:\s+too)?)|counting\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)(?:\s+too)?)\b/i;
+      /\b(?:(?:including|also\s+counting)\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)(?:\s+too)?|(?:together\s+)?with\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)(?:\s+(?:too|also\s+counts|included|counted|counting(?:\s+too)?))?|(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:also\s+counts|(?:also\s+)?included|counted(?:\s+too)?|counting(?:\s+too)?)|counting\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)(?:\s+too)?)\b/i;
     const incRes = stripInclusionModifier(text, incPhraseRe);
     if (incRes.matched) {
       includeCurrent = true;
@@ -151,8 +151,7 @@ function extractModifiers(clause: string): ExtractedModifiers {
 
   let windowMinutes: number | undefined;
   const windowPatterns = [
-    /\b(?:in|during|over|across)\s+the\s+(?:last\s+|past\s+)?(\d+)\s*minutes?(?:\s+before\s+(?:this|the)\s+(?:\w+))?(?:\s*\([^)]*\))?/i,
-    /\bwithin\s+(?:the\s+(?:last\s+|past\s+)?)?(\d+)\s*minutes?(?:\s+before\s+(?:this|the)\s+(?:\w+))?(?:\s*\([^)]*\))?/i,
+    /\b(?:in|during|over|across|within)\s+(?:the\s+)?(?:(?:last|past|preceding|previous)\s+)?(\d+)(?:\s*minutes?|-minute(?:\s+window)?)(?:\s+before\s+(?:this|the)\s+(?:\w+))?(?:\s*\([^)]*\))?/i,
   ];
   for (const re of windowPatterns) {
     const m = re.exec(text);
@@ -198,15 +197,15 @@ function extractModifiers(clause: string): ExtractedModifiers {
   let hasAmountGte10000 = false;
   if (/\bdevice\b/i.test(text) && windowMinutes !== undefined) {
     const bigInline =
-      /\bwhose (?:event\.)?amount is (?:at least 10000|10000 (?:taka )?or more)\b|\b(?:of |for )?(?:at least 10000|10000 (?:taka )?or more)(?:\s+taka)?\b(?=\s+(?:(?:made|sent|done|placed)\s+)?(?:from|of|on|by|using|via)\s+(?:this|the same|that|the)\s+device\b|\s+(?:in|during|over|within)\s+|\s+(?:is|are|was)\b|\s*$)/i;
+      /\bwhose (?:event\.)?amount is (?:at least 10000|10000 (?:taka )?or more)\b|,?\s*(?:each\s+)?(?:of |for )?(?:at least\s+10000(?:\s+taka)?|10000\s*(?:taka\s+)?or\s+more)(?:\s*,)?(?=\s+(?:(?:made|sent|done|placed)\s+)?(?:from|of|on|by|using|via|with)\s+(?:this|the same|that|the)\s+device\b|\s+(?:in|during|over|within)\s+|\s+(?:is|are|was)\b|\s*$)/i;
     if (
-      /\(\s*(?:of\s+)?(?:at least 10000|10000 (?:taka )?or more)\s*\)/i.test(
+      /\(\s*(?:each\s+)?(?:of\s+|for\s+)?(?:at least\s+10000(?:\s+taka)?|10000\s*(?:taka\s+)?or\s+more)\s*\)/i.test(
         text,
       )
     ) {
       hasAmountGte10000 = true;
       text = text.replace(
-        /\(\s*(?:of\s+)?(?:at least 10000|10000 (?:taka )?or more)\s*\)/i,
+        /\(\s*(?:each\s+)?(?:of\s+|for\s+)?(?:at least\s+10000(?:\s+taka)?|10000\s*(?:taka\s+)?or\s+more)\s*\)/i,
         " ",
       );
     }
@@ -218,20 +217,19 @@ function extractModifiers(clause: string): ExtractedModifiers {
 
   let hasAmountLte100 = false;
   if (/\bcard\b/i.test(text) && windowMinutes !== undefined) {
-    const smallInline =
-      /\(\s*(?:of\s+)?(?:at most 100|100 (?:taka )?or less|no more than 100)\s*\)|\bwhose (?:event\.)?amount is (?:at most 100|100 (?:taka )?or less|no more than 100)\b|\bof 100 (?:taka )?or less\b|\bsmall\b/i;
-    if (smallInline.test(text)) {
+    const smallStripRe =
+      /\(\s*(?:each\s+)?(?:of\s+|for\s+)?(?:(?:at most|no more than)\s+100(?:\s+taka)?|100\s*(?:taka\s+)?or\s+less)\s*\)|\bwhose\s+(?:event\.)?amount\s+is\s+(?:(?:at most|no more than)\s+100(?:\s+taka)?|100\s*(?:taka\s+)?or\s+less)\b|,?\s*(?:each\s+)?(?:of|for)\s+(?:(?:at most|no more than)\s+100(?:\s+taka)?|100\s*(?:taka\s+)?or\s+less)(?:\s*,)?/i;
+    if (smallStripRe.test(text)) {
       hasAmountLte100 = true;
-      text = text.replace(
-        /\(\s*(?:of\s+)?(?:at most 100|100 (?:taka )?or less|no more than 100)\s*\)|\bwhose (?:event\.)?amount is (?:at most 100|100 (?:taka )?or less|no more than 100)\b|\bof 100 (?:taka )?or less\b/i,
-        " ",
-      );
+      text = text.replace(smallStripRe, " ");
+    } else if (/\bsmall\b/i.test(text)) {
+      hasAmountLte100 = true;
     }
   }
 
   let hasNewPayeeFilter = false;
   const newPayeeInline =
-    /\bwhose (?:\w+\s+)*first.?seen(?:\s+date)? is missing or null\b|\bto (?:a |an )?(?:new )?(?:payees?|counterpart(?:y|ies)) (?:(?:that |whom |who )?(?:they|the customer|this customer) (?:have|has) )?never paid before\b|\bto (?:new|first-time) (?:payees?|counterpart(?:y|ies))\b/i;
+    /\bwhose (?:\w+\s+)*first.?seen(?:\s+date)? is missing or null\b|\bto (?:a |an )?(?:new )?(?:payees?|counterpart(?:y|ies)) (?:(?:that |whom |who )?(?:they|the customer|this customer) (?:have|has|had) )?(?:never|not) paid before\b|\bto (?:new|first-time) (?:payees?|counterpart(?:y|ies))\b/i;
   if (
     windowMinutes !== undefined &&
     /\bsum\b|\btotal\b/i.test(text) &&
@@ -269,7 +267,7 @@ function tryImplicitCondition(
   mods: ExtractedModifiers,
 ): LeafCondition | null {
   if (
-    /\b(?:is one of|is none of|contains any of|is missing|is null or missing|is missing or null|is not equal to|is something other than|is anything other than|does not equal|is other than|is equal to|equals)\b|\b(?:is|was)\s+(?:true|false|null|the\s+(?:number|string)|__Q\d+__|-?\d+)/i.test(
+    /\b(?:is one of|is none of|contains any of|is missing|is null or missing|is missing or null|is not equal to|is something other than|is anything other than|does not equal|is other than|is equal to|equals)\b|\b(?:is|was)\s+(?:true|false|null|the\s+(?:number|string)|__Q\d+__|-?\d+\b(?!-|(?:\s*(?:\+|or\s+(?:more|older)))(?=$|[\s,;.)])))/i.test(
       text,
     )
   ) {
@@ -284,7 +282,7 @@ function tryImplicitCondition(
 
   // Age band plain phrases (must run BEFORE boundary extraction!)
   if (
-    /\b(?:aged|age(?: band)? is|in the)\s+60\s*(?:\+|or more|or older)(?=$|[\s,;.)])|\b60\+\s+age band\b/i.test(
+    /\b(?:aged|age(?: band)? is|in the)\s+60\s*(?:\+|or more|or older)(?=$|[\s,;.)])|\b60\+\s+age band\b|\bcustomer\s+is\s+(?:not\s+)?60\s*(?:\+|or more|or older)(?=$|[\s,;.)])/i.test(
       text,
     )
   ) {
@@ -309,21 +307,23 @@ function tryImplicitCondition(
   if (hasExplicitOp || mods.windowMinutes !== undefined) return null;
 
   if (
-    /\b(?:already paid before|existing payee|(?:payee|counterparty)\s+(?:is not|isn't)\s+(?:a\s+)?new(?:\s+payee)?|not a new payee)\b/i.test(
+    /\b(?:already paid (?:this payee )?before|existing payee|(?:payee|counterparty)\s+(?:is not|isn't)\s+(?:a\s+)?new(?:\s+payee)?|not a new payee)\b/i.test(
       text,
     )
   ) {
     return { fact: "counterparty.is_new", op: "eq", value: false };
   }
   if (
-    /\b(?:never paid before|payee is new|new payee)\b/i.test(text) &&
+    /\b(?:(?:never|has not|hasn't|had not|hadn't)\s+paid\s+(?:(?:this|the|that|a)\s+(?:payee|counterparty)\s+)?before|payee is new|new payee)\b/i.test(
+      text,
+    ) &&
     !/\bdays\b/i.test(text)
   ) {
     return { fact: "counterparty.is_new", op: "eq", value: true };
   }
 
   if (
-    /\bconfirmed\s+(?:this payee\s+)?(?:as a\s+)?fraud(?:ster)?\b|\bconfirmed fraud(?:ster)?\b/i.test(
+    /\bconfirmed\s+(?:(?:this|the|that)\s+(?:payee|counterparty)\s+)?(?:as\s+(?:a\s+)?)?fraud(?:ster)?\b|\bconfirmed\s+fraud(?:ster)?\b/i.test(
       text,
     )
   ) {
@@ -335,7 +335,7 @@ function tryImplicitCondition(
   }
 
   if (
-    /\b(?:from|matches|at|come from|comes from)\s+the customer'?s (?:home|usual) (?:city|district|geo|location)\b|\bgeo is home\b/i.test(
+    /\b(?:from|in|matches|at|come from|comes from|(?:was )?made in|happened in|occurred in)\s+the customer'?s (?:home|usual) (?:city|district|geo|location)\b|\bgeo is home\b/i.test(
       text,
     )
   ) {
@@ -419,24 +419,32 @@ function tryImplicitCondition(
 
   // Login success/fail (non-windowed)
   if (
-    /\b(?:the )?log\s*in (?:failed|did not (?:work|succeed)|didn't (?:work|succeed)|was unsuccessful|was not successful)\b/i.test(
+    /\b(?:the )?log\s*in (?:failed|did not (?:work|succeed)|didn't (?:work|succeed)|was unsuccessful|was not successful)\b|\b(?:this|it)\s+is\s+(?:a\s+failed|an\s+unsuccessful)\s+log\s*in\b/i.test(
       text,
     )
   ) {
     return { fact: "event.success", op: "eq", value: false };
   }
-  if (/\b(?:the )?log\s*in (?:worked|succeeded|was successful)\b/i.test(text)) {
+  if (
+    /\b(?:the )?log\s*in (?:worked|succeeded|was successful)\b|\b(?:this|it)\s+is\s+a\s+successful\s+log\s*in\b/i.test(
+      text,
+    )
+  ) {
     return { fact: "event.success", op: "eq", value: true };
   }
 
-  // Bare event type ("it's a transfer", "it is a card payment")
+  // Bare event type ("it's a transfer", "it is not a transfer", "the event is not a card payment")
   const bareTypeRe =
-    /^(?:it(?:'s| is) |the event is |this is )(?:a |an )?(transfer|MFS cash-?out|card payment|bill payment|login|SIM swap|device change|password reset|beneficiary add|salary credit|incoming remittance|analyst verdict)$/i;
+    /^(?:it(?:'s|\s+is)|the event is|this is)\s+(not\s+)?(?:a |an )?(transfer|MFS cash-?out|card payment|bill payment|login|SIM swap|device change|password reset|beneficiary add|salary credit|incoming remittance|analyst verdict)$/i;
   const bt = bareTypeRe.exec(text.trim());
   if (bt) {
-    const mapped = parseTypedValue(bt[1], []);
+    const mapped = parseTypedValue(bt[2], []);
     if (mapped.ok) {
-      return { fact: "event.type", op: "eq", value: mapped.value };
+      return {
+        fact: "event.type",
+        op: bt[1] ? "neq" : "eq",
+        value: mapped.value,
+      };
     }
   }
 
@@ -566,8 +574,24 @@ function extractPredicate(
     ) ?? findRightmostTypedMatch(text, VERB_NEQ_RE, "neq", quotes, true);
   if (neqPred) return neqPred;
 
-  // 6. Numeric boundary operators — choose rightmost match so outer thresholds beat inline clauses
+  // 6. Numeric boundary operators — choose rightmost match, preferring longest match on equal end (so `not more than N` beats `more than N`)
   const boundaryPatterns: Array<[RegExp, Operator]> = [
+    [
+      /\b(?:is |was |are )?not\s+(?:more|greater)\s+than\s+(?:the number\s+)?(-?\d+)\s*(?:taka|minutes?|days?|times?|percent|%)?(?:\s+ago)?\b/gi,
+      "lte",
+    ],
+    [
+      /\b(?:is |was |are )?not\s+at\s+least\s+(?:the number\s+)?(-?\d+)\s*(?:taka|minutes?|days?|times?|percent|%)?(?:\s+ago)?\b/gi,
+      "lt",
+    ],
+    [
+      /\b(?:is |was |are )?not\s+(?:less|fewer)\s+than\s+(?:the number\s+)?(-?\d+)\s*(?:taka|minutes?|days?|times?|percent|%)?(?:\s+ago)?\b/gi,
+      "gte",
+    ],
+    [
+      /\b(?:is |was |are )?not\s+at\s+most\s+(?:the number\s+)?(-?\d+)\s*(?:taka|minutes?|days?|times?|percent|%)?(?:\s+ago)?\b/gi,
+      "gt",
+    ],
     [
       /\b(?:is |was |are )?(?:the number\s+)?(-?\d+)\s*(?:taka|minutes?|days?|times?|percent|%)?\s*(?:ago\s+)?or more\b/gi,
       "gte",
@@ -686,7 +710,7 @@ function resolveWindowedFeature(
     isExplicitCustomerGroup ||
     /\b(?:this|that|the) customer(?:'s)?\b/i.test(subject);
   const isSameDevice =
-    /\b(?:same|this|that|of the|on the|from the|from this|on this|to this) device\b/i.test(
+    /\b(?:same|this|that|of the|on the|from the|from this|on this|to this|with this|with the) device\b/i.test(
       subject,
     );
   const isSameCard = /\b(?:same|this|that|the) card(?:'s)?\b/i.test(subject);
@@ -985,7 +1009,9 @@ function resolveNonWindowedFact(
 
   // 3. Remaining built-in facts
   if (
-    /\b(?:available balance|could still spend|balance before)\b/i.test(s) &&
+    /\b(?:available balance|account(?:'s)? balance|could still spend|balance before)\b|^(?:the |this )?balance$/i.test(
+      s,
+    ) &&
     !/\b(?:payee|counterparty|beneficiary|merchant)\b/i.test(s)
   ) {
     return "account.balance";
@@ -994,7 +1020,7 @@ function resolveNonWindowedFact(
     return "txn.hour";
   }
   if (
-    /\bgeo is home\b|\bmatches (?:the )?(?:customer'?s )?(?:home|usual) (?:city|district|geo|location)\b/i.test(
+    /\bgeo is home\b|\b(?:matches|(?:was )?made in|happened in|occurred in|is (?:in|at|from)|came? from)\s+(?:the )?(?:customer'?s )?(?:home|usual) (?:city|district|geo|location)\b|\bwhether\s+(?:the |this )?(?:event|txn|transaction|geo)\b.*\b(?:home|usual) (?:city|district|geo|location)\b/i.test(
       s,
     )
   ) {
@@ -1042,7 +1068,7 @@ function resolveNonWindowedFact(
       "event.customer.avg_monthly_out",
     ],
     [
-      /\baccount age\b|\bdays since (?:the )?account was opened\b/i,
+      /\baccount age\b|\bdays since (?:the )?account was opened\b|\bage of (?:the |this )?(?:customer(?:'s)? )?account\b/i,
       "event.customer.account_age_days",
     ],
     [
@@ -1064,19 +1090,28 @@ function resolveNonWindowedFact(
       /\b(?:beneficiary|saved payee)(?:'s)? account(?: id)?\b(?!\s*(?:'s\b|age\b|balance\b|open|was opened))|\baccount saved as a payee\b/i,
       "event.beneficiary.account_id",
     ],
-    [/\b(?:beneficiary|saved payee)(?:'s)? bank\b/i, "event.beneficiary.bank"],
+    [
+      /\b(?:beneficiary|saved payee)(?:'s)? bank\b|\bbank of (?:the |this )?(?:beneficiary|saved payee)\b/i,
+      "event.beneficiary.bank",
+    ],
     [/\b(?:beneficiary|saved payee)(?:'s)? name\b/i, "event.beneficiary.name"],
     [
       /\b(?:payee|counterparty)(?:'s)? account(?: id)?\b(?!\s*(?:'s\b|age\b|balance\b|open|was opened))/i,
       "event.counterparty.account_id",
     ],
-    [/\b(?:payee|counterparty)(?:'s)? bank\b/i, "event.counterparty.bank"],
+    [
+      /\b(?:payee|counterparty)(?:'s)? bank\b|\bbank of (?:the |this )?(?:payee|counterparty)\b/i,
+      "event.counterparty.bank",
+    ],
     [/\b(?:payee|counterparty)(?:'s)? name\b/i, "event.counterparty.name"],
     [
-      /\bmerchant(?:'s)? category\b|\bwhat the merchant sells\b|\bmerchant sells\b/i,
+      /\bmerchant(?:'s)? category\b|\bwhat the merchant sells\b|\bmerchant sells\b|\bcategory of (?:the |this )?merchant\b/i,
       "event.merchant.category",
     ],
-    [/\bmerchant(?:'s)? country\b/i, "event.merchant.country"],
+    [
+      /\bmerchant(?:'s)? country\b|\bcountry of (?:the |this )?merchant\b/i,
+      "event.merchant.country",
+    ],
     [/\bmerchant(?:'s)? id\b|^(?:the |this )?merchant$/i, "event.merchant.id"],
     [/\bentry mode\b|\bhow the card was used\b/i, "event.entry_mode"],
     [
@@ -1121,10 +1156,12 @@ function resolveNonWindowedFact(
     ],
   ];
 
-  // Check customer account age / last active phrasing when days/opened are preserved in `full`
+  // Check customer account age / last active phrasing when days/opened/inactive are preserved in `full`
   if (
     !mentionsOtherPartyAccount &&
-    (/\baccount age\b/i.test(s) ||
+    (/\baccount age\b|\bage of (?:the |this )?(?:customer(?:'s)? )?account\b/i.test(
+      s,
+    ) ||
       (/\baccount\b/i.test(s) &&
         /\bopen(?:ed)?\b/i.test(s) &&
         /\bdays?\b/i.test(full)))
@@ -1132,9 +1169,10 @@ function resolveNonWindowedFact(
     return "event.customer.account_age_days";
   }
   if (
-    /\bcustomer\b/i.test(s) &&
-    /\bactive\b/i.test(s) &&
-    /\bdays?\b/i.test(full)
+    (/\bcustomer\b/i.test(s) &&
+      /\bactive\b/i.test(s) &&
+      /\bdays?\b/i.test(full)) ||
+    (/\binactive\b/i.test(s) && /\bdays?\b/i.test(full))
   ) {
     return "event.customer.last_active_days";
   }
@@ -1232,7 +1270,25 @@ export function parseLeafClause(
     return null;
   }
 
-  // 3. Resolve exact Keyword Table identifier (or `unknown.<slug>` if outside table)
+  // 3. Shorthand event-type + amount clause (e.g. "it's a transfer of at least 5 Taka")
+  if (mods.windowMinutes === undefined && pred.op !== "is_missing") {
+    const typeAndAmountRe =
+      /^(?:it(?:'s|\s+is)|this is|the event is)\s+(?:a|an)\s+(transfer|MFS cash-?out|card payment|bill payment)\s+(?:of|for)$/i;
+    const taMatch = typeAndAmountRe.exec(pred.subject);
+    if (taMatch) {
+      const mappedType = parseTypedValue(taMatch[1], []);
+      if (mappedType.ok) {
+        return {
+          all: [
+            { fact: "event.type", op: "eq", value: mappedType.value },
+            { fact: "event.amount", op: pred.op, value: pred.value },
+          ],
+        };
+      }
+    }
+  }
+
+  // 4. Resolve exact Keyword Table identifier (or `unknown.<slug>` if outside table)
   const fact =
     mods.windowMinutes !== undefined
       ? resolveWindowedFeature(pred.subject, mods)
