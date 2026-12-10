@@ -13,7 +13,12 @@ import { FEATURE_SPECS } from "../engine/features";
 import { EVENT_FIELDS, SYSTEM_PROMPT } from "./llm-prompt";
 import { maskQuotedStrings, splitRuleText } from "./outcome-parser";
 import { parserRuleCompiler, tryExtractPrecompiled } from "./parser-compiler";
-import type { CompiledRule, Condition, RuleCompiler } from "./types";
+import type {
+  CompiledRule,
+  CompileResult,
+  Condition,
+  RuleCompiler,
+} from "./types";
 
 /** Groq, as on the dev branch (any OpenAI-compatible URL works). Without `GROQ_API_KEY` only the parser runs. */
 type LlmEnv = Env & {
@@ -238,6 +243,7 @@ export const hybridRuleCompiler: RuleCompiler = {
     }
 
     const rules: CompiledRule[] = [];
+    const failed: CompileResult[] = [];
     for (const [i, rule] of raw.rules.entries()) {
       const cached = hard.includes(rule) ? llmCache.get(rule.text) : undefined;
       const result = local[i];
@@ -247,9 +253,13 @@ export const hybridRuleCompiler: RuleCompiler = {
       } else if (result.ok) {
         rules.push(result.ruleset.rules[0]);
       } else {
-        return result;
+        // One unreadable rule must not cost the others: skip just that one.
+        console.warn(`Skipping rule ${rule.id}: ${result.error}`);
+        failed.push(result);
       }
     }
+    // 422 only when not a single enabled rule could be compiled.
+    if (failed.length > 0 && !rules.some((r) => r.enabled)) return failed[0];
 
     return {
       ok: true,

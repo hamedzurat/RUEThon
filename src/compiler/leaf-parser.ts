@@ -310,14 +310,14 @@ function tryImplicitCondition(
   if (hasExplicitOp || mods.windowMinutes !== undefined) return null;
 
   if (
-    /\b(?:already paid (?:this payee )?before|(?:have|has) paid before|existing payee|(?:payee|counterparty)\s+(?:is not|isn't)\s+(?:a\s+)?new(?:\s+payee)?|not a new payee)\b/i.test(
+    /\b(?:already paid (?:this payee )?before|(?:have|has) paid before|(?:has|have) been paid by (?:this|the) customer before|existing payee|(?:payee|counterparty)\s+(?:is not|isn't)\s+(?:a\s+)?new(?:\s+payee)?|not a new payee)\b/i.test(
       text,
     )
   ) {
     return { fact: "counterparty.is_new", op: "eq", value: false };
   }
   if (
-    /\b(?:(?:never|has not|hasn't|had not|hadn't)\s+paid\s+(?:(?:this|the|that|a)\s+(?:payee|counterparty)\s+)?before|payee is new|new payee)\b/i.test(
+    /\b(?:(?:never|has not|hasn't|had not|hadn't)\s+paid\s+(?:(?:this|the|that|a)\s+(?:payee|counterparty)\s+)?before|never been paid by (?:this|the) customer(?: before)?|payee is new|new payee)\b/i.test(
       text,
     ) &&
     !/\bdays\b/i.test(text)
@@ -650,7 +650,7 @@ function extractPredicate(
   // 7. Explicit eq (rightmost match so embedded `is` inside relative clauses does not win)
   const eqWordPred = findRightmostTypedMatch(
     text,
-    /\b(?:is equal to|equals)\s+/,
+    /\b(?:is equal to|equals|is exactly)\s+/,
     "eq",
     quotes,
   );
@@ -1253,6 +1253,18 @@ export function parseLeafClause(
 ): Condition | null {
   const mods = extractModifiers(leafText);
   if (!mods.text) return null;
+
+  // "the payment comes from account X" has no comparison word.
+  const fromAccount =
+    /^(?:the |this )?(?:payment|event|money) (?:comes|is) from (?:the )?account (__Q\d+__)$/i.exec(
+      mods.text,
+    );
+  if (fromAccount) {
+    const account = restoreQuoteToken(fromAccount[1], quotes);
+    if (account !== null) {
+      return { fact: "event.account_id", op: "eq", value: account };
+    }
+  }
 
   // 1. Try implicit boolean / enum plain-word clauses first (e.g. "aged 60 or more", "elderly customer", "sent by RTGS")
   const implicit = tryImplicitCondition(mods.text, mods);
