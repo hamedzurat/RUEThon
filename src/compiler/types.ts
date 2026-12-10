@@ -56,5 +56,9 @@ export type CompileResult =
   | { ok: false; error: string };
 
 export interface RuleCompiler {
-  compileRuleset(raw: RawRuleset, env: Env): Promise<CompileResult>;
+  compileRuleset(
+    raw: RawRuleset,
+    env: Env,
+    signal?: AbortSignal,
+  ): Promise<CompileResult>;
 }

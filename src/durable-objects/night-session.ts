@@ -1,5 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
-import { activeRuleCompiler, type CompileResult } from "../compiler";
+import {
+  activeRuleCompiler,
+  type CompileResult,
+  compileWithTimeout,
+} from "../compiler";
 import { createDoDb, type DoDatabase } from "../db";
 import {
   type DecideResult,
@@ -28,7 +32,6 @@ interface PendingRecord {
 }
 
 const DEFAULT_GAP_TIMEOUT_MS = 1500;
-const COMPILE_TIMEOUT_MS = 5500;
 
 /** Single-threaded per-session_id coordinator with embedded SQLite storage. */
 export class NightSession extends DurableObject<Env> {
@@ -104,23 +107,7 @@ export class NightSession extends DurableObject<Env> {
           ? event.rules
           : undefined;
     if (!rawRules) return undefined;
-
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const timeout = new Promise<CompileResult>((resolve) => {
-      timer = setTimeout(
-        () => resolve({ ok: false, error: "Compilation timed out" }),
-        COMPILE_TIMEOUT_MS,
-      );
-    });
-
-    return Promise.race([
-      activeRuleCompiler
-        .compileRuleset(rawRules, this.env)
-        .catch((err) => ({ ok: false as const, error: String(err) })),
-      timeout,
-    ]).finally(() => {
-      if (timer !== undefined) clearTimeout(timer);
-    });
+    return compileWithTimeout(activeRuleCompiler, rawRules, this.env);
   }
 
   private toRpcResult(result: DecideResult): RpcDecideResult {

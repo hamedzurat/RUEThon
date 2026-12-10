@@ -1,4 +1,6 @@
+import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
+import { compileWithTimeout, type RuleCompiler } from "../src/compiler";
 import type { CompiledRuleset } from "../src/compiler/types";
 import { FEATURE_KEYWORDS } from "../src/domain/keywords";
 import type { ValidatedEvent } from "../src/domain/types";
@@ -504,5 +506,49 @@ describe("built-in facts and 49 keyword features", () => {
         history: state.history,
       }),
     ).toBe(0);
+  });
+
+  it("aborts timed-out compilations and catches synchronous compiler throws", async () => {
+    const rawRules = {
+      version: "R-TIMEOUT",
+      default: { decision: "APPROVE" as const, reason: "NONE" as const },
+      rules: [],
+    };
+
+    let observedSignal: AbortSignal | undefined;
+    const hangingCompiler: RuleCompiler = {
+      compileRuleset(_raw, _env, signal) {
+        observedSignal = signal;
+        return new Promise(() => {
+          // Intentionally never resolves
+        });
+      },
+    };
+
+    const timedOut = await compileWithTimeout(
+      hangingCompiler,
+      rawRules,
+      env,
+      25,
+    );
+    expect(timedOut).toEqual({ ok: false, error: "Compilation timed out" });
+    expect(observedSignal?.aborted).toBe(true);
+
+    const syncThrowingCompiler: RuleCompiler = {
+      compileRuleset() {
+        throw new Error("boom sync");
+      },
+    };
+
+    const syncFailed = await compileWithTimeout(
+      syncThrowingCompiler,
+      rawRules,
+      env,
+      100,
+    );
+    expect(syncFailed.ok).toBe(false);
+    if (!syncFailed.ok) {
+      expect(syncFailed.error).toContain("boom sync");
+    }
   });
 });

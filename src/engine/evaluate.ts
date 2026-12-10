@@ -65,7 +65,7 @@ export function readEventPath(
   dottedPath: string,
 ): unknown {
   const segments = dottedPath.split(".");
-  if (segments.length === 0 || INTERNAL_EVENT_FIELDS.has(segments[0])) {
+  if (INTERNAL_EVENT_FIELDS.has(segments[0])) {
     return undefined;
   }
 
