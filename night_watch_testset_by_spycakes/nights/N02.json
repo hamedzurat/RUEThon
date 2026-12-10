@@ -1,0 +1,1565 @@
+{
+ "night": "N02",
+ "title": "Account takeover: SIM swap, freeze, reworded update, disabled rule",
+ "purpose": [
+  "Night 0 rules plus a freeze path",
+  "frozen account: every later money-out declined, money in still credited",
+  "INSUFFICIENT_FUNDS is checked before rules, so no freeze then",
+  "a declined (insufficient) payment still counts in f.out_count_10m",
+  "disabled rule: skipped and its facts not echoed",
+  "out-of-order waves inside the night"
+ ],
+ "session_ids": [
+  "T-N02"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [],
+ "multi_match_events": 0,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 1,
+    "received_at": "2026-12-10T22:30:03+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:30:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-201",
+       "customer_id": "C-201",
+       "balance": 80000
+      },
+      {
+       "account_id": "A-202",
+       "customer_id": "C-202",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "ATO-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-ATO-02",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the customer's SIM was swapped 60 minutes ago or less, and it's a transfer to a payee they have never paid before, and on top of both of those either the amount is 50000 Taka or more or the account has already sent 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, then decline it as an account takeover, freeze the account, and don't check any further rules."
+       },
+       {
+        "id": "R-ATO-05",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the customer's most recent password reset was 30 minutes ago or less, and the method of that most recent password reset is \"CALL_CENTER\", and the payment is not made from the customer's home city, decline it as an account takeover, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 3,
+    "received_at": "2026-12-10T22:40:04+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-ff02",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "out_of_order"
+   ],
+   "block": 0,
+   "send_offset_ms": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 2,
+    "received_at": "2026-12-10T22:31:01+06:00",
+    "ts": "2026-12-10T22:31:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-ff02",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "out_of_order"
+   ],
+   "block": 0,
+   "send_offset_ms": 40
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 4,
+    "received_at": "2026-12-10T22:50:02+06:00",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "type": "SIM_SWAP",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 5,
+    "received_at": "2026-12-10T22:55:00+06:00",
+    "ts": "2026-12-10T22:55:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-201",
+    "amount": 15000,
+    "rail": "NPSB",
+    "device_id": "D-ff02",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-771",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "invest bonus"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 65000,
+    "facts": {
+     "f.mins_since_sim_swap": 5,
+     "counterparty.is_new": true,
+     "f.out_count_10m": 0,
+     "f.mins_since_reset": null,
+     "f.last_reset_method": null,
+     "txn.geo_is_home": false
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.mins_since_sim_swap=5, counterparty.is_new=true, f.out_count_10m=0, f.mins_since_reset=null, f.last_reset_method=null, txn.geo_is_home=false."
+   },
+   "tags": [
+    "account_takeover",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 6,
+    "received_at": "2026-12-10T22:58:03+06:00",
+    "ts": "2026-12-10T22:58:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-201",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-ff02",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-772",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-ATO-02"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-201"
+     }
+    ],
+    "balance_after": 65000,
+    "facts": {
+     "f.mins_since_sim_swap": 8,
+     "counterparty.is_new": true,
+     "f.out_count_10m": 1,
+     "f.mins_since_reset": null,
+     "f.last_reset_method": null,
+     "txn.geo_is_home": false
+    },
+    "explanation": "DECLINE by R-ATO-02 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=8, counterparty.is_new=true, f.out_count_10m=1, f.mins_since_reset=null, f.last_reset_method=null, txn.geo_is_home=false."
+   },
+   "tags": [
+    "account_takeover",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 7,
+    "received_at": "2026-12-10T23:00:01+06:00",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-201",
+    "amount": 100,
+    "card_id": "CARD-201",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 65000,
+    "explanation": "DECLINE: account is frozen."
+   },
+   "tags": [
+    "account_takeover",
+    "consequences",
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 8,
+    "received_at": "2026-12-10T23:01:04+06:00",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-201",
+    "amount": 30000,
+    "source": "Byte City Garments Ltd"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 95000,
+    "explanation": "APPROVE: incoming SALARY_CREDIT of 30000 credited."
+   },
+   "tags": [
+    "account_takeover",
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 9,
+    "received_at": "2026-12-10T23:02:02+06:00",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-201",
+    "amount": 10,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-773",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2024-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 95000,
+    "explanation": "DECLINE: account is frozen."
+   },
+   "tags": [
+    "account_takeover",
+    "consequences",
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 10,
+    "received_at": "2026-12-10T23:05:00+06:00",
+    "ts": "2026-12-10T23:05:00+06:00",
+    "type": "PASSWORD_RESET",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-77",
+    "method": "CALL_CENTER"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 11,
+    "received_at": "2026-12-10T23:10:03+06:00",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-77",
+    "geo": "Khulna",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-ATO-05"
+    ],
+    "actions": [],
+    "balance_after": 50000,
+    "facts": {
+     "f.mins_since_sim_swap": null,
+     "counterparty.is_new": false,
+     "f.out_count_10m": 0,
+     "f.mins_since_reset": 5,
+     "f.last_reset_method": "CALL_CENTER",
+     "txn.geo_is_home": false
+    },
+    "explanation": "DECLINE by R-ATO-05 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=null, counterparty.is_new=false, f.out_count_10m=0, f.mins_since_reset=5, f.last_reset_method=\"CALL_CENTER\", txn.geo_is_home=false."
+   },
+   "tags": [
+    "account_takeover",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 12,
+    "received_at": "2026-12-10T23:12:01+06:00",
+    "ts": "2026-12-10T23:12:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-77",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {
+     "f.mins_since_sim_swap": null,
+     "counterparty.is_new": false,
+     "f.out_count_10m": 1,
+     "f.mins_since_reset": 7,
+     "f.last_reset_method": "CALL_CENTER",
+     "txn.geo_is_home": true
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.mins_since_sim_swap=null, counterparty.is_new=false, f.out_count_10m=1, f.mins_since_reset=7, f.last_reset_method=\"CALL_CENTER\", txn.geo_is_home=true."
+   },
+   "tags": [
+    "account_takeover",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 13,
+    "received_at": "2026-12-10T23:15:04+06:00",
+    "ts": "2026-12-10T23:15:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "ATO-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-ATO-02",
+       "priority": 10,
+       "enabled": true,
+       "text": "Decline it as an account takeover and freeze the account when three things come together: the customer's latest SIM swap was 60 minutes ago or less, it's a transfer to a payee this customer has never paid before, and either the amount is at least 50000 Taka or this account already made at least 1 outgoing payment (a transfer, MFS cash-out, card payment or bill payment) in the 10 minutes before this one. Once that matches, don't check any further rules."
+      },
+      {
+       "id": "R-ATO-03",
+       "priority": 20,
+       "enabled": true,
+       "text": "If the customer has failed to log in 2 or more times in the 45 minutes before this event, and their SIM was swapped 60 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest."
+      },
+      {
+       "id": "R-ATO-05",
+       "priority": 30,
+       "enabled": false,
+       "text": "If the customer's most recent password reset was 30 minutes ago or less, and the method of that most recent password reset is \"CALL_CENTER\", and the payment is not made from the customer's home city, decline it as an account takeover, and keep checking the rest."
+      },
+      {
+       "id": "R-ATO-06",
+       "priority": 40,
+       "enabled": true,
+       "text": "Hold it for the analysts as an account takeover when both of these are true: the new device from the customer's most recent device change is \"D-666\", and that device change was 20 minutes ago or less. Keep checking the rest."
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 14,
+    "received_at": "2026-12-10T23:20:02+06:00",
+    "ts": "2026-12-10T23:20:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-77",
+    "geo": "Khulna",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 48000,
+    "facts": {
+     "f.mins_since_sim_swap": null,
+     "counterparty.is_new": false,
+     "f.out_count_10m": 2,
+     "f.failed_logins_45m": 0,
+     "f.new_device": null,
+     "f.mins_since_device_change": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.mins_since_sim_swap=null, counterparty.is_new=false, f.out_count_10m=2, f.failed_logins_45m=0, f.new_device=null, f.mins_since_device_change=null."
+   },
+   "tags": [
+    "account_takeover",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 16,
+    "received_at": "2026-12-10T23:25:03+06:00",
+    "ts": "2026-12-10T23:25:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-666",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "out_of_order"
+   ],
+   "block": 1,
+   "send_offset_ms": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 15,
+    "received_at": "2026-12-10T23:22:00+06:00",
+    "ts": "2026-12-10T23:22:00+06:00",
+    "type": "DEVICE_CHANGE",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "old_device_id": "D-77",
+    "new_device_id": "D-666"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "out_of_order"
+   ],
+   "block": 1,
+   "send_offset_ms": 40
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 17,
+    "received_at": "2026-12-10T23:30:01+06:00",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-666",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-ATO-06"
+    ],
+    "actions": [],
+    "balance_after": 46000,
+    "facts": {
+     "f.mins_since_sim_swap": null,
+     "counterparty.is_new": false,
+     "f.out_count_10m": 1,
+     "f.failed_logins_45m": 0,
+     "f.new_device": "D-666",
+     "f.mins_since_device_change": 8
+    },
+    "explanation": "HOLD by R-ATO-06 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=null, counterparty.is_new=false, f.out_count_10m=1, f.failed_logins_45m=0, f.new_device=\"D-666\", f.mins_since_device_change=8."
+   },
+   "tags": [
+    "account_takeover",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 18,
+    "received_at": "2026-12-10T23:41:04+06:00",
+    "ts": "2026-12-10T23:41:00+06:00",
+    "type": "DEVICE_CHANGE",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "old_device_id": "D-666",
+    "new_device_id": "D-667"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 19,
+    "received_at": "2026-12-10T23:45:02+06:00",
+    "ts": "2026-12-10T23:45:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-667",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 44000,
+    "facts": {
+     "f.mins_since_sim_swap": null,
+     "counterparty.is_new": false,
+     "f.out_count_10m": 0,
+     "f.failed_logins_45m": 0,
+     "f.new_device": "D-667",
+     "f.mins_since_device_change": 4
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.mins_since_sim_swap=null, counterparty.is_new=false, f.out_count_10m=0, f.failed_logins_45m=0, f.new_device=\"D-667\", f.mins_since_device_change=4."
+   },
+   "tags": [
+    "account_takeover",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 22,
+    "received_at": "2026-12-10T23:48:01+06:00",
+    "ts": "2026-12-10T23:48:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-667",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "out_of_order"
+   ],
+   "block": 2,
+   "send_offset_ms": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 21,
+    "received_at": "2026-12-10T23:47:03+06:00",
+    "ts": "2026-12-10T23:47:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-667",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "out_of_order"
+   ],
+   "block": 2,
+   "send_offset_ms": 40
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 20,
+    "received_at": "2026-12-10T23:46:00+06:00",
+    "ts": "2026-12-10T23:46:00+06:00",
+    "type": "SIM_SWAP",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "out_of_order"
+   ],
+   "block": 2,
+   "send_offset_ms": 80
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 23,
+    "received_at": "2026-12-10T23:49:04+06:00",
+    "ts": "2026-12-10T23:49:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-667",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-ATO-03"
+    ],
+    "actions": [],
+    "balance_after": 43500,
+    "facts": {
+     "f.mins_since_sim_swap": 3,
+     "counterparty.is_new": false,
+     "f.out_count_10m": 1,
+     "f.failed_logins_45m": 2,
+     "f.new_device": "D-667",
+     "f.mins_since_device_change": 8
+    },
+    "explanation": "HOLD by R-ATO-03 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=3, counterparty.is_new=false, f.out_count_10m=1, f.failed_logins_45m=2, f.new_device=\"D-667\", f.mins_since_device_change=8."
+   },
+   "tags": [
+    "account_takeover",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 24,
+    "received_at": "2026-12-10T23:50:02+06:00",
+    "ts": "2026-12-10T23:50:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 60000,
+    "rail": "NPSB",
+    "device_id": "D-667",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-999",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 43500,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "account_takeover",
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 25,
+    "received_at": "2026-12-10T23:51:00+06:00",
+    "ts": "2026-12-10T23:51:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 3000,
+    "rail": "NPSB",
+    "device_id": "D-667",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-999",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-ATO-02"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-202"
+     }
+    ],
+    "balance_after": 43500,
+    "facts": {
+     "f.mins_since_sim_swap": 5,
+     "counterparty.is_new": true,
+     "f.out_count_10m": 3,
+     "f.failed_logins_45m": 2,
+     "f.new_device": "D-667",
+     "f.mins_since_device_change": 10
+    },
+    "explanation": "DECLINE by R-ATO-02 (ACCOUNT_TAKEOVER); facts: f.mins_since_sim_swap=5, counterparty.is_new=true, f.out_count_10m=3, f.failed_logins_45m=2, f.new_device=\"D-667\", f.mins_since_device_change=10."
+   },
+   "tags": [
+    "account_takeover",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 26,
+    "received_at": "2026-12-10T23:52:03+06:00",
+    "ts": "2026-12-10T23:52:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 1,
+    "rail": "NPSB",
+    "device_id": "D-667",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-900",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 43500,
+    "explanation": "DECLINE: account is frozen."
+   },
+   "tags": [
+    "account_takeover",
+    "consequences",
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 27,
+    "received_at": "2026-12-11T00:30:01+06:00",
+    "ts": "2026-12-11T00:30:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rajshahi",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-201",
+    "amount": 5,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-773",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2024-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 95000,
+    "explanation": "DECLINE: account is frozen."
+   },
+   "tags": [
+    "account_takeover",
+    "consequences",
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 28,
+    "received_at": "2026-12-11T00:31:04+06:00",
+    "ts": "2026-12-11T00:31:00+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-202",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 40000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-202",
+    "amount": 12345,
+    "source_country": "SA"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 55845,
+    "explanation": "APPROVE: incoming REMITTANCE_IN of 12345 credited."
+   },
+   "tags": [
+    "account_takeover",
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N02",
+    "seq": 29,
+    "received_at": "2026-12-11T00:40:02+06:00",
+    "ts": "2026-12-11T00:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "account_takeover",
+    "sequential"
+   ]
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (ATO-1)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-ATO-02",
+     "priority": 10,
+     "enabled": true,
+     "text": "If the customer's SIM was swapped 60 minutes ago or less, and it's a transfer to a payee they have never paid before, and on top of both of those either the amount is 50000 Taka or more or the account has already sent 1 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, then decline it as an account takeover, freeze the account, and don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.mins_since_sim_swap",
+        "op": "lte",
+        "value": 60
+       },
+       {
+        "fact": "counterparty.is_new",
+        "op": "eq",
+        "value": true
+       },
+       {
+        "any": [
+         {
+          "fact": "event.amount",
+          "op": "gte",
+          "value": 50000
+         },
+         {
+          "fact": "f.out_count_10m",
+          "op": "gte",
+          "value": 1
+         }
+        ]
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": true
+     },
+     "stop": true
+    },
+    {
+     "id": "R-ATO-05",
+     "priority": 30,
+     "enabled": true,
+     "text": "If the customer's most recent password reset was 30 minutes ago or less, and the method of that most recent password reset is \"CALL_CENTER\", and the payment is not made from the customer's home city, decline it as an account takeover, and keep checking the rest.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.mins_since_reset",
+        "op": "lte",
+        "value": 30
+       },
+       {
+        "fact": "f.last_reset_method",
+        "op": "eq",
+        "value": "CALL_CENTER"
+       },
+       {
+        "fact": "txn.geo_is_home",
+        "op": "eq",
+        "value": false
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": false
+    }
+   ]
+  },
+  "seq 13 (ATO-2)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-ATO-02",
+     "priority": 10,
+     "enabled": true,
+     "text": "Decline it as an account takeover and freeze the account when three things come together: the customer's latest SIM swap was 60 minutes ago or less, it's a transfer to a payee this customer has never paid before, and either the amount is at least 50000 Taka or this account already made at least 1 outgoing payment (a transfer, MFS cash-out, card payment or bill payment) in the 10 minutes before this one. Once that matches, don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.mins_since_sim_swap",
+        "op": "lte",
+        "value": 60
+       },
+       {
+        "fact": "counterparty.is_new",
+        "op": "eq",
+        "value": true
+       },
+       {
+        "any": [
+         {
+          "fact": "event.amount",
+          "op": "gte",
+          "value": 50000
+         },
+         {
+          "fact": "f.out_count_10m",
+          "op": "gte",
+          "value": 1
+         }
+        ]
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": true
+     },
+     "stop": true
+    },
+    {
+     "id": "R-ATO-03",
+     "priority": 20,
+     "enabled": true,
+     "text": "If the customer has failed to log in 2 or more times in the 45 minutes before this event, and their SIM was swapped 60 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.failed_logins_45m",
+        "op": "gte",
+        "value": 2
+       },
+       {
+        "fact": "f.mins_since_sim_swap",
+        "op": "lte",
+        "value": 60
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": false
+    },
+    {
+     "id": "R-ATO-05",
+     "priority": 30,
+     "enabled": false,
+     "text": "If the customer's most recent password reset was 30 minutes ago or less, and the method of that most recent password reset is \"CALL_CENTER\", and the payment is not made from the customer's home city, decline it as an account takeover, and keep checking the rest.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.mins_since_reset",
+        "op": "lte",
+        "value": 30
+       },
+       {
+        "fact": "f.last_reset_method",
+        "op": "eq",
+        "value": "CALL_CENTER"
+       },
+       {
+        "fact": "txn.geo_is_home",
+        "op": "eq",
+        "value": false
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": false
+    },
+    {
+     "id": "R-ATO-06",
+     "priority": 40,
+     "enabled": true,
+     "text": "Hold it for the analysts as an account takeover when both of these are true: the new device from the customer's most recent device change is \"D-666\", and that device change was 20 minutes ago or less. Keep checking the rest.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.new_device",
+        "op": "eq",
+        "value": "D-666"
+       },
+       {
+        "fact": "f.mins_since_device_change",
+        "op": "lte",
+        "value": 20
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": false
+    }
+   ]
+  }
+ }
+}

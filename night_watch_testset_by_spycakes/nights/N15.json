@@ -1,0 +1,961 @@
+{
+ "night": "N15",
+ "title": "MFS cash-outs: agents, counts, maxima, last memos, missing device",
+ "purpose": [
+  "agents_90m distinct agents incl. current",
+  "cashouts_10m / cash_max_45m / cash_count_60m",
+  "last_out_memo looks at the latest transfer OR cash-out (even if it has no memo)",
+  "an MFS cash-out has no device_id: f.dev_big_60m is missing for it"
+ ],
+ "session_ids": [
+  "T-N15"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [],
+ "multi_match_events": 0,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:03+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 100,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1601",
+       "customer_id": "C-1601",
+       "balance": 300000
+      },
+      {
+       "account_id": "A-1602",
+       "customer_id": "C-1602",
+       "balance": 300000
+      }
+     ],
+     "rules": {
+      "version": "MF-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-MF-1",
+        "priority": 10,
+        "enabled": true,
+        "text": "Hold it for the analysts as mule activity when the number of different MFS agents that paid out MFS cash-outs from this account in the 90 minutes before this one, counting this one if it is an MFS cash-out, is 3 or more, and don't check any further rules."
+       },
+       {
+        "id": "R-MF-2",
+        "priority": 20,
+        "enabled": true,
+        "text": "Decline it as a social engineering scam if this account already made 2 or more MFS cash-outs in the 10 minutes before this one and the largest earlier MFS cash-out amount from this account in the 45 minutes before this one is at least 20000 Taka, and don't check any further rules."
+       },
+       {
+        "id": "R-MF-3",
+        "priority": 30,
+        "enabled": true,
+        "text": "Hold it for the analysts as a social engineering scam when the customer already made 4 or more MFS cash-outs in the 60 minutes before this one, and don't check any further rules."
+       },
+       {
+        "id": "R-MF-4",
+        "priority": 40,
+        "enabled": true,
+        "text": "Decline it as a social engineering scam if the memo of this account's previous transfer or MFS cash-out contains any of these, ignoring case: \"otp\", \"pin\", and don't check any further rules."
+       },
+       {
+        "id": "R-MF-5",
+        "priority": 50,
+        "enabled": true,
+        "text": "Hold it for the analysts as a dormant reactivation when it is an MFS cash-out, it was not made from the customer's home city, and the number of earlier transfers or MFS cash-outs of 10000 Taka or more made from this same device in the 60 minutes before this one is missing or null. Don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 2,
+    "received_at": "2026-12-10T22:00:31+06:00",
+    "ts": "2026-12-10T22:00:30+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1601",
+    "amount": 25000,
+    "agent_id": "AG-1",
+    "geo": "Bogura"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 275000,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 0,
+     "f.cash_max_45m": null,
+     "f.cash_count_60m": 0,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.agents_90m=1, f.cashouts_10m=0, f.cash_max_45m=null, f.cash_count_60m=0, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 3,
+    "received_at": "2026-12-10T22:05:04+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1601",
+    "amount": 1000,
+    "agent_id": "AG-2",
+    "geo": "Bogura"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 274000,
+    "facts": {
+     "f.agents_90m": 2,
+     "f.cashouts_10m": 1,
+     "f.cash_max_45m": 25000,
+     "f.cash_count_60m": 1,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.agents_90m=2, f.cashouts_10m=1, f.cash_max_45m=25000, f.cash_count_60m=1, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 4,
+    "received_at": "2026-12-10T22:08:02+06:00",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1601",
+    "amount": 1000,
+    "agent_id": "AG-2",
+    "geo": "Bogura"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-MF-2"
+    ],
+    "actions": [],
+    "balance_after": 274000,
+    "facts": {
+     "f.agents_90m": 2,
+     "f.cashouts_10m": 2,
+     "f.cash_max_45m": 25000,
+     "f.cash_count_60m": 2,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "DECLINE by R-MF-2 (SOCIAL_ENGINEERING_SCAM); facts: f.agents_90m=2, f.cashouts_10m=2, f.cash_max_45m=25000, f.cash_count_60m=2, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 5,
+    "received_at": "2026-12-10T22:09:00+06:00",
+    "ts": "2026-12-10T22:09:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1601",
+    "amount": 1000,
+    "agent_id": "AG-3",
+    "geo": "Bogura"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-MF-1"
+    ],
+    "actions": [],
+    "balance_after": 273000,
+    "facts": {
+     "f.agents_90m": 3,
+     "f.cashouts_10m": 3,
+     "f.cash_max_45m": 25000,
+     "f.cash_count_60m": 3,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "HOLD by R-MF-1 (MULE_ACTIVITY); facts: f.agents_90m=3, f.cashouts_10m=3, f.cash_max_45m=25000, f.cash_count_60m=3, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 6,
+    "received_at": "2026-12-10T23:45:03+06:00",
+    "ts": "2026-12-10T23:45:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1601",
+    "amount": 1000,
+    "agent_id": "AG-1",
+    "geo": "Bogura"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 272000,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 0,
+     "f.cash_max_45m": null,
+     "f.cash_count_60m": 0,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.agents_90m=1, f.cashouts_10m=0, f.cash_max_45m=null, f.cash_count_60m=0, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 7,
+    "received_at": "2026-12-10T23:50:01+06:00",
+    "ts": "2026-12-10T23:50:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1601",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Bogura",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    },
+    "memo": "your OTP is 1234"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 271500,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 1,
+     "f.cash_max_45m": 1000,
+     "f.cash_count_60m": 1,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": 0
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.agents_90m=1, f.cashouts_10m=1, f.cash_max_45m=1000, f.cash_count_60m=1, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=0."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 8,
+    "received_at": "2026-12-10T23:51:04+06:00",
+    "ts": "2026-12-10T23:51:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1601",
+    "amount": 500,
+    "agent_id": "AG-1",
+    "geo": "Bogura"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-MF-4"
+    ],
+    "actions": [],
+    "balance_after": 271500,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 1,
+     "f.cash_max_45m": 1000,
+     "f.cash_count_60m": 1,
+     "f.last_out_memo": "your OTP is 1234",
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "DECLINE by R-MF-4 (SOCIAL_ENGINEERING_SCAM); facts: f.agents_90m=1, f.cashouts_10m=1, f.cash_max_45m=1000, f.cash_count_60m=1, f.last_out_memo=\"your OTP is 1234\", txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 9,
+    "received_at": "2026-12-10T23:52:02+06:00",
+    "ts": "2026-12-10T23:52:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1601",
+    "amount": 500,
+    "agent_id": "AG-1",
+    "geo": "Bogura"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 271000,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 2,
+     "f.cash_max_45m": 1000,
+     "f.cash_count_60m": 2,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.agents_90m=1, f.cashouts_10m=2, f.cash_max_45m=1000, f.cash_count_60m=2, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 10,
+    "received_at": "2026-12-10T23:53:00+06:00",
+    "ts": "2026-12-10T23:53:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1602",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1602",
+    "amount": 2000,
+    "agent_id": "AG-9",
+    "geo": "Khulna"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "DORMANT_REACTIVATION"
+    ],
+    "matched_rules": [
+     "R-MF-5"
+    ],
+    "actions": [],
+    "balance_after": 298000,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 0,
+     "f.cash_max_45m": null,
+     "f.cash_count_60m": 0,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": false,
+     "f.dev_big_60m": null
+    },
+    "explanation": "HOLD by R-MF-5 (DORMANT_REACTIVATION); facts: f.agents_90m=1, f.cashouts_10m=0, f.cash_max_45m=null, f.cash_count_60m=0, f.last_out_memo=null, txn.geo_is_home=false, f.dev_big_60m=null."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 11,
+    "received_at": "2026-12-10T23:54:03+06:00",
+    "ts": "2026-12-10T23:54:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1602",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1602",
+    "amount": 2000,
+    "agent_id": "AG-9",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 296000,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 1,
+     "f.cash_max_45m": 2000,
+     "f.cash_count_60m": 1,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.agents_90m=1, f.cashouts_10m=1, f.cash_max_45m=2000, f.cash_count_60m=1, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 12,
+    "received_at": "2026-12-10T23:55:01+06:00",
+    "ts": "2026-12-10T23:55:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1602",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1602",
+    "amount": 2000,
+    "agent_id": "AG-9",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 294000,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 2,
+     "f.cash_max_45m": 2000,
+     "f.cash_count_60m": 2,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.agents_90m=1, f.cashouts_10m=2, f.cash_max_45m=2000, f.cash_count_60m=2, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 13,
+    "received_at": "2026-12-10T23:56:04+06:00",
+    "ts": "2026-12-10T23:56:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1602",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1602",
+    "amount": 2000,
+    "agent_id": "AG-9",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 292000,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 3,
+     "f.cash_max_45m": 2000,
+     "f.cash_count_60m": 3,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.agents_90m=1, f.cashouts_10m=3, f.cash_max_45m=2000, f.cash_count_60m=3, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 14,
+    "received_at": "2026-12-10T23:57:02+06:00",
+    "ts": "2026-12-10T23:57:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1602",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1602",
+    "amount": 2000,
+    "agent_id": "AG-9",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-MF-3"
+    ],
+    "actions": [],
+    "balance_after": 290000,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 4,
+     "f.cash_max_45m": 2000,
+     "f.cash_count_60m": 4,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": true,
+     "f.dev_big_60m": null
+    },
+    "explanation": "HOLD by R-MF-3 (SOCIAL_ENGINEERING_SCAM); facts: f.agents_90m=1, f.cashouts_10m=4, f.cash_max_45m=2000, f.cash_count_60m=4, f.last_out_memo=null, txn.geo_is_home=true, f.dev_big_60m=null."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 15,
+    "received_at": "2026-12-10T23:58:00+06:00",
+    "ts": "2026-12-10T23:58:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1602",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1602",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Khulna",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-MF-3"
+    ],
+    "actions": [],
+    "balance_after": 288000,
+    "facts": {
+     "f.agents_90m": 1,
+     "f.cashouts_10m": 5,
+     "f.cash_max_45m": 2000,
+     "f.cash_count_60m": 5,
+     "f.last_out_memo": null,
+     "txn.geo_is_home": false,
+     "f.dev_big_60m": 0
+    },
+    "explanation": "HOLD by R-MF-3 (SOCIAL_ENGINEERING_SCAM); facts: f.agents_90m=1, f.cashouts_10m=5, f.cash_max_45m=2000, f.cash_count_60m=5, f.last_out_memo=null, txn.geo_is_home=false, f.dev_big_60m=0."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N15",
+    "seq": 16,
+    "received_at": "2026-12-11T00:10:03+06:00",
+    "ts": "2026-12-11T00:10:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (MF-1)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-MF-1",
+     "priority": 10,
+     "enabled": true,
+     "text": "Hold it for the analysts as mule activity when the number of different MFS agents that paid out MFS cash-outs from this account in the 90 minutes before this one, counting this one if it is an MFS cash-out, is 3 or more, and don't check any further rules.",
+     "when": {
+      "fact": "f.agents_90m",
+      "op": "gte",
+      "value": 3
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-MF-2",
+     "priority": 20,
+     "enabled": true,
+     "text": "Decline it as a social engineering scam if this account already made 2 or more MFS cash-outs in the 10 minutes before this one and the largest earlier MFS cash-out amount from this account in the 45 minutes before this one is at least 20000 Taka, and don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.cashouts_10m",
+        "op": "gte",
+        "value": 2
+       },
+       {
+        "fact": "f.cash_max_45m",
+        "op": "gte",
+        "value": 20000
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-MF-3",
+     "priority": 30,
+     "enabled": true,
+     "text": "Hold it for the analysts as a social engineering scam when the customer already made 4 or more MFS cash-outs in the 60 minutes before this one, and don't check any further rules.",
+     "when": {
+      "fact": "f.cash_count_60m",
+      "op": "gte",
+      "value": 4
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-MF-4",
+     "priority": 40,
+     "enabled": true,
+     "text": "Decline it as a social engineering scam if the memo of this account's previous transfer or MFS cash-out contains any of these, ignoring case: \"otp\", \"pin\", and don't check any further rules.",
+     "when": {
+      "fact": "f.last_out_memo",
+      "op": "contains_any",
+      "value": [
+       "otp",
+       "pin"
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-MF-5",
+     "priority": 50,
+     "enabled": true,
+     "text": "Hold it for the analysts as a dormant reactivation when it is an MFS cash-out, it was not made from the customer's home city, and the number of earlier transfers or MFS cash-outs of 10000 Taka or more made from this same device in the 60 minutes before this one is missing or null. Don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "event.type",
+        "op": "eq",
+        "value": "MFS_CASHOUT"
+       },
+       {
+        "fact": "txn.geo_is_home",
+        "op": "eq",
+        "value": false
+       },
+       {
+        "fact": "f.dev_big_60m",
+        "op": "is_missing",
+        "value": null
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "DORMANT_REACTIVATION",
+      "freeze": false
+     },
+     "stop": true
+    }
+   ]
+  }
+ }
+}

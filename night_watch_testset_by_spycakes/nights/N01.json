@@ -1,0 +1,1206 @@
+{
+ "night": "N01",
+ "title": "Ledger basics and big numbers",
+ "purpose": [
+  "available balance, exact-balance spend, INSUFFICIENT_FUNDS",
+  "money in always APPROVE with NONE and no facts",
+  "INTERNAL transfer credits the receiver immediately",
+  "numbers larger than 32 bits",
+  "avg_monthly_out = 0 -> divide by max(1, 0)",
+  "facts carry only keywords enabled rules read (event.* is never echoed)"
+ ],
+ "session_ids": [
+  "T-N01"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [],
+ "multi_match_events": 0,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:03+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-101",
+       "customer_id": "C-101",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-102",
+       "customer_id": "C-102",
+       "balance": 0
+      },
+      {
+       "account_id": "A-103",
+       "customer_id": "C-103",
+       "balance": 9000000000
+      },
+      {
+       "account_id": "A-104",
+       "customer_id": "C-104",
+       "balance": 2000000
+      }
+     ],
+     "rules": {
+      "version": "L-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-BIG-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the amount is more than 4000000000 Taka, hold it for the analysts with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "R-RTGS-01",
+        "priority": 20,
+        "enabled": true,
+        "text": "Decline it as mule activity when it was sent by RTGS and the amount is less than 1000 Taka, and don't check any further rules."
+       },
+       {
+        "id": "R-PCT-01",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the amount is 500 percent or more of the customer's average monthly outgoing amount and the account's available balance just before this payment is at least 1000000 Taka, hold it for the analysts as a social engineering scam, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-102",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-102",
+    "amount": 20000,
+    "source": "Byte City Garments Ltd"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 20000,
+    "explanation": "APPROVE: incoming SALARY_CREDIT of 20000 credited."
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:04+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-101",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-101",
+    "amount": 30000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-11",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-05-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 70000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 100,
+     "account.balance": 100000
+    },
+    "explanation": "APPROVE by default (NONE); facts: txn.amount_pct_of_monthly_avg=100, account.balance=100000."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:02+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-101",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-101",
+    "amount": 70000,
+    "card_id": "CARD-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 233,
+     "account.balance": 70000
+    },
+    "explanation": "APPROVE by default (NONE); facts: txn.amount_pct_of_monthly_avg=233, account.balance=70000."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-101",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-101",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:03+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-101",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-101",
+    "amount": 5000,
+    "source_country": "MY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5000,
+    "explanation": "APPROVE: incoming REMITTANCE_IN of 5000 credited."
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 7,
+    "received_at": "2026-12-10T22:06:01+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-101",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-101",
+    "amount": 500,
+    "rail": "RTGS",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-12",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-06-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-RTGS-01"
+    ],
+    "actions": [],
+    "balance_after": 5000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 1,
+     "account.balance": 5000
+    },
+    "explanation": "DECLINE by R-RTGS-01 (MULE_ACTIVITY); facts: txn.amount_pct_of_monthly_avg=1, account.balance=5000."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 8,
+    "received_at": "2026-12-10T22:07:04+06:00",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-101",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-101",
+    "amount": 1000,
+    "rail": "RTGS",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-12",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-06-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 4000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 3,
+     "account.balance": 5000
+    },
+    "explanation": "APPROVE by default (NONE); facts: txn.amount_pct_of_monthly_avg=3, account.balance=5000."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 9,
+    "received_at": "2026-12-10T22:08:02+06:00",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-102",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-102",
+    "amount": 20001,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 20000,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 10,
+    "received_at": "2026-12-10T22:09:00+06:00",
+    "ts": "2026-12-10T22:09:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-102",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-102",
+    "amount": 20000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 2000000,
+     "account.balance": 20000
+    },
+    "explanation": "APPROVE by default (NONE); facts: txn.amount_pct_of_monthly_avg=2000000, account.balance=20000."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 11,
+    "received_at": "2026-12-10T22:10:03+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-103",
+     "segment": "BUSINESS",
+     "age_band": "46-59",
+     "avg_monthly_out": 2000000000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-103",
+    "amount": 5000000000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-13",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2025-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-BIG-01"
+    ],
+    "actions": [],
+    "balance_after": 4000000000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 250,
+     "account.balance": 9000000000
+    },
+    "explanation": "HOLD by R-BIG-01 (NONE); facts: txn.amount_pct_of_monthly_avg=250, account.balance=9000000000."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 12,
+    "received_at": "2026-12-10T22:11:01+06:00",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-103",
+     "segment": "BUSINESS",
+     "age_band": "46-59",
+     "avg_monthly_out": 2000000000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-103",
+    "amount": 4000000000,
+    "card_id": "CARD-103",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 200,
+     "account.balance": 4000000000
+    },
+    "explanation": "APPROVE by default (NONE); facts: txn.amount_pct_of_monthly_avg=200, account.balance=4000000000."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 13,
+    "received_at": "2026-12-10T22:12:04+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-103",
+     "segment": "BUSINESS",
+     "age_band": "46-59",
+     "avg_monthly_out": 2000000000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-103",
+    "amount": 1,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-13",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2025-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 14,
+    "received_at": "2026-12-10T22:13:02+06:00",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-103",
+     "segment": "BUSINESS",
+     "age_band": "46-59",
+     "avg_monthly_out": 2000000000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-103",
+    "amount": 7,
+    "source": "Byte City Garments Ltd"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 7,
+    "explanation": "APPROVE: incoming SALARY_CREDIT of 7 credited."
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 15,
+    "received_at": "2026-12-10T22:14:00+06:00",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-101",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-101",
+    "amount": 4000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-102",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 13,
+     "account.balance": 4000
+    },
+    "explanation": "APPROVE by default (NONE); facts: txn.amount_pct_of_monthly_avg=13, account.balance=4000."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 16,
+    "received_at": "2026-12-10T22:15:03+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-102",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-102",
+    "amount": 4000,
+    "biller_category": "GAS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 400000,
+     "account.balance": 4000
+    },
+    "explanation": "APPROVE by default (NONE); facts: txn.amount_pct_of_monthly_avg=400000, account.balance=4000."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 17,
+    "received_at": "2026-12-10T22:16:01+06:00",
+    "ts": "2026-12-10T22:16:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-102",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-102",
+    "amount": 1,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-101",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 18,
+    "received_at": "2026-12-10T22:20:04+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-104",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 10000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-104",
+    "amount": 60000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-14",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-PCT-01"
+    ],
+    "actions": [],
+    "balance_after": 1940000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 600,
+     "account.balance": 2000000
+    },
+    "explanation": "HOLD by R-PCT-01 (SOCIAL_ENGINEERING_SCAM); facts: txn.amount_pct_of_monthly_avg=600, account.balance=2000000."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 19,
+    "received_at": "2026-12-10T22:21:02+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-104",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 10000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-104",
+    "amount": 40000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-14",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1900000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 400,
+     "account.balance": 1940000
+    },
+    "explanation": "APPROVE by default (NONE); facts: txn.amount_pct_of_monthly_avg=400, account.balance=1940000."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 20,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-104",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 10000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-104",
+    "amount": 50000,
+    "card_id": "CARD-104",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-PCT-01"
+    ],
+    "actions": [],
+    "balance_after": 1850000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 500,
+     "account.balance": 1900000
+    },
+    "explanation": "HOLD by R-PCT-01 (SOCIAL_ENGINEERING_SCAM); facts: txn.amount_pct_of_monthly_avg=500, account.balance=1900000."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 21,
+    "received_at": "2026-12-10T22:23:03+06:00",
+    "ts": "2026-12-10T22:23:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-102",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-102",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 22,
+    "received_at": "2026-12-10T22:24:01+06:00",
+    "ts": "2026-12-10T22:24:00+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-102",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-102",
+    "amount": 3999999999,
+    "source_country": "AE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 3999999999,
+    "explanation": "APPROVE: incoming REMITTANCE_IN of 3999999999 credited."
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 23,
+    "received_at": "2026-12-10T22:25:04+06:00",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-102",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-102",
+    "amount": 3999999999,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-15",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-PCT-01"
+    ],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 399999999900,
+     "account.balance": 3999999999
+    },
+    "explanation": "HOLD by R-PCT-01 (SOCIAL_ENGINEERING_SCAM); facts: txn.amount_pct_of_monthly_avg=399999999900, account.balance=3999999999."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N01",
+    "seq": 24,
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "ledger",
+    "sequential"
+   ]
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (L-1)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-BIG-01",
+     "priority": 10,
+     "enabled": true,
+     "text": "If the amount is more than 4000000000 Taka, hold it for the analysts with no fraud reason, and keep checking the rest.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gt",
+      "value": 4000000000
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "NONE",
+      "freeze": false
+     },
+     "stop": false
+    },
+    {
+     "id": "R-RTGS-01",
+     "priority": 20,
+     "enabled": true,
+     "text": "Decline it as mule activity when it was sent by RTGS and the amount is less than 1000 Taka, and don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "event.rail",
+        "op": "eq",
+        "value": "RTGS"
+       },
+       {
+        "fact": "event.amount",
+        "op": "lt",
+        "value": 1000
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-PCT-01",
+     "priority": 30,
+     "enabled": true,
+     "text": "If the amount is 500 percent or more of the customer's average monthly outgoing amount and the account's available balance just before this payment is at least 1000000 Taka, hold it for the analysts as a social engineering scam, and keep checking the rest.",
+     "when": {
+      "all": [
+       {
+        "fact": "txn.amount_pct_of_monthly_avg",
+        "op": "gte",
+        "value": 500
+       },
+       {
+        "fact": "account.balance",
+        "op": "gte",
+        "value": 1000000
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": false
+    }
+   ]
+  }
+ }
+}

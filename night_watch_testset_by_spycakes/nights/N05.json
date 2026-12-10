@@ -1,0 +1,985 @@
+{
+ "night": "N05",
+ "title": "Lost events, gap timeout, late copies (STALE_SEQ)",
+ "purpose": [
+  "a dropped event is never in the history (features) or the ledger",
+  "late copy of a dropped event arrives >= 4 s after its slot was given up -> 409 STALE_SEQ",
+  "dropped RULES_UPDATE: the old rules stay live",
+  "dropped ANALYST_VERDICT: the hold stays open",
+  "verdict about a dropped event: no money effect",
+  "a gap inside an out-of-order block"
+ ],
+ "session_ids": [
+  "T-N05"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [
+  3,
+  5,
+  7,
+  12,
+  17,
+  20
+ ],
+ "multi_match_events": 0,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:03+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-601",
+       "customer_id": "C-601",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "D-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-FL-45",
+        "priority": 10,
+        "enabled": true,
+        "text": "Hold it for the analysts as an account takeover when the customer has failed to log in 2 or more times in the 45 minutes before this event, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "out_of_order",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-6",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "out_of_order",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 4,
+    "received_at": "2026-12-10T22:05:02+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-61",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {
+     "f.failed_logins_45m": 1
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.failed_logins_45m=1."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "out_of_order",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "late",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:04+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-6",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "tags": [
+    "out_of_order"
+   ],
+   "note": "late copy of a dropped event: its slot was given up",
+   "wait_before_ms": 4500
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 6,
+    "received_at": "2026-12-10T22:11:03+06:00",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 49000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-61",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-10"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "f.failed_logins_45m": 1
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.failed_logins_45m=1."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "out_of_order",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "late",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 5,
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 10000,
+    "source": "Byte City Garments Ltd"
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "tags": [
+    "out_of_order"
+   ],
+   "note": "late copy of a dropped event: its slot was given up",
+   "wait_before_ms": 4500
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 8,
+    "received_at": "2026-12-10T22:13:04+06:00",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 3000,
+    "source_country": "AE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 3000,
+    "explanation": "APPROVE: incoming REMITTANCE_IN of 3000 credited."
+   },
+   "tags": [
+    "ledger",
+    "out_of_order",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 9,
+    "received_at": "2026-12-10T22:14:02+06:00",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 2000,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1000,
+    "facts": {
+     "f.failed_logins_45m": 1
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.failed_logins_45m=1."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "out_of_order",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "late",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 7,
+    "received_at": "2026-12-10T22:12:01+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "D-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-ANY-01",
+       "priority": 5,
+       "enabled": true,
+       "text": "Decline it as card testing when the amount is at least 1 Taka, and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "tags": [
+    "out_of_order"
+   ],
+   "note": "late copy of a dropped event: its slot was given up",
+   "wait_before_ms": 4500
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 10,
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-6",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "out_of_order",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 11,
+    "received_at": "2026-12-10T22:16:03+06:00",
+    "ts": "2026-12-10T22:16:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-62",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-FL-45"
+    ],
+    "actions": [],
+    "balance_after": 500,
+    "facts": {
+     "f.failed_logins_45m": 2
+    },
+    "explanation": "HOLD by R-FL-45 (ACCOUNT_TAKEOVER); facts: f.failed_logins_45m=2."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "out_of_order",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 13,
+    "received_at": "2026-12-10T22:20:04+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 900,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-62",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-10"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 500,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "ledger",
+    "out_of_order",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "late",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 12,
+    "received_at": "2026-12-10T22:17:01+06:00",
+    "ts": "2026-12-10T22:17:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 11,
+    "verdict": "FRAUD"
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "tags": [
+    "out_of_order"
+   ],
+   "note": "late copy of a dropped event: its slot was given up",
+   "wait_before_ms": 4500
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 14,
+    "received_at": "2026-12-10T22:21:02+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 3,
+    "verdict": "FRAUD"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "consequences",
+    "out_of_order",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 15,
+    "received_at": "2026-12-10T22:22:00+06:00",
+    "ts": "2026-12-10T22:22:00+06:00",
+    "type": "ANALYST_VERDICT",
+    "ref_seq": 11,
+    "verdict": "LEGIT"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "consequences",
+    "out_of_order",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 16,
+    "received_at": "2026-12-10T22:23:03+06:00",
+    "ts": "2026-12-10T22:23:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 400,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-62",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-10"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-FL-45"
+    ],
+    "actions": [],
+    "balance_after": 100,
+    "facts": {
+     "f.failed_logins_45m": 2
+    },
+    "explanation": "HOLD by R-FL-45 (ACCOUNT_TAKEOVER); facts: f.failed_logins_45m=2."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "out_of_order",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "invalid",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 17,
+    "received_at": "2026-12-10T22:24:01+06:00",
+    "ts": "2026-12-10T22:24:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": "50",
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "tags": [
+    "validation"
+   ],
+   "note": "amount as a string; never re-sent valid"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 18,
+    "received_at": "2026-12-10T22:25:04+06:00",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 60,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-FL-45"
+    ],
+    "actions": [],
+    "balance_after": 40,
+    "facts": {
+     "f.failed_logins_45m": 2
+    },
+    "explanation": "HOLD by R-FL-45 (ACCOUNT_TAKEOVER); facts: f.failed_logins_45m=2."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "out_of_order",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "late",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 17,
+    "received_at": "2026-12-10T22:24:01+06:00",
+    "ts": "2026-12-10T22:24:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 50,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "tags": [
+    "out_of_order"
+   ],
+   "note": "late copy of a dropped event: its slot was given up",
+   "wait_before_ms": 4500
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 21,
+    "received_at": "2026-12-10T22:32:03+06:00",
+    "ts": "2026-12-10T22:32:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 300,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-62",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-10"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-FL-45"
+    ],
+    "actions": [],
+    "balance_after": 6740,
+    "facts": {
+     "f.failed_logins_45m": 2
+    },
+    "explanation": "HOLD by R-FL-45 (ACCOUNT_TAKEOVER); facts: f.failed_logins_45m=2."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "out_of_order",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 19,
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "REMITTANCE_IN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-601",
+    "amount": 7000,
+    "source_country": "AE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 7040,
+    "explanation": "APPROVE: incoming REMITTANCE_IN of 7000 credited."
+   },
+   "tags": [
+    "ledger",
+    "out_of_order"
+   ],
+   "block": 0,
+   "send_offset_ms": 40
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 22,
+    "received_at": "2026-12-10T22:40:01+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "out_of_order",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "late",
+   "event": {
+    "session_id": "T-N05",
+    "seq": 20,
+    "received_at": "2026-12-10T22:31:00+06:00",
+    "ts": "2026-12-10T22:31:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-601",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-6",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "tags": [
+    "out_of_order"
+   ],
+   "note": "late copy of a dropped event: its slot was given up",
+   "wait_before_ms": 4500
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (D-1)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-FL-45",
+     "priority": 10,
+     "enabled": true,
+     "text": "Hold it for the analysts as an account takeover when the customer has failed to log in 2 or more times in the 45 minutes before this event, and keep checking the rest.",
+     "when": {
+      "fact": "f.failed_logins_45m",
+      "op": "gte",
+      "value": 2
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": false
+    }
+   ]
+  },
+  "seq 7 (D-2)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-ANY-01",
+     "priority": 5,
+     "enabled": true,
+     "text": "Decline it as card testing when the amount is at least 1 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 1
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "CARD_TESTING",
+      "freeze": false
+     },
+     "stop": true
+    }
+   ]
+  }
+ }
+}

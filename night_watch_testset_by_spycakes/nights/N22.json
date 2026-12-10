@@ -1,0 +1,678 @@
+{
+ "night": "N22",
+ "title": "Rule updates: features see the whole night, defaults change, same id new meaning",
+ "purpose": [
+  "night starts with zero rules (facts {})",
+  "a rule added later counts events from before it existed",
+  "RULES_UPDATE with no rules and a HOLD default",
+  "same rule id, completely different text and meaning after an update",
+  "duplicate RULES_UPDATE replays the ACK"
+ ],
+ "session_ids": [
+  "T-N22"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [],
+ "multi_match_events": 1,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:03+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 100,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-2301",
+       "customer_id": "C-2301",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "RU-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-2301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rangpur",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-1",
+    "geo": "Rangpur",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:04+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-2301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rangpur",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-2301",
+    "amount": 100,
+    "card_id": "CARD-23",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99900,
+    "facts": {},
+    "explanation": "APPROVE by default (NONE); facts: ."
+   },
+   "tags": [
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:02+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-2301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rangpur",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-2301",
+    "amount": 100,
+    "card_id": "CARD-23",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99800,
+    "facts": {},
+    "explanation": "APPROVE by default (NONE); facts: ."
+   },
+   "tags": [
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-2301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rangpur",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-2301",
+    "amount": 100,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99700,
+    "facts": {},
+    "explanation": "APPROVE by default (NONE); facts: ."
+   },
+   "tags": [
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:03+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-2301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rangpur",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-1",
+    "geo": "Rangpur",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 7,
+    "received_at": "2026-12-10T22:06:01+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "RU-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-RU-1",
+       "priority": 10,
+       "enabled": true,
+       "text": "Hold it for the analysts as card testing if this account already made 3 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, and keep checking the rest."
+      },
+      {
+       "id": "R-RU-2",
+       "priority": 20,
+       "enabled": true,
+       "text": "Decline it as an account takeover when the customer failed to log in 2 or more times in the 60 minutes before this event, and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 8,
+    "received_at": "2026-12-10T22:07:04+06:00",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-2301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rangpur",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-2301",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Rangpur",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING",
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-RU-1",
+     "R-RU-2"
+    ],
+    "actions": [],
+    "balance_after": 99700,
+    "facts": {
+     "f.out_count_30m": 3,
+     "f.failed_logins_60m": 2
+    },
+    "explanation": "DECLINE by R-RU-1, R-RU-2 (CARD_TESTING, ACCOUNT_TAKEOVER); facts: f.out_count_30m=3, f.failed_logins_60m=2."
+   },
+   "tags": [
+    "assumption:multi_match",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "dup",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 7,
+    "received_at": "2026-12-10T22:06:01+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "RU-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-RU-1",
+       "priority": 10,
+       "enabled": true,
+       "text": "Hold it for the analysts as card testing if this account already made 3 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, and keep checking the rest."
+      },
+      {
+       "id": "R-RU-2",
+       "priority": 20,
+       "enabled": true,
+       "text": "Decline it as an account takeover when the customer failed to log in 2 or more times in the 60 minutes before this event, and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "idempotency",
+    "rule_engine"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 9,
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "RU-3",
+     "default": {
+      "decision": "HOLD",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 10,
+    "received_at": "2026-12-10T22:31:00+06:00",
+    "ts": "2026-12-10T22:31:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-2301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rangpur",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-2301",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Rangpur",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99600,
+    "facts": {},
+    "explanation": "HOLD by default (NONE); facts: ."
+   },
+   "tags": [
+    "consequences",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 11,
+    "received_at": "2026-12-10T22:32:03+06:00",
+    "ts": "2026-12-10T22:32:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "RU-4",
+     "default": {
+      "decision": "DECLINE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-RU-1",
+       "priority": 10,
+       "enabled": true,
+       "text": "Approve it with no fraud reason when the customer's home city is \"Rangpur\", and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 12,
+    "received_at": "2026-12-10T22:33:01+06:00",
+    "ts": "2026-12-10T22:33:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-2301",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Rangpur",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-2301",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Rangpur",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-RU-1"
+    ],
+    "actions": [],
+    "balance_after": 99500,
+    "facts": {},
+    "explanation": "APPROVE by R-RU-1 (NONE); facts: ."
+   },
+   "tags": [
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N22",
+    "seq": 13,
+    "received_at": "2026-12-10T22:40:04+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (RU-1)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": []
+  },
+  "seq 7 (RU-2)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-RU-1",
+     "priority": 10,
+     "enabled": true,
+     "text": "Hold it for the analysts as card testing if this account already made 3 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, and keep checking the rest.",
+     "when": {
+      "fact": "f.out_count_30m",
+      "op": "gte",
+      "value": 3
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "CARD_TESTING",
+      "freeze": false
+     },
+     "stop": false
+    },
+    {
+     "id": "R-RU-2",
+     "priority": 20,
+     "enabled": true,
+     "text": "Decline it as an account takeover when the customer failed to log in 2 or more times in the 60 minutes before this event, and don't check any further rules.",
+     "when": {
+      "fact": "f.failed_logins_60m",
+      "op": "gte",
+      "value": 2
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": true
+    }
+   ]
+  },
+  "seq 9 (RU-3)": {
+   "default": {
+    "decision": "HOLD",
+    "reason": "NONE"
+   },
+   "rules": []
+  },
+  "seq 11 (RU-4)": {
+   "default": {
+    "decision": "DECLINE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-RU-1",
+     "priority": 10,
+     "enabled": true,
+     "text": "Approve it with no fraud reason when the customer's home city is \"Rangpur\", and don't check any further rules.",
+     "when": {
+      "fact": "event.customer.home_geo",
+      "op": "eq",
+      "value": "Rangpur"
+     },
+     "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+     },
+     "stop": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,1333 @@
+{
+ "night": "N11",
+ "title": "Rule order: priority, code-point id ties, stop, disabled, negative priority",
+ "purpose": [
+  "lower priority first; negative priority allowed",
+  "same priority: ids in code-point order (\"R-10\" < \"R-9\", \"R-B\" < \"R-a\")",
+  "a matching stop rule ends evaluation; a non-matching stop rule does nothing",
+  "disabled rule skipped and its facts not echoed; enabling it later via RULES_UPDATE",
+  "ruleset with zero rules and a DECLINE default (no freeze, reason NONE)",
+  "ASSUMPTION block (P-3): several non-stop rules match (tagged assumption:multi_match)"
+ ],
+ "session_ids": [
+  "T-N11"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [],
+ "multi_match_events": 3,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:03+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 50,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1201",
+       "customer_id": "C-1201",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-1202",
+       "customer_id": "C-1202",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "P-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-a",
+        "priority": 20,
+        "enabled": true,
+        "text": "Hold it for the analysts as a social engineering scam when the amount is less than 1000 Taka, and don't check any further rules."
+       },
+       {
+        "id": "R-9",
+        "priority": 10,
+        "enabled": true,
+        "text": "Hold it for the analysts as mule activity when the amount is at least 1000 Taka, and don't check any further rules."
+       },
+       {
+        "id": "R-B",
+        "priority": 20,
+        "enabled": true,
+        "text": "Decline it as mule activity when the amount is less than 1000 Taka, and don't check any further rules."
+       },
+       {
+        "id": "R-HR",
+        "priority": 30,
+        "enabled": true,
+        "text": "Hold it for the analysts as a dormant reactivation when the hour on the Dhaka clock when it happened is 3, and keep checking the rest."
+       },
+       {
+        "id": "R-DIS",
+        "priority": 1,
+        "enabled": false,
+        "text": "Decline it as a dormant reactivation and freeze the account when this account already made 2 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, and don't check any further rules."
+       },
+       {
+        "id": "R-10",
+        "priority": 10,
+        "enabled": true,
+        "text": "Decline it as card testing when the amount is at least 1000 Taka, and don't check any further rules."
+       },
+       {
+        "id": "R-STOP-NM",
+        "priority": 5,
+        "enabled": true,
+        "text": "Decline it as an account takeover and don't check any further rules when the amount is more than 1000000 Taka."
+       },
+       {
+        "id": "R-Z",
+        "priority": -5,
+        "enabled": true,
+        "text": "Approve it with no fraud reason when the customer's segment is business, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1201",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-10"
+    ],
+    "actions": [],
+    "balance_after": 100000,
+    "facts": {
+     "txn.hour": 22
+    },
+    "explanation": "DECLINE by R-10 (CARD_TESTING); facts: txn.hour=22."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:04+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1202",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1202",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-Z"
+    ],
+    "actions": [],
+    "balance_after": 95000,
+    "facts": {
+     "txn.hour": 22
+    },
+    "explanation": "APPROVE by R-Z (NONE); facts: txn.hour=22."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:02+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1201",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-B"
+    ],
+    "actions": [],
+    "balance_after": 100000,
+    "facts": {
+     "txn.hour": 22
+    },
+    "explanation": "DECLINE by R-B (MULE_ACTIVITY); facts: txn.hour=22."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1201",
+    "amount": 999,
+    "card_id": "CARD-1201",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-B"
+    ],
+    "actions": [],
+    "balance_after": 100000,
+    "facts": {
+     "txn.hour": 22
+    },
+    "explanation": "DECLINE by R-B (MULE_ACTIVITY); facts: txn.hour=22."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 6,
+    "received_at": "2026-12-10T22:05:03+06:00",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "P-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "R-a",
+       "priority": 20,
+       "enabled": true,
+       "text": "Hold it for the analysts as a social engineering scam when the amount is less than 1000 Taka, and don't check any further rules."
+      },
+      {
+       "id": "R-9",
+       "priority": 10,
+       "enabled": true,
+       "text": "Hold it for the analysts as mule activity when the amount is at least 1000 Taka, and don't check any further rules."
+      },
+      {
+       "id": "R-B",
+       "priority": 20,
+       "enabled": true,
+       "text": "Decline it as mule activity when the amount is less than 1000 Taka, and don't check any further rules."
+      },
+      {
+       "id": "R-HR",
+       "priority": 30,
+       "enabled": true,
+       "text": "Hold it for the analysts as a dormant reactivation when the hour on the Dhaka clock when it happened is 3, and keep checking the rest."
+      },
+      {
+       "id": "R-DIS",
+       "priority": 1,
+       "enabled": true,
+       "text": "Decline it as a dormant reactivation and freeze the account when this account already made 2 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, and don't check any further rules."
+      },
+      {
+       "id": "R-10",
+       "priority": 10,
+       "enabled": true,
+       "text": "Decline it as card testing when the amount is at least 1000 Taka, and don't check any further rules."
+      },
+      {
+       "id": "R-STOP-NM",
+       "priority": 5,
+       "enabled": true,
+       "text": "Decline it as an account takeover and don't check any further rules when the amount is more than 1000000 Taka."
+      },
+      {
+       "id": "R-Z",
+       "priority": -5,
+       "enabled": true,
+       "text": "Approve it with no fraud reason when the customer's segment is business, and don't check any further rules."
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 7,
+    "received_at": "2026-12-10T22:06:01+06:00",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1201",
+    "amount": 10,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "DORMANT_REACTIVATION"
+    ],
+    "matched_rules": [
+     "R-DIS"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-1201"
+     }
+    ],
+    "balance_after": 100000,
+    "facts": {
+     "f.out_count_30m": 3,
+     "txn.hour": 22
+    },
+    "explanation": "DECLINE by R-DIS (DORMANT_REACTIVATION); facts: f.out_count_30m=3, txn.hour=22."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 8,
+    "received_at": "2026-12-10T22:07:04+06:00",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-1202",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1202",
+    "amount": 10,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "R-Z"
+    ],
+    "actions": [],
+    "balance_after": 94990,
+    "facts": {
+     "f.out_count_30m": 1,
+     "txn.hour": 22
+    },
+    "explanation": "APPROVE by R-Z (NONE); facts: f.out_count_30m=1, txn.hour=22."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 9,
+    "received_at": "2026-12-10T22:08:02+06:00",
+    "ts": "2026-12-10T22:08:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-1201",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1201",
+    "amount": 10,
+    "card_id": "CARD-1201",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 100000,
+    "explanation": "DECLINE: account is frozen."
+   },
+   "tags": [
+    "consequences",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 10,
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "P-3",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "M-1",
+       "priority": 1,
+       "enabled": true,
+       "text": "Hold it for the analysts as card testing when the amount is more than 100 Taka, and keep checking the rest."
+      },
+      {
+       "id": "M-2",
+       "priority": 2,
+       "enabled": true,
+       "text": "Hold it for the analysts as mule activity when the amount is more than 200 Taka, and keep checking the rest."
+      },
+      {
+       "id": "M-3",
+       "priority": 3,
+       "enabled": true,
+       "text": "Approve it with no fraud reason when the amount is more than 300 Taka, and keep checking the rest."
+      },
+      {
+       "id": "M-4",
+       "priority": 4,
+       "enabled": true,
+       "text": "Decline it as card testing when the amount is more than 5000 Taka, and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 11,
+    "received_at": "2026-12-10T22:11:03+06:00",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1202",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1202",
+    "amount": 50,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 94940,
+    "facts": {},
+    "explanation": "APPROVE by default (NONE); facts: ."
+   },
+   "tags": [
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 12,
+    "received_at": "2026-12-10T22:12:01+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1202",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1202",
+    "amount": 150,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "M-1"
+    ],
+    "actions": [],
+    "balance_after": 94790,
+    "facts": {},
+    "explanation": "HOLD by M-1 (CARD_TESTING); facts: ."
+   },
+   "tags": [
+    "consequences",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 13,
+    "received_at": "2026-12-10T22:13:04+06:00",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1202",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1202",
+    "amount": 250,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "M-1",
+     "M-2"
+    ],
+    "actions": [],
+    "balance_after": 94540,
+    "facts": {},
+    "explanation": "HOLD by M-1, M-2 (CARD_TESTING, MULE_ACTIVITY); facts: ."
+   },
+   "tags": [
+    "assumption:multi_match",
+    "consequences",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 14,
+    "received_at": "2026-12-10T22:14:02+06:00",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1202",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1202",
+    "amount": 350,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "M-1",
+     "M-2",
+     "M-3"
+    ],
+    "actions": [],
+    "balance_after": 94190,
+    "facts": {},
+    "explanation": "HOLD by M-1, M-2, M-3 (CARD_TESTING, MULE_ACTIVITY); facts: ."
+   },
+   "tags": [
+    "assumption:multi_match",
+    "consequences",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 15,
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1202",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1202",
+    "amount": 6000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "M-1",
+     "M-2",
+     "M-3",
+     "M-4"
+    ],
+    "actions": [],
+    "balance_after": 94190,
+    "facts": {},
+    "explanation": "DECLINE by M-1, M-2, M-3, M-4 (CARD_TESTING, MULE_ACTIVITY); facts: ."
+   },
+   "tags": [
+    "assumption:multi_match",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 16,
+    "received_at": "2026-12-10T22:20:03+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "RULES_UPDATE",
+    "rules": {
+     "version": "P-4",
+     "default": {
+      "decision": "DECLINE",
+      "reason": "NONE"
+     },
+     "rules": []
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 17,
+    "received_at": "2026-12-10T22:21:01+06:00",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1202",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1202",
+    "amount": 1,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 94190,
+    "facts": {},
+    "explanation": "DECLINE by default (NONE); facts: ."
+   },
+   "tags": [
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N11",
+    "seq": 18,
+    "received_at": "2026-12-10T22:30:04+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "rule_engine",
+    "sequential"
+   ]
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (P-1)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-a",
+     "priority": 20,
+     "enabled": true,
+     "text": "Hold it for the analysts as a social engineering scam when the amount is less than 1000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "lt",
+      "value": 1000
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-9",
+     "priority": 10,
+     "enabled": true,
+     "text": "Hold it for the analysts as mule activity when the amount is at least 1000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 1000
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-B",
+     "priority": 20,
+     "enabled": true,
+     "text": "Decline it as mule activity when the amount is less than 1000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "lt",
+      "value": 1000
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-HR",
+     "priority": 30,
+     "enabled": true,
+     "text": "Hold it for the analysts as a dormant reactivation when the hour on the Dhaka clock when it happened is 3, and keep checking the rest.",
+     "when": {
+      "fact": "txn.hour",
+      "op": "eq",
+      "value": 3
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "DORMANT_REACTIVATION",
+      "freeze": false
+     },
+     "stop": false
+    },
+    {
+     "id": "R-DIS",
+     "priority": 1,
+     "enabled": false,
+     "text": "Decline it as a dormant reactivation and freeze the account when this account already made 2 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, and don't check any further rules.",
+     "when": {
+      "fact": "f.out_count_30m",
+      "op": "gte",
+      "value": 2
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "DORMANT_REACTIVATION",
+      "freeze": true
+     },
+     "stop": true
+    },
+    {
+     "id": "R-10",
+     "priority": 10,
+     "enabled": true,
+     "text": "Decline it as card testing when the amount is at least 1000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 1000
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "CARD_TESTING",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-STOP-NM",
+     "priority": 5,
+     "enabled": true,
+     "text": "Decline it as an account takeover and don't check any further rules when the amount is more than 1000000 Taka.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gt",
+      "value": 1000000
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-Z",
+     "priority": -5,
+     "enabled": true,
+     "text": "Approve it with no fraud reason when the customer's segment is business, and don't check any further rules.",
+     "when": {
+      "fact": "event.customer.segment",
+      "op": "eq",
+      "value": "BUSINESS"
+     },
+     "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+     },
+     "stop": true
+    }
+   ]
+  },
+  "seq 6 (P-2)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-a",
+     "priority": 20,
+     "enabled": true,
+     "text": "Hold it for the analysts as a social engineering scam when the amount is less than 1000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "lt",
+      "value": 1000
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-9",
+     "priority": 10,
+     "enabled": true,
+     "text": "Hold it for the analysts as mule activity when the amount is at least 1000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 1000
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-B",
+     "priority": 20,
+     "enabled": true,
+     "text": "Decline it as mule activity when the amount is less than 1000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "lt",
+      "value": 1000
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-HR",
+     "priority": 30,
+     "enabled": true,
+     "text": "Hold it for the analysts as a dormant reactivation when the hour on the Dhaka clock when it happened is 3, and keep checking the rest.",
+     "when": {
+      "fact": "txn.hour",
+      "op": "eq",
+      "value": 3
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "DORMANT_REACTIVATION",
+      "freeze": false
+     },
+     "stop": false
+    },
+    {
+     "id": "R-DIS",
+     "priority": 1,
+     "enabled": true,
+     "text": "Decline it as a dormant reactivation and freeze the account when this account already made 2 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, and don't check any further rules.",
+     "when": {
+      "fact": "f.out_count_30m",
+      "op": "gte",
+      "value": 2
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "DORMANT_REACTIVATION",
+      "freeze": true
+     },
+     "stop": true
+    },
+    {
+     "id": "R-10",
+     "priority": 10,
+     "enabled": true,
+     "text": "Decline it as card testing when the amount is at least 1000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 1000
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "CARD_TESTING",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-STOP-NM",
+     "priority": 5,
+     "enabled": true,
+     "text": "Decline it as an account takeover and don't check any further rules when the amount is more than 1000000 Taka.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gt",
+      "value": 1000000
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-Z",
+     "priority": -5,
+     "enabled": true,
+     "text": "Approve it with no fraud reason when the customer's segment is business, and don't check any further rules.",
+     "when": {
+      "fact": "event.customer.segment",
+      "op": "eq",
+      "value": "BUSINESS"
+     },
+     "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+     },
+     "stop": true
+    }
+   ]
+  },
+  "seq 10 (P-3)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "M-1",
+     "priority": 1,
+     "enabled": true,
+     "text": "Hold it for the analysts as card testing when the amount is more than 100 Taka, and keep checking the rest.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gt",
+      "value": 100
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "CARD_TESTING",
+      "freeze": false
+     },
+     "stop": false
+    },
+    {
+     "id": "M-2",
+     "priority": 2,
+     "enabled": true,
+     "text": "Hold it for the analysts as mule activity when the amount is more than 200 Taka, and keep checking the rest.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gt",
+      "value": 200
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": false
+    },
+    {
+     "id": "M-3",
+     "priority": 3,
+     "enabled": true,
+     "text": "Approve it with no fraud reason when the amount is more than 300 Taka, and keep checking the rest.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gt",
+      "value": 300
+     },
+     "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+     },
+     "stop": false
+    },
+    {
+     "id": "M-4",
+     "priority": 4,
+     "enabled": true,
+     "text": "Decline it as card testing when the amount is more than 5000 Taka, and keep checking the rest.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gt",
+      "value": 5000
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "CARD_TESTING",
+      "freeze": false
+     },
+     "stop": false
+    }
+   ]
+  },
+  "seq 16 (P-4)": {
+   "default": {
+    "decision": "DECLINE",
+    "reason": "NONE"
+   },
+   "rules": []
+  }
+ }
+}

@@ -1,0 +1,1132 @@
+{
+ "night": "N16",
+ "title": "Social engineering: memos, elderly customers, beneficiary adds, first-seen days",
+ "purpose": [
+  "contains_any with Bangla and multi-word phrases",
+  "age band 60+ and segment ELDERLY",
+  "amount_pct_of_monthly_avg floors",
+  "mins_since_beneficiary_add uses the latest add of that payee",
+  "first_seen_days on the Dhaka calendar across midnight",
+  "cust_amt_60m sums transfers (logins have no amount)"
+ ],
+ "session_ids": [
+  "T-N16"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [],
+ "multi_match_events": 0,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:03+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 100,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1701",
+       "customer_id": "C-1701",
+       "balance": 500000
+      },
+      {
+       "account_id": "A-1702",
+       "customer_id": "C-1702",
+       "balance": 500000
+      },
+      {
+       "account_id": "A-1703",
+       "customer_id": "C-1703",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "SE-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-SE-1",
+        "priority": 10,
+        "enabled": true,
+        "text": "Decline it as a social engineering scam and freeze the account when the customer is an elderly customer, the memo contains any of these, ignoring case: \"প্রাইজ\", \"lottery\", \"bkash agent\", and the payee has never been paid by this customer before. Don't check any further rules."
+       },
+       {
+        "id": "R-SE-2",
+        "priority": 20,
+        "enabled": true,
+        "text": "Hold it for the analysts as a social engineering scam when the customer is aged 60 or more and the amount is 300 percent or more of the customer's average monthly outgoing amount, and don't check any further rules."
+       },
+       {
+        "id": "R-SE-3",
+        "priority": 30,
+        "enabled": true,
+        "text": "Hold it for the analysts as a social engineering scam if the customer added this payee as a beneficiary 10 minutes ago or less and the amount is at least 20000 Taka, and don't check any further rules."
+       },
+       {
+        "id": "R-SE-4",
+        "priority": 40,
+        "enabled": true,
+        "text": "Decline it as a social engineering scam when the hour on the Dhaka clock when it happened is one of these: 0, 1, 2, 3 and the customer first paid this payee 1 day ago or less, and don't check any further rules."
+       },
+       {
+        "id": "R-SE-5",
+        "priority": 50,
+        "enabled": true,
+        "text": "Hold it for the analysts as a social engineering scam when the total amount of this customer's earlier transfers and logins in the 60 minutes before this one is at least 50000 Taka and the memo of this account's previous transfer is \"loan\", and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 2,
+    "received_at": "2026-12-10T22:01:01+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1701",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 10000,
+     "home_geo": "Pabna",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1701",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Pabna",
+    "counterparty": {
+     "account_id": "X-S1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "আপনি প্রাইজ জিতেছেন"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-SE-1"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-1701"
+     }
+    ],
+    "balance_after": 500000,
+    "facts": {
+     "counterparty.is_new": true,
+     "txn.amount_pct_of_monthly_avg": 10,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 22,
+     "counterparty.first_seen_days": null,
+     "f.cust_amt_60m": 0,
+     "f.last_memo": null
+    },
+    "explanation": "DECLINE by R-SE-1 (SOCIAL_ENGINEERING_SCAM); facts: counterparty.is_new=true, txn.amount_pct_of_monthly_avg=10, counterparty.mins_since_beneficiary_add=null, txn.hour=22, counterparty.first_seen_days=null, f.cust_amt_60m=0, f.last_memo=null."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 3,
+    "received_at": "2026-12-10T22:02:04+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1702",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-S1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "Lottery win"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 499000,
+    "facts": {
+     "counterparty.is_new": true,
+     "txn.amount_pct_of_monthly_avg": 2,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 22,
+     "counterparty.first_seen_days": null,
+     "f.cust_amt_60m": 0,
+     "f.last_memo": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: counterparty.is_new=true, txn.amount_pct_of_monthly_avg=2, counterparty.mins_since_beneficiary_add=null, txn.hour=22, counterparty.first_seen_days=null, f.cust_amt_60m=0, f.last_memo=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 4,
+    "received_at": "2026-12-10T22:03:02+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1702",
+    "amount": 149999,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-S2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 349001,
+    "facts": {
+     "counterparty.is_new": false,
+     "txn.amount_pct_of_monthly_avg": 299,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 22,
+     "counterparty.first_seen_days": 343,
+     "f.cust_amt_60m": 1000,
+     "f.last_memo": "Lottery win"
+    },
+    "explanation": "APPROVE by default (NONE); facts: counterparty.is_new=false, txn.amount_pct_of_monthly_avg=299, counterparty.mins_since_beneficiary_add=null, txn.hour=22, counterparty.first_seen_days=343, f.cust_amt_60m=1000, f.last_memo=\"Lottery win\"."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 5,
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "type": "BENEFICIARY_ADD",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "beneficiary": {
+     "account_id": "X-S3",
+     "bank": "Eastern Bank",
+     "name": "New Friend"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 6,
+    "received_at": "2026-12-10T22:14:03+06:00",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1702",
+    "amount": 20000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-S3",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-SE-3"
+    ],
+    "actions": [],
+    "balance_after": 329001,
+    "facts": {
+     "counterparty.is_new": true,
+     "txn.amount_pct_of_monthly_avg": 40,
+     "counterparty.mins_since_beneficiary_add": 10,
+     "txn.hour": 22,
+     "counterparty.first_seen_days": null,
+     "f.cust_amt_60m": 150999,
+     "f.last_memo": null
+    },
+    "explanation": "HOLD by R-SE-3 (SOCIAL_ENGINEERING_SCAM); facts: counterparty.is_new=true, txn.amount_pct_of_monthly_avg=40, counterparty.mins_since_beneficiary_add=10, txn.hour=22, counterparty.first_seen_days=null, f.cust_amt_60m=150999, f.last_memo=null."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 7,
+    "received_at": "2026-12-10T22:15:01+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "BENEFICIARY_ADD",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "beneficiary": {
+     "account_id": "X-S3",
+     "bank": "Eastern Bank",
+     "name": "New Friend"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 8,
+    "received_at": "2026-12-10T22:26:04+06:00",
+    "ts": "2026-12-10T22:26:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1702",
+    "amount": 20000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-S3",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 309001,
+    "facts": {
+     "counterparty.is_new": true,
+     "txn.amount_pct_of_monthly_avg": 40,
+     "counterparty.mins_since_beneficiary_add": 11,
+     "txn.hour": 22,
+     "counterparty.first_seen_days": null,
+     "f.cust_amt_60m": 170999,
+     "f.last_memo": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: counterparty.is_new=true, txn.amount_pct_of_monthly_avg=40, counterparty.mins_since_beneficiary_add=11, txn.hour=22, counterparty.first_seen_days=null, f.cust_amt_60m=170999, f.last_memo=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 9,
+    "received_at": "2026-12-10T22:27:02+06:00",
+    "ts": "2026-12-10T22:27:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-17",
+    "geo": "Sylhet",
+    "success": true
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 10,
+    "received_at": "2026-12-10T22:28:00+06:00",
+    "ts": "2026-12-10T22:28:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1702",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-S4",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-06-01"
+    },
+    "memo": "loan"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 304001,
+    "facts": {
+     "counterparty.is_new": false,
+     "txn.amount_pct_of_monthly_avg": 10,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 22,
+     "counterparty.first_seen_days": 192,
+     "f.cust_amt_60m": 190999,
+     "f.last_memo": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: counterparty.is_new=false, txn.amount_pct_of_monthly_avg=10, counterparty.mins_since_beneficiary_add=null, txn.hour=22, counterparty.first_seen_days=192, f.cust_amt_60m=190999, f.last_memo=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 11,
+    "received_at": "2026-12-10T22:29:03+06:00",
+    "ts": "2026-12-10T22:29:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1702",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-S4",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-06-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-SE-5"
+    ],
+    "actions": [],
+    "balance_after": 303901,
+    "facts": {
+     "counterparty.is_new": false,
+     "txn.amount_pct_of_monthly_avg": 0,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 22,
+     "counterparty.first_seen_days": 192,
+     "f.cust_amt_60m": 195999,
+     "f.last_memo": "loan"
+    },
+    "explanation": "HOLD by R-SE-5 (SOCIAL_ENGINEERING_SCAM); facts: counterparty.is_new=false, txn.amount_pct_of_monthly_avg=0, counterparty.mins_since_beneficiary_add=null, txn.hour=22, counterparty.first_seen_days=192, f.cust_amt_60m=195999, f.last_memo=\"loan\"."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 12,
+    "received_at": "2026-12-10T23:59:01+06:00",
+    "ts": "2026-12-10T23:59:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1702",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-S5",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-09"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 303801,
+    "facts": {
+     "counterparty.is_new": false,
+     "txn.amount_pct_of_monthly_avg": 0,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 23,
+     "counterparty.first_seen_days": 1,
+     "f.cust_amt_60m": 0,
+     "f.last_memo": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: counterparty.is_new=false, txn.amount_pct_of_monthly_avg=0, counterparty.mins_since_beneficiary_add=null, txn.hour=23, counterparty.first_seen_days=1, f.cust_amt_60m=0, f.last_memo=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 13,
+    "received_at": "2026-12-11T00:01:04+06:00",
+    "ts": "2026-12-11T00:01:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1702",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-S5",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-09"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 303701,
+    "facts": {
+     "counterparty.is_new": false,
+     "txn.amount_pct_of_monthly_avg": 0,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 0,
+     "counterparty.first_seen_days": 2,
+     "f.cust_amt_60m": 100,
+     "f.last_memo": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: counterparty.is_new=false, txn.amount_pct_of_monthly_avg=0, counterparty.mins_since_beneficiary_add=null, txn.hour=0, counterparty.first_seen_days=2, f.cust_amt_60m=100, f.last_memo=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 14,
+    "received_at": "2026-12-11T00:02:02+06:00",
+    "ts": "2026-12-11T00:02:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1702",
+     "segment": "EXPAT_FAMILY",
+     "age_band": "36-45",
+     "avg_monthly_out": 50000,
+     "home_geo": "Sylhet",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1702",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Sylhet",
+    "counterparty": {
+     "account_id": "X-S6",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-10"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-SE-4"
+    ],
+    "actions": [],
+    "balance_after": 303701,
+    "facts": {
+     "counterparty.is_new": false,
+     "txn.amount_pct_of_monthly_avg": 0,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 0,
+     "counterparty.first_seen_days": 1,
+     "f.cust_amt_60m": 200,
+     "f.last_memo": null
+    },
+    "explanation": "DECLINE by R-SE-4 (SOCIAL_ENGINEERING_SCAM); facts: counterparty.is_new=false, txn.amount_pct_of_monthly_avg=0, counterparty.mins_since_beneficiary_add=null, txn.hour=0, counterparty.first_seen_days=1, f.cust_amt_60m=200, f.last_memo=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 15,
+    "received_at": "2026-12-11T00:03:00+06:00",
+    "ts": "2026-12-11T00:03:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-1701",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 10000,
+     "home_geo": "Pabna",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1701",
+    "amount": 30000,
+    "card_id": "CARD-1701",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 500000,
+    "explanation": "DECLINE: account is frozen."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 16,
+    "received_at": "2026-12-11T00:04:03+06:00",
+    "ts": "2026-12-11T00:04:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-1703",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 10000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1703",
+    "amount": 29999,
+    "card_id": "CARD-1703",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 70001,
+    "facts": {
+     "counterparty.is_new": null,
+     "txn.amount_pct_of_monthly_avg": 299,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 0,
+     "counterparty.first_seen_days": null,
+     "f.cust_amt_60m": 0,
+     "f.last_memo": null
+    },
+    "explanation": "APPROVE by default (NONE); facts: counterparty.is_new=null, txn.amount_pct_of_monthly_avg=299, counterparty.mins_since_beneficiary_add=null, txn.hour=0, counterparty.first_seen_days=null, f.cust_amt_60m=0, f.last_memo=null."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 17,
+    "received_at": "2026-12-11T00:05:01+06:00",
+    "ts": "2026-12-11T00:05:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-1703",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "avg_monthly_out": 10000,
+     "home_geo": "Bogura",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1703",
+    "amount": 30000,
+    "card_id": "CARD-1703",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "R-SE-2"
+    ],
+    "actions": [],
+    "balance_after": 40001,
+    "facts": {
+     "counterparty.is_new": null,
+     "txn.amount_pct_of_monthly_avg": 300,
+     "counterparty.mins_since_beneficiary_add": null,
+     "txn.hour": 0,
+     "counterparty.first_seen_days": null,
+     "f.cust_amt_60m": 0,
+     "f.last_memo": null
+    },
+    "explanation": "HOLD by R-SE-2 (SOCIAL_ENGINEERING_SCAM); facts: counterparty.is_new=null, txn.amount_pct_of_monthly_avg=300, counterparty.mins_since_beneficiary_add=null, txn.hour=0, counterparty.first_seen_days=null, f.cust_amt_60m=0, f.last_memo=null."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N16",
+    "seq": 18,
+    "received_at": "2026-12-11T00:30:04+06:00",
+    "ts": "2026-12-11T00:30:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (SE-1)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-SE-1",
+     "priority": 10,
+     "enabled": true,
+     "text": "Decline it as a social engineering scam and freeze the account when the customer is an elderly customer, the memo contains any of these, ignoring case: \"প্রাইজ\", \"lottery\", \"bkash agent\", and the payee has never been paid by this customer before. Don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "event.customer.segment",
+        "op": "eq",
+        "value": "ELDERLY"
+       },
+       {
+        "fact": "event.memo",
+        "op": "contains_any",
+        "value": [
+         "প্রাইজ",
+         "lottery",
+         "bkash agent"
+        ]
+       },
+       {
+        "fact": "counterparty.is_new",
+        "op": "eq",
+        "value": true
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": true
+     },
+     "stop": true
+    },
+    {
+     "id": "R-SE-2",
+     "priority": 20,
+     "enabled": true,
+     "text": "Hold it for the analysts as a social engineering scam when the customer is aged 60 or more and the amount is 300 percent or more of the customer's average monthly outgoing amount, and don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "event.customer.age_band",
+        "op": "eq",
+        "value": "60+"
+       },
+       {
+        "fact": "txn.amount_pct_of_monthly_avg",
+        "op": "gte",
+        "value": 300
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-SE-3",
+     "priority": 30,
+     "enabled": true,
+     "text": "Hold it for the analysts as a social engineering scam if the customer added this payee as a beneficiary 10 minutes ago or less and the amount is at least 20000 Taka, and don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "counterparty.mins_since_beneficiary_add",
+        "op": "lte",
+        "value": 10
+       },
+       {
+        "fact": "event.amount",
+        "op": "gte",
+        "value": 20000
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-SE-4",
+     "priority": 40,
+     "enabled": true,
+     "text": "Decline it as a social engineering scam when the hour on the Dhaka clock when it happened is one of these: 0, 1, 2, 3 and the customer first paid this payee 1 day ago or less, and don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "txn.hour",
+        "op": "in",
+        "value": [
+         0,
+         1,
+         2,
+         3
+        ]
+       },
+       {
+        "fact": "counterparty.first_seen_days",
+        "op": "lte",
+        "value": 1
+       }
+      ]
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-SE-5",
+     "priority": 50,
+     "enabled": true,
+     "text": "Hold it for the analysts as a social engineering scam when the total amount of this customer's earlier transfers and logins in the 60 minutes before this one is at least 50000 Taka and the memo of this account's previous transfer is \"loan\", and don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.cust_amt_60m",
+        "op": "gte",
+        "value": 50000
+       },
+       {
+        "fact": "f.last_memo",
+        "op": "eq",
+        "value": "loan"
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+     },
+     "stop": true
+    }
+   ]
+  }
+ }
+}
