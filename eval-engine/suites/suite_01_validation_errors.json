@@ -1,0 +1,290 @@
+{
+  "night": "VAL-01",
+  "description": "Tests all 400 validation error codes and verifies 400 never consumes seq.",
+  "deliveries": [
+    {
+      "label": "Valid SESSION_START",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 1,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            { "account_id": "A-201", "customer_id": "C-201", "balance": 50000 }
+          ],
+          "rules": {
+            "version": "R-VAL-1",
+            "default": { "decision": "APPROVE", "reason": "NONE" },
+            "rules": [
+              {
+                "id": "R-VAL-HOLD",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the amount is 10000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "status": 200,
+      "body": { "decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": [] }
+    },
+    {
+      "label": "MALFORMED_JSON: broken syntax",
+      "wave": "seq",
+      "dimension": "validation",
+      "rawBody": "{not valid json",
+      "event": { "session_id": "S-VAL-01", "seq": 2 },
+      "status": 400,
+      "body": { "error": "MALFORMED_JSON" }
+    },
+    {
+      "label": "MALFORMED_JSON: top-level array",
+      "wave": "seq",
+      "dimension": "validation",
+      "rawBody": "[1, 2, 3]",
+      "event": { "session_id": "S-VAL-01", "seq": 2 },
+      "status": 400,
+      "body": { "error": "MALFORMED_JSON" }
+    },
+    {
+      "label": "UNKNOWN_TYPE",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "CRYPTO_WITHDRAW"
+      },
+      "status": 400,
+      "body": { "error": "UNKNOWN_TYPE" }
+    },
+    {
+      "label": "MISSING_FIELD: counterparty.first_seen key absent",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-201", "segment": "SALARIED", "age_band": "26-35",
+          "account_age_days": 400, "last_active_days": 2, "avg_monthly_out": 20000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-201",
+        "amount": 1000,
+        "rail": "NPSB",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": { "account_id": "X-1", "bank": "Sonali", "name": "Test" }
+      },
+      "status": 400,
+      "body": { "error": "MISSING_FIELD" }
+    },
+    {
+      "label": "INVALID_FIELD: boolean passed for integer amount",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-201", "segment": "SALARIED", "age_band": "26-35",
+          "account_age_days": 400, "last_active_days": 2, "avg_monthly_out": 20000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-201",
+        "amount": true,
+        "biller_category": "ELECTRICITY"
+      },
+      "status": 400,
+      "body": { "error": "INVALID_FIELD" }
+    },
+    {
+      "label": "INVALID_FIELD: non-positive amount 0",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-201", "segment": "SALARIED", "age_band": "26-35",
+          "account_age_days": 400, "last_active_days": 2, "avg_monthly_out": 20000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-201",
+        "amount": 0,
+        "biller_category": "ELECTRICITY"
+      },
+      "status": 400,
+      "body": { "error": "INVALID_FIELD" }
+    },
+    {
+      "label": "INVALID_FIELD: invalid rail enum SWIFT",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-201", "segment": "SALARIED", "age_band": "26-35",
+          "account_age_days": 400, "last_active_days": 2, "avg_monthly_out": 20000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-201",
+        "amount": 1000,
+        "rail": "SWIFT",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": { "account_id": "X-1", "bank": "Sonali", "name": "Test", "first_seen": null }
+      },
+      "status": 400,
+      "body": { "error": "INVALID_FIELD" }
+    },
+    {
+      "label": "INVALID_FIELD: timestamp not +06:00",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00Z",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "SIM_SWAP",
+        "customer": {
+          "id": "C-201", "segment": "SALARIED", "age_band": "26-35",
+          "account_age_days": 400, "last_active_days": 2, "avg_monthly_out": 20000, "home_geo": "Dhaka"
+        }
+      },
+      "status": 400,
+      "body": { "error": "INVALID_FIELD" }
+    },
+    {
+      "label": "UNKNOWN_SESSION",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-NOPE-999",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "SIM_SWAP",
+        "customer": {
+          "id": "C-201", "segment": "SALARIED", "age_band": "26-35",
+          "account_age_days": 400, "last_active_days": 2, "avg_monthly_out": 20000, "home_geo": "Dhaka"
+        }
+      },
+      "status": 400,
+      "body": { "error": "UNKNOWN_SESSION" }
+    },
+    {
+      "label": "UNKNOWN_ACCOUNT: source account not in config.accounts",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-201", "segment": "SALARIED", "age_band": "26-35",
+          "account_age_days": 400, "last_active_days": 2, "avg_monthly_out": 20000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-999",
+        "amount": 500,
+        "biller_category": "GAS"
+      },
+      "status": 400,
+      "body": { "error": "UNKNOWN_ACCOUNT" }
+    },
+    {
+      "label": "UNKNOWN_ACCOUNT: INTERNAL counterparty not in config.accounts",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-201", "segment": "SALARIED", "age_band": "26-35",
+          "account_age_days": 400, "last_active_days": 2, "avg_monthly_out": 20000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-201",
+        "amount": 500,
+        "rail": "INTERNAL",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": { "account_id": "A-999", "bank": "Byte City Bank", "name": "Ghost", "first_seen": null }
+      },
+      "status": 400,
+      "body": { "error": "UNKNOWN_ACCOUNT" }
+    },
+    {
+      "label": "Valid seq=2 after 400s (optional memo omitted, extra field ignored)",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:06:00+06:00",
+        "received_at": "2026-12-10T22:06:05+06:00",
+        "type": "TRANSFER",
+        "extra_unlisted_field": "ignored-silently",
+        "customer": {
+          "id": "C-201", "segment": "SALARIED", "age_band": "26-35",
+          "account_age_days": 400, "last_active_days": 2, "avg_monthly_out": 20000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-201",
+        "amount": 5000,
+        "rail": "NPSB",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": { "account_id": "X-1", "bank": "Sonali", "name": "Test", "first_seen": null }
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": ["NONE"],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 45000,
+        "facts": {}
+      }
+    },
+    {
+      "label": "SESSION_END",
+      "wave": "seq",
+      "dimension": "validation",
+      "event": {
+        "session_id": "S-VAL-01",
+        "seq": 3,
+        "ts": "2026-12-10T22:10:00+06:00",
+        "received_at": "2026-12-10T22:10:00+06:00",
+        "type": "SESSION_END"
+      },
+      "status": 200,
+      "body": { "decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": [] }
+    }
+  ]
+}

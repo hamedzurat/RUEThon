@@ -1,0 +1,435 @@
+{
+  "night": "FEAT-01",
+  "description": "Tests all 8 built-in facts, inclusive vs exclusive window features, last_memo null/empty semantics, NFC contains_any, type trap, priority tie-breaking, and unknown.* missing facts.",
+  "deliveries": [
+    {
+      "label": "SESSION_START S-FEAT-01",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-FEAT-01",
+        "seq": 1,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 10,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-501",
+              "customer_id": "C-501",
+              "balance": 100000
+            },
+            {
+              "account_id": "A-502",
+              "customer_id": "C-502",
+              "balance": 100000
+            }
+          ],
+          "rules": {
+            "version": "R-FEAT-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "R-TYPE-TRAP",
+                "priority": 5,
+                "enabled": true,
+                "text": "If whether the payee is new equals the number 1, decline it as mule activity, and don't check any further rules."
+              },
+              {
+                "id": "R-TIE-B",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the customer's memo contains any of these, ignoring case: \"bénefît\", \"jackpot\", hold it for the analysts as a social engineering scam, and keep checking the rest."
+              },
+              {
+                "id": "R-TIE-A",
+                "priority": 10,
+                "enabled": true,
+                "text": "If both the amount as a percentage of the customer's monthly average outgoing amount is 500 or more and it is not the case that the event was made in the customer's home city or district, hold it for the analysts as dormant reactivation, and keep checking the rest."
+              },
+              {
+                "id": "R-INC-DIFF",
+                "priority": 20,
+                "enabled": true,
+                "text": "If all of these: the number of different sender accounts across earlier transfers to this same payee account in the 60 minutes before this event including this event is 2 or more, and the number of different sender accounts across earlier transfers to this same payee account in the 60 minutes before this event not including this event is 1 or more, and the sum of amounts of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 30 minutes before this event including this event is 3000 or more, and the number of days since the customer first paid this payee is 5 or more, and the full minutes since the customer last added this payee as a beneficiary is 10 or less, and the hour in Dhaka is 22 or more, and the available balance just before this event is 10000 or more, then hold it for the analysts as mule activity, and keep checking the rest."
+              },
+              {
+                "id": "R-MEMO-CHECK",
+                "priority": 30,
+                "enabled": true,
+                "text": "If the memo of the latest earlier transfer from the same account is not equal to \"ok\", and the memo of the latest earlier outgoing payment (transfer or MFS cash-out) from the same account is none of these: \"skip\", hold it for the analysts as mule activity, and keep checking the rest."
+              },
+              {
+                "id": "R-UNKNOWN",
+                "priority": 40,
+                "enabled": true,
+                "text": "If the customer's credit risk score is 50 or more, decline it as card testing, and don't check any further rules."
+              }
+            ]
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "seq=2 C-501 BENEFICIARY_ADD X-888 at 22:05",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-FEAT-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "BENEFICIARY_ADD",
+        "customer": {
+          "id": "C-501",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2000,
+          "last_active_days": 120,
+          "avg_monthly_out": 0,
+          "home_geo": "Sylhet"
+        },
+        "beneficiary": {
+          "account_id": "X-888",
+          "bank": "Dutch-Bangla",
+          "name": "Target Payee"
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "seq=3 C-502 TRANSFER to X-888 at 22:10 (memo='ok', bal 98000)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-FEAT-01",
+        "seq": 3,
+        "ts": "2026-12-10T22:10:00+06:00",
+        "received_at": "2026-12-10T22:10:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-502",
+          "segment": "STUDENT",
+          "age_band": "18-25",
+          "account_age_days": 100,
+          "last_active_days": 2,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-502",
+        "amount": 2000,
+        "rail": "NPSB",
+        "device_id": "D-502",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-888",
+          "bank": "Dutch-Bangla",
+          "name": "Target Payee",
+          "first_seen": null
+        },
+        "memo": "ok"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 98000,
+        "facts": {
+          "counterparty.is_new": true,
+          "txn.amount_pct_of_monthly_avg": 20,
+          "txn.geo_is_home": true,
+          "f.senders_to_cp_60m": 1,
+          "f.payers_60m": 0,
+          "f.out_sum_30m_inc": 2000,
+          "counterparty.first_seen_days": null,
+          "counterparty.mins_since_beneficiary_add": null,
+          "txn.hour": 22,
+          "account.balance": 100000,
+          "f.last_memo": null,
+          "f.last_out_memo": null
+        }
+      }
+    },
+    {
+      "label": "seq=4 C-501 TRANSFER to X-888 at 22:12 (memo='gift', bal 99000)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-FEAT-01",
+        "seq": 4,
+        "ts": "2026-12-10T22:12:00+06:00",
+        "received_at": "2026-12-10T22:12:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-501",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2000,
+          "last_active_days": 120,
+          "avg_monthly_out": 0,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-501",
+        "amount": 1000,
+        "rail": "NPSB",
+        "device_id": "D-501",
+        "geo": "Sylhet",
+        "counterparty": {
+          "account_id": "X-888",
+          "bank": "Dutch-Bangla",
+          "name": "Target Payee",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "gift"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 99000,
+        "facts": {
+          "counterparty.is_new": false,
+          "txn.amount_pct_of_monthly_avg": 100000,
+          "txn.geo_is_home": true,
+          "f.senders_to_cp_60m": 2,
+          "f.payers_60m": 1,
+          "f.out_sum_30m_inc": 1000,
+          "counterparty.first_seen_days": 9,
+          "counterparty.mins_since_beneficiary_add": 7,
+          "txn.hour": 22,
+          "account.balance": 100000,
+          "f.last_memo": null,
+          "f.last_out_memo": null
+        }
+      }
+    },
+    {
+      "label": "seq=5 C-501 TRANSFER at 22:13 with memo=null (clears last_memo for subsequent events)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-FEAT-01",
+        "seq": 5,
+        "ts": "2026-12-10T22:13:00+06:00",
+        "received_at": "2026-12-10T22:13:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-501",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2000,
+          "last_active_days": 120,
+          "avg_monthly_out": 0,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-501",
+        "amount": 2500,
+        "rail": "NPSB",
+        "device_id": "D-501",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-888",
+          "bank": "Dutch-Bangla",
+          "name": "Target Payee",
+          "first_seen": "2026-12-05"
+        },
+        "memo": null
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "DORMANT_REACTIVATION",
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [
+          "R-TIE-A",
+          "R-INC-DIFF",
+          "R-MEMO-CHECK"
+        ],
+        "actions": [],
+        "balance_after": 96500,
+        "facts": {
+          "counterparty.is_new": false,
+          "txn.amount_pct_of_monthly_avg": 250000,
+          "txn.geo_is_home": false,
+          "f.senders_to_cp_60m": 2,
+          "f.payers_60m": 2,
+          "f.out_sum_30m_inc": 3500,
+          "counterparty.first_seen_days": 5,
+          "counterparty.mins_since_beneficiary_add": 8,
+          "txn.hour": 22,
+          "account.balance": 99000,
+          "f.last_memo": "gift",
+          "f.last_out_memo": "gift"
+        }
+      }
+    },
+    {
+      "label": "seq=6 C-501 MFS_CASHOUT at 22:14 with memo='' (tests last_memo=null from seq=5, NFC contains_any on seq=7)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-FEAT-01",
+        "seq": 6,
+        "ts": "2026-12-10T22:14:00+06:00",
+        "received_at": "2026-12-10T22:14:00+06:00",
+        "type": "MFS_CASHOUT",
+        "customer": {
+          "id": "C-501",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2000,
+          "last_active_days": 120,
+          "avg_monthly_out": 0,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-501",
+        "amount": 500,
+        "agent_id": "AG-1",
+        "geo": "Dhaka",
+        "memo": ""
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "DORMANT_REACTIVATION"
+        ],
+        "matched_rules": [
+          "R-TIE-A"
+        ],
+        "actions": [],
+        "balance_after": 96000,
+        "facts": {
+          "counterparty.is_new": null,
+          "txn.amount_pct_of_monthly_avg": 50000,
+          "txn.geo_is_home": false,
+          "f.senders_to_cp_60m": null,
+          "f.payers_60m": null,
+          "f.out_sum_30m_inc": 4000,
+          "counterparty.first_seen_days": null,
+          "counterparty.mins_since_beneficiary_add": null,
+          "txn.hour": 22,
+          "account.balance": 96500,
+          "f.last_memo": null,
+          "f.last_out_memo": null
+        }
+      }
+    },
+    {
+      "label": "seq=7 C-501 TRANSFER at 22:15 (NFC memo match + tie-break R-TIE-A before R-TIE-B + empty string last_out_memo)",
+      "wave": "seq",
+      "dimension": "rule_engine",
+      "event": {
+        "session_id": "S-FEAT-01",
+        "seq": 7,
+        "ts": "2026-12-10T22:15:00+06:00",
+        "received_at": "2026-12-10T22:15:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-501",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 2000,
+          "last_active_days": 120,
+          "avg_monthly_out": 0,
+          "home_geo": "Sylhet"
+        },
+        "account_id": "A-501",
+        "amount": 100,
+        "rail": "RTGS",
+        "device_id": "D-501",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-999",
+          "bank": "Pubali",
+          "name": "NFC Test",
+          "first_seen": null
+        },
+        "memo": "Urgent Bénefît"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "DORMANT_REACTIVATION",
+          "SOCIAL_ENGINEERING_SCAM"
+        ],
+        "matched_rules": [
+          "R-TIE-A",
+          "R-TIE-B"
+        ],
+        "actions": [],
+        "balance_after": 95900,
+        "facts": {
+          "counterparty.is_new": true,
+          "txn.amount_pct_of_monthly_avg": 10000,
+          "txn.geo_is_home": false,
+          "f.senders_to_cp_60m": 1,
+          "f.payers_60m": 0,
+          "f.out_sum_30m_inc": 4100,
+          "counterparty.first_seen_days": null,
+          "counterparty.mins_since_beneficiary_add": null,
+          "txn.hour": 22,
+          "account.balance": 96000,
+          "f.last_memo": null,
+          "f.last_out_memo": ""
+        }
+      }
+    },
+    {
+      "label": "SESSION_END",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-FEAT-01",
+        "seq": 8,
+        "ts": "2026-12-10T22:20:00+06:00",
+        "received_at": "2026-12-10T22:20:00+06:00",
+        "type": "SESSION_END"
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ]
+}

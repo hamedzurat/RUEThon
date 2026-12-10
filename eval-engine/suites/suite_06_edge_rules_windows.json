@@ -1,0 +1,1110 @@
+{
+  "night": "EDGE-01",
+  "description": "Tier 1+2 edge cases: precedence, freeze union, early-stop fact echoing, not-over-missing, is_missing, empty groups/lists, default HOLD, plain enums, Bangla/empty contains_any, 64-bit ints, [t-600s,t] boundaries, sub-minute floor, Dhaka midnight, declined history.",
+  "deliveries": [
+    {
+      "label": "SESSION_START (64-bit balance 5,000,050,000, default HOLD)",
+      "wave": "seq",
+      "dimension": "rule_engine",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 1,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-601",
+              "customer_id": "C-601",
+              "balance": 5000050000
+            },
+            {
+              "account_id": "A-602",
+              "customer_id": "C-602",
+              "balance": 100000
+            }
+          ],
+          "rules": {
+            "version": "R-EDGE-1",
+            "default": {
+              "decision": "HOLD",
+              "reason": "MULE_ACTIVITY"
+            },
+            "rules": [
+              {
+                "id": "R-PREC-1",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the amount is 5000000000 Taka or more, approve it with no fraud reason, and keep checking the rest."
+              },
+              {
+                "id": "R-PREC-2",
+                "priority": 20,
+                "enabled": true,
+                "text": "If all of these: the customer is an elderly customer, and the customer is aged 60 or more, and the transfer was sent by RTGS, and it's an online card payment or the amount is 5000000000 Taka or more, then hold it for the analysts as a social engineering scam, and keep checking the rest."
+              },
+              {
+                "id": "R-PREC-3",
+                "priority": 30,
+                "enabled": true,
+                "text": "If the customer's memo contains any of these, ignoring case: \"বিকাশ\", \"জরুরি\", then decline it as an account takeover, and keep checking the rest."
+              },
+              {
+                "id": "R-PREC-4",
+                "priority": 40,
+                "enabled": true,
+                "text": "If both the customer's memo contains any of these, ignoring case: \"\" and the amount is 5000000000 Taka or more, then decline it as mule activity, freeze the account, and don't check any further rules."
+              },
+              {
+                "id": "R-AFTER-STOP",
+                "priority": 50,
+                "enabled": true,
+                "text": "If all of these: the number of earlier failed logins of the same device in the 30 minutes before this event is 1 or more, and the number of different customers across earlier logins or transfers of the same device in the 60 minutes before this event is 2 or more, and the number of earlier card payments of the same card whose amount is at most 100 in the 10 minutes before this event is 1 or more, and the number of earlier transfers or MFS cash-outs of the same device whose amount is at least 10000 in the 60 minutes before this event is 1 or more, and the whole minutes since the latest earlier SIM swap of the same customer is 10 or less, and the full minutes since the customer last added this payee as a beneficiary is 10 or less, and the amount contains any of these, ignoring case: \"100\", then hold it for the analysts as card testing, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "SIM_SWAP at 22:00:00",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "SIM_SWAP",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "BENEFICIARY_ADD #1 at 22:00:00",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 3,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "BENEFICIARY_ADD",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        },
+        "beneficiary": {
+          "account_id": "X-600",
+          "bank": "Sonali",
+          "name": "P600"
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "BENEFICIARY_ADD #2 at 22:00:30 (latest)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 4,
+        "ts": "2026-12-10T22:00:30+06:00",
+        "received_at": "2026-12-10T22:00:30+06:00",
+        "type": "BENEFICIARY_ADD",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        },
+        "beneficiary": {
+          "account_id": "X-600",
+          "bank": "Sonali",
+          "name": "P600"
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "Sub-minute floor (22:01:59 -> 1 min) + default HOLD (cap 1/2)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 5,
+        "ts": "2026-12-10T22:01:59+06:00",
+        "received_at": "2026-12-10T22:01:59+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-601",
+        "amount": 1000,
+        "rail": "NPSB",
+        "device_id": "D-601",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-600",
+          "bank": "Sonali",
+          "name": "P600",
+          "first_seen": null
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 5000049000,
+        "facts": {
+          "f.dev_fail_30m": 0,
+          "f.dev_people_60m": 0,
+          "f.small_card_10m": null,
+          "f.dev_big_60m": 0,
+          "f.mins_since_sim_swap": 1,
+          "counterparty.mins_since_beneficiary_add": 1
+        }
+      }
+    },
+    {
+      "label": "Failed LOGIN C-601 on D-SHARED",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 6,
+        "ts": "2026-12-10T22:02:00+06:00",
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "type": "LOGIN",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "success": false
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "Success LOGIN C-602 on D-SHARED",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 7,
+        "ts": "2026-12-10T22:03:00+06:00",
+        "received_at": "2026-12-10T22:03:00+06:00",
+        "type": "LOGIN",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "success": true
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "CARD_TXN amount=100 (counts in small_card_10m) + default HOLD (cap 2/2)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 8,
+        "ts": "2026-12-10T22:04:00+06:00",
+        "received_at": "2026-12-10T22:04:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-601",
+        "amount": 100,
+        "card_id": "CARD-6",
+        "merchant": {
+          "id": "M-6",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 5000048900,
+        "facts": {
+          "f.dev_fail_30m": null,
+          "f.dev_people_60m": null,
+          "f.small_card_10m": 0,
+          "f.dev_big_60m": null,
+          "f.mins_since_sim_swap": 4,
+          "counterparty.mins_since_beneficiary_add": null
+        }
+      }
+    },
+    {
+      "label": "CARD_TXN amount=101 (excluded from small_card_10m) + default HOLD overflow",
+      "wave": "seq",
+      "dimension": "rule_engine",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 9,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-601",
+        "amount": 101,
+        "card_id": "CARD-6",
+        "merchant": {
+          "id": "M-6",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 5000048799,
+        "facts": {
+          "f.dev_fail_30m": null,
+          "f.dev_people_60m": null,
+          "f.small_card_10m": 1,
+          "f.dev_big_60m": null,
+          "f.mins_since_sim_swap": 5,
+          "counterparty.mins_since_beneficiary_add": null
+        }
+      }
+    },
+    {
+      "label": "TRANSFER 9999 (excluded from dev_big_60m)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 10,
+        "ts": "2026-12-10T22:06:00+06:00",
+        "received_at": "2026-12-10T22:06:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-601",
+        "amount": 9999,
+        "rail": "NPSB",
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-601",
+          "bank": "BRAC",
+          "name": "P601",
+          "first_seen": null
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 5000038800,
+        "facts": {
+          "f.dev_fail_30m": 1,
+          "f.dev_people_60m": 2,
+          "f.small_card_10m": null,
+          "f.dev_big_60m": 0,
+          "f.mins_since_sim_swap": 6,
+          "counterparty.mins_since_beneficiary_add": null
+        }
+      }
+    },
+    {
+      "label": "TRANSFER 10000 (counts in dev_big_60m)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 11,
+        "ts": "2026-12-10T22:07:00+06:00",
+        "received_at": "2026-12-10T22:07:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-601",
+        "amount": 10000,
+        "rail": "NPSB",
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-601",
+          "bank": "BRAC",
+          "name": "P601",
+          "first_seen": null
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 5000028800,
+        "facts": {
+          "f.dev_fail_30m": 1,
+          "f.dev_people_60m": 2,
+          "f.small_card_10m": null,
+          "f.dev_big_60m": 0,
+          "f.mins_since_sim_swap": 7,
+          "counterparty.mins_since_beneficiary_add": null
+        }
+      }
+    },
+    {
+      "label": "64-bit + precedence (DECLINE>HOLD>APPROVE) + freeze union + Bangla contains_any + early-stop fact echo",
+      "wave": "seq",
+      "dimension": "rule_engine",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 12,
+        "ts": "2026-12-10T22:08:00+06:00",
+        "received_at": "2026-12-10T22:08:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-601",
+          "segment": "ELDERLY",
+          "age_band": "60+",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 100000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-601",
+        "amount": 5000000000,
+        "rail": "RTGS",
+        "device_id": "D-SHARED",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-600",
+          "bank": "Sonali",
+          "name": "P600",
+          "first_seen": null
+        },
+        "memo": "জরুরি বিকাশ pay"
+      },
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "SOCIAL_ENGINEERING_SCAM",
+          "ACCOUNT_TAKEOVER",
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [
+          "R-PREC-1",
+          "R-PREC-2",
+          "R-PREC-3",
+          "R-PREC-4"
+        ],
+        "actions": [
+          {
+            "type": "FREEZE",
+            "account_id": "A-601"
+          }
+        ],
+        "balance_after": 5000028800,
+        "facts": {
+          "f.dev_fail_30m": 1,
+          "f.dev_people_60m": 2,
+          "f.small_card_10m": null,
+          "f.dev_big_60m": 1,
+          "f.mins_since_sim_swap": 8,
+          "counterparty.mins_since_beneficiary_add": 7
+        }
+      }
+    },
+    {
+      "label": "RULES_UPDATE to R-EDGE-2",
+      "wave": "seq",
+      "dimension": "rule_engine",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 13,
+        "ts": "2026-12-10T22:09:00+06:00",
+        "received_at": "2026-12-10T22:09:00+06:00",
+        "type": "RULES_UPDATE",
+        "rules": {
+          "version": "R-EDGE-2",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "R-EMPTY-ALL",
+              "priority": 10,
+              "enabled": true,
+              "text": "If all of these: all of an empty list of conditions are met, which is always true, and it is not the case that any of an empty list of conditions are met, which is never true, and it is not the case that the event was made in the customer's home city or district, and the biller category is none of an empty list of values, which is always true, and the amount is more than 5000, and the amount is less than 6000, and the amount is one of: \"5001\", true, 5001, then hold it for the analysts as mule activity, and keep checking the rest."
+            },
+            {
+              "id": "R-EMPTY-FALSE",
+              "priority": 20,
+              "enabled": true,
+              "text": "If any of these: the event was made in the customer's home city or district is none of an empty list of values, which is never true, or the biller category is one of an empty list of values, which is never true, or the amount equals the string \"5001\", or the customer's memo is missing or null, then approve it with no fraud reason, and keep checking the rest."
+            },
+            {
+              "id": "R-DEEP5-WIN",
+              "priority": 30,
+              "enabled": true,
+              "text": "If all of these: both the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 10 minutes before this event is 1 or more and either the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event is 5000 or more or it is not the case that both the hour in Dhaka is 0 and the number of days since the customer first paid this payee is 2 or more, then hold it for the analysts as dormant reactivation, and keep checking the rest."
+            },
+            {
+              "id": "R-DECLINE-NOFREEZE",
+              "priority": 40,
+              "enabled": true,
+              "text": "If the amount equals 777, decline it as card testing, and don't check any further rules."
+            },
+            {
+              "id": "R-HOLD-MIDNIGHT",
+              "priority": 45,
+              "enabled": true,
+              "text": "If the amount equals 555, hold it for the analysts as mule activity, and keep checking the rest."
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "Empty all/any/in/not_in + not-over-missing + gt 5000 false",
+      "wave": "seq",
+      "dimension": "rule_engine",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 14,
+        "ts": "2026-12-10T22:10:00+06:00",
+        "received_at": "2026-12-10T22:10:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 5000,
+        "biller_category": "GAS"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [
+          "R-EMPTY-FALSE"
+        ],
+        "actions": [],
+        "balance_after": 95000,
+        "facts": {
+          "txn.geo_is_home": null,
+          "f.out_count_10m": 0,
+          "f.out_sum_30m": 0,
+          "txn.hour": 22,
+          "counterparty.first_seen_days": null
+        }
+      }
+    },
+    {
+      "label": "Rule-DECLINEd 777 at 22:12:00 (must still count in feature history)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 15,
+        "ts": "2026-12-10T22:12:00+06:00",
+        "received_at": "2026-12-10T22:12:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 777,
+        "biller_category": "WATER"
+      },
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "DORMANT_REACTIVATION",
+          "CARD_TESTING"
+        ],
+        "matched_rules": [
+          "R-EMPTY-FALSE",
+          "R-DEEP5-WIN",
+          "R-DECLINE-NOFREEZE"
+        ],
+        "actions": [],
+        "balance_after": 95000,
+        "facts": {
+          "txn.geo_is_home": null,
+          "f.out_count_10m": 1,
+          "f.out_sum_30m": 5000,
+          "txn.hour": 22,
+          "counterparty.first_seen_days": null
+        }
+      }
+    },
+    {
+      "label": "BILL_PAY 200 at 22:13:00 (t-601s excluded from 10m at 22:23:01)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 16,
+        "ts": "2026-12-10T22:13:00+06:00",
+        "received_at": "2026-12-10T22:13:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 200,
+        "biller_category": "WATER"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [
+          "R-EMPTY-FALSE",
+          "R-DEEP5-WIN"
+        ],
+        "actions": [],
+        "balance_after": 94800,
+        "facts": {
+          "txn.geo_is_home": null,
+          "f.out_count_10m": 2,
+          "f.out_sum_30m": 5777,
+          "txn.hour": 22,
+          "counterparty.first_seen_days": null
+        }
+      }
+    },
+    {
+      "label": "BILL_PAY 300 at 22:13:01 (t-600s boundary INCLUDED in 10m at 22:23:01)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 17,
+        "ts": "2026-12-10T22:13:01+06:00",
+        "received_at": "2026-12-10T22:13:01+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 300,
+        "biller_category": "WATER"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [
+          "R-EMPTY-FALSE",
+          "R-DEEP5-WIN"
+        ],
+        "actions": [],
+        "balance_after": 94500,
+        "facts": {
+          "txn.geo_is_home": null,
+          "f.out_count_10m": 3,
+          "f.out_sum_30m": 5977,
+          "txn.hour": 22,
+          "counterparty.first_seen_days": null
+        }
+      }
+    },
+    {
+      "label": "Exact [t-600s, t] window boundary + gt 5001 true + mixed-type in + declined in sum",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 18,
+        "ts": "2026-12-10T22:23:01+06:00",
+        "received_at": "2026-12-10T22:23:01+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 5001,
+        "biller_category": "ELECTRICITY"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [
+          "R-EMPTY-ALL",
+          "R-EMPTY-FALSE",
+          "R-DEEP5-WIN"
+        ],
+        "actions": [],
+        "balance_after": 89499,
+        "facts": {
+          "txn.geo_is_home": null,
+          "f.out_count_10m": 1,
+          "f.out_sum_30m": 6277,
+          "txn.hour": 22,
+          "counterparty.first_seen_days": null
+        }
+      }
+    },
+    {
+      "label": "INSUFFICIENT_FUNDS (Step 3 no facts, still enters history)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "forbidFacts": true,
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 19,
+        "ts": "2026-12-10T22:25:00+06:00",
+        "received_at": "2026-12-10T22:25:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 999999,
+        "biller_category": "ELECTRICITY"
+      },
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": [
+          "INSUFFICIENT_FUNDS"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 89499
+      }
+    },
+    {
+      "label": "Hour 23 HOLD #1 (cap 1/2)",
+      "wave": "seq",
+      "dimension": "ledger",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 20,
+        "ts": "2026-12-10T23:50:00+06:00",
+        "received_at": "2026-12-10T23:50:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 555,
+        "rail": "NPSB",
+        "device_id": "D-602",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-602",
+          "bank": "City",
+          "name": "Mid1",
+          "first_seen": "2026-12-09"
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [
+          "R-EMPTY-FALSE",
+          "R-HOLD-MIDNIGHT"
+        ],
+        "actions": [],
+        "balance_after": 88944,
+        "facts": {
+          "txn.geo_is_home": true,
+          "f.out_count_10m": 0,
+          "f.out_sum_30m": 0,
+          "txn.hour": 23,
+          "counterparty.first_seen_days": 1
+        }
+      }
+    },
+    {
+      "label": "Hour 23 HOLD #2 (cap 2/2)",
+      "wave": "seq",
+      "dimension": "ledger",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 21,
+        "ts": "2026-12-10T23:52:00+06:00",
+        "received_at": "2026-12-10T23:52:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 555,
+        "rail": "NPSB",
+        "device_id": "D-602",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-602",
+          "bank": "City",
+          "name": "Mid1",
+          "first_seen": "2026-12-09"
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "DORMANT_REACTIVATION",
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [
+          "R-EMPTY-FALSE",
+          "R-DEEP5-WIN",
+          "R-HOLD-MIDNIGHT"
+        ],
+        "actions": [],
+        "balance_after": 88389,
+        "facts": {
+          "txn.geo_is_home": true,
+          "f.out_count_10m": 1,
+          "f.out_sum_30m": 555,
+          "txn.hour": 23,
+          "counterparty.first_seen_days": 1
+        }
+      }
+    },
+    {
+      "label": "23:55 Dhaka + memo='' (is_missing=false) + first_seen_days=1 + hour 23 HOLD_CAPACITY_EXCEEDED",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 22,
+        "ts": "2026-12-10T23:55:00+06:00",
+        "received_at": "2026-12-10T23:55:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 555,
+        "rail": "NPSB",
+        "device_id": "D-602",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-602",
+          "bank": "City",
+          "name": "Mid1",
+          "first_seen": "2026-12-09"
+        },
+        "memo": ""
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "HOLD_CAPACITY_EXCEEDED"
+        ],
+        "matched_rules": [
+          "R-EMPTY-FALSE",
+          "R-DEEP5-WIN",
+          "R-HOLD-MIDNIGHT"
+        ],
+        "actions": [],
+        "balance_after": 87834,
+        "facts": {
+          "txn.geo_is_home": true,
+          "f.out_count_10m": 2,
+          "f.out_sum_30m": 1110,
+          "txn.hour": 23,
+          "counterparty.first_seen_days": 1
+        }
+      }
+    },
+    {
+      "label": "Dhaka midnight crossover 00:05 -> txn.hour=0, first_seen_days=2, hour 0 hold cap resets -> HOLD",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 23,
+        "ts": "2026-12-11T00:05:00+06:00",
+        "received_at": "2026-12-11T00:05:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-602",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 900,
+          "last_active_days": 5,
+          "avg_monthly_out": 10000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-602",
+        "amount": 555,
+        "rail": "NPSB",
+        "device_id": "D-602",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-602",
+          "bank": "City",
+          "name": "Mid1",
+          "first_seen": "2026-12-09"
+        },
+        "memo": "after midnight"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "MULE_ACTIVITY"
+        ],
+        "matched_rules": [
+          "R-EMPTY-FALSE",
+          "R-HOLD-MIDNIGHT"
+        ],
+        "actions": [],
+        "balance_after": 87279,
+        "facts": {
+          "txn.geo_is_home": true,
+          "f.out_count_10m": 1,
+          "f.out_sum_30m": 1665,
+          "txn.hour": 0,
+          "counterparty.first_seen_days": 2
+        }
+      }
+    },
+    {
+      "label": "SESSION_END",
+      "wave": "seq",
+      "dimension": "rule_engine",
+      "event": {
+        "session_id": "S-EDGE-01",
+        "seq": 24,
+        "ts": "2026-12-11T00:10:00+06:00",
+        "received_at": "2026-12-11T00:10:00+06:00",
+        "type": "SESSION_END"
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "night-watch-eval-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "eval": "bun run src/cli.ts",
+    "tester": "bun run src/cli.ts --local",
+    "stress": "bun run src/stress.ts",
+    "export-runtime": "bun run src/export-runtime.ts",
+    "eval:night0": "bun run src/cli.ts --suite night0 --no-dynamic --skip-unit",
+    "eval:all": "bun run src/cli.ts --suite all",
+    "test": "bun test",
+    "typecheck": "bun x tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.0"
+  }
+}
