@@ -1,0 +1,318 @@
+import { env } from "cloudflare:test";
+import { describe, expect, it } from "vitest";
+import night0 from "../BYTECITY_AIHackathon_RUET_CSEFEST_2K27/problem_set/Night_Watch_Night_0.json";
+import {
+  parseEnglishRule,
+  parserRuleCompiler,
+} from "../src/compiler/parser-compiler";
+
+function parseRule(text: string, id = "R-TEST") {
+  return parseEnglishRule({ id, priority: 10, enabled: true, text });
+}
+
+describe("In-Worker deterministic English rule parser", () => {
+  it("compiles Night 0 R-1 and R-2 rules to exact ASTs from RL §1.7 without hardcoded lookup", () => {
+    const r1Rule = night0.deliveries[0].event.config?.rules.rules[0];
+    const r2Rules = night0.deliveries[4].event.rules?.rules;
+    expect(r1Rule).toBeDefined();
+    expect(r2Rules).toBeDefined();
+    if (!r1Rule || !r2Rules) return;
+
+    const expectedAto02When = {
+      all: [
+        { fact: "f.mins_since_sim_swap", op: "lte", value: 60 },
+        { fact: "counterparty.is_new", op: "eq", value: true },
+        {
+          any: [
+            { fact: "event.amount", op: "gte", value: 50000 },
+            { fact: "f.out_count_10m", op: "gte", value: 1 },
+          ],
+        },
+      ],
+    };
+
+    const p1 = parseRule(r1Rule.text, r1Rule.id);
+    expect(p1.ok).toBe(true);
+    if (p1.ok) {
+      expect(p1.compiled.when).toEqual(expectedAto02When);
+      expect(p1.compiled.outcome).toEqual({
+        decision: "DECLINE",
+        reason: "ACCOUNT_TAKEOVER",
+        freeze: true,
+      });
+      expect(p1.compiled.stop).toBe(true);
+    }
+
+    const p2a = parseRule(r2Rules[0].text, r2Rules[0].id);
+    expect(p2a.ok).toBe(true);
+    if (p2a.ok) {
+      expect(p2a.compiled.when).toEqual(expectedAto02When);
+      expect(p2a.compiled.outcome).toEqual({
+        decision: "DECLINE",
+        reason: "ACCOUNT_TAKEOVER",
+        freeze: true,
+      });
+      expect(p2a.compiled.stop).toBe(true);
+    }
+
+    const p2b = parseRule(r2Rules[1].text, r2Rules[1].id);
+    expect(p2b.ok).toBe(true);
+    if (p2b.ok) {
+      expect(p2b.compiled.when).toEqual({
+        all: [
+          { fact: "f.failed_logins_45m", op: "gte", value: 2 },
+          { fact: "f.mins_since_sim_swap", op: "lte", value: 60 },
+        ],
+      });
+      expect(p2b.compiled.outcome).toEqual({
+        decision: "HOLD",
+        reason: "ACCOUNT_TAKEOVER",
+        freeze: false,
+      });
+      expect(p2b.compiled.stop).toBe(false);
+    }
+  });
+
+  it("handles quoted strings containing boolean/outcome words, Bangla, and explicit types", () => {
+    const res = parseRule(
+      'If both the memo contains any of these, ignoring case: "decline and hold", "ক্যাশ", "" and the customer\'s payee is new equals the number 1, then approve it with no fraud reason, and keep checking the rest.',
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.compiled.when).toEqual({
+        all: [
+          {
+            fact: "event.memo",
+            op: "contains_any",
+            value: ["decline and hold", "ক্যাশ", ""],
+          },
+          { fact: "counterparty.is_new", op: "eq", value: 1 },
+        ],
+      });
+      expect(res.compiled.outcome).toEqual({
+        decision: "APPROVE",
+        reason: "NONE",
+        freeze: false,
+      });
+      expect(res.compiled.stop).toBe(false);
+    }
+
+    const strType = parseRule(
+      'If the amount equals the string "7000", then decline it as card testing, and don\'t check any further rules.',
+    );
+    expect(strType.ok).toBe(true);
+    if (strType.ok) {
+      expect(strType.compiled.when).toEqual({
+        fact: "event.amount",
+        op: "eq",
+        value: "7000",
+      });
+    }
+  });
+
+  it("parses deep nested grouping (both/either/colon-lists/not) and empty lists", () => {
+    const nested = parseRule(
+      'Hold it for the analysts as mule activity when all of these: it is not the case that both the merchant\'s country is one of "BD", "SG" and the entry mode is POS, either the customer is elderly or the customer is aged 60 or more, and the amount is more than 10000. Keep checking the rest.',
+    );
+    expect(nested.ok).toBe(true);
+    if (nested.ok) {
+      expect(nested.compiled.when).toEqual({
+        all: [
+          {
+            not: {
+              all: [
+                {
+                  fact: "event.merchant.country",
+                  op: "in",
+                  value: ["BD", "SG"],
+                },
+                { fact: "event.entry_mode", op: "eq", value: "POS" },
+              ],
+            },
+          },
+          {
+            any: [
+              { fact: "event.customer.segment", op: "eq", value: "ELDERLY" },
+              { fact: "event.customer.age_band", op: "eq", value: "60+" },
+            ],
+          },
+          { fact: "event.amount", op: "gt", value: 10000 },
+        ],
+      });
+      expect(nested.compiled.outcome).toEqual({
+        decision: "HOLD",
+        reason: "MULE_ACTIVITY",
+        freeze: false,
+      });
+      expect(nested.compiled.stop).toBe(false);
+    }
+
+    const emptyRes = parseRule(
+      "If any one of these: all of an empty list of conditions are met, which is always true, or the merchant's country is none of an empty list of values, which is never true, then approve it with no fraud reason, and keep checking the rest.",
+    );
+    expect(emptyRes.ok).toBe(true);
+    if (emptyRes.ok) {
+      expect(emptyRes.compiled.when).toEqual({
+        any: [
+          { all: [] },
+          { fact: "event.merchant.country", op: "not_in", value: [] },
+        ],
+      });
+    }
+  });
+
+  it("correctly scopes leading 'it is not the case that' over a single leaf before ', and'", () => {
+    const res = parseRule(
+      'If it is not the case that the customer\'s usual city or district equals "Dhaka", and the transfer rail is something other than INTERNAL, then hold it for the analysts as social engineering scam, and keep checking the rest.',
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.compiled.when).toEqual({
+        all: [
+          {
+            not: {
+              fact: "event.customer.home_geo",
+              op: "eq",
+              value: "Dhaka",
+            },
+          },
+          { fact: "event.rail", op: "neq", value: "INTERNAL" },
+        ],
+      });
+      expect(res.compiled.outcome.reason).toBe("SOCIAL_ENGINEERING_SCAM");
+    }
+  });
+
+  it("disambiguates all look-alike features accurately across windows, keys, and inclusivity", () => {
+    const cases: Array<[string, Record<string, unknown>]> = [
+      [
+        "If the number of earlier MFS cash-outs of the same customer in the 60 minutes before this event is 3 or more, then hold it for the analysts as dormant reactivation, and keep checking the rest.",
+        { fact: "f.cash_count_60m", op: "gte", value: 3 },
+      ],
+      [
+        "If the number of earlier MFS cash-outs of the same account in the 10 minutes before this event is at least 2, then hold it for the analysts as dormant reactivation, and keep checking the rest.",
+        { fact: "f.cashouts_10m", op: "gte", value: 2 },
+      ],
+      [
+        "If the largest amount among earlier MFS cash-outs of the same account in the 45 minutes before this event is more than 20000, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.cash_max_45m", op: "gt", value: 20000 },
+      ],
+      [
+        "If the number of different MFS agents among earlier MFS cash-outs of the same account in the 90 minutes before this event (the current event also counts) is 3 or more, then decline it as mule activity, and don't check any further rules.",
+        { fact: "f.agents_90m", op: "gte", value: 3 },
+      ],
+      [
+        "If the number of earlier failed logins of the same device in the 30 minutes before this event is 4 or more, then hold it for the analysts as account takeover, and keep checking the rest.",
+        { fact: "f.dev_fail_30m", op: "gte", value: 4 },
+      ],
+      [
+        "If the number of earlier failed logins of the same customer in the 25 minutes before this event is 3 or more, then hold it for the analysts as account takeover, and keep checking the rest.",
+        { fact: "f.failed_25m", op: "gte", value: 3 },
+      ],
+      [
+        "If the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event (including this one) is 40000 Taka or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.out_sum_30m_inc", op: "gte", value: 40000 },
+      ],
+      [
+        "If the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event is 40000 Taka or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.out_sum_30m", op: "gte", value: 40000 },
+      ],
+      [
+        "If the number of different sender accounts among earlier transfers to the same payee in the 60 minutes before this event is 3 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.payers_60m", op: "gte", value: 3 },
+      ],
+      [
+        "If the number of different sender accounts among earlier transfers to the same payee in the 60 minutes before this event, and the current event also counts, is 3 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.senders_to_cp_60m", op: "gte", value: 3 },
+      ],
+      [
+        "If the largest amount among earlier card payments of the same card in the 120 minutes before this event (including this one) is 25000 or more, then decline it as card testing, and don't check any further rules.",
+        { fact: "f.card_max_120m", op: "gte", value: 25000 },
+      ],
+      [
+        "If the number of earlier card payments of the same card whose amount is at most 100 in the 10 minutes before this event is 4 or more, then decline it as card testing, and don't check any further rules.",
+        { fact: "f.small_card_10m", op: "gte", value: 4 },
+      ],
+      [
+        "If the number of earlier transfers or MFS cash-outs of the same device whose amount is at least 10000 in the 60 minutes before this event is 2 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+        { fact: "f.dev_big_60m", op: "gte", value: 2 },
+      ],
+      [
+        "If the memo of the latest earlier transfer of the same account is missing or null, then approve it with no fraud reason, and keep checking the rest.",
+        { fact: "f.last_memo", op: "is_missing" },
+      ],
+      [
+        'If the memo of the latest earlier transfer or MFS cash-out of the same account contains any of these, ignoring case: "urgent", then hold it for the analysts as social engineering scam, and keep checking the rest.',
+        { fact: "f.last_out_memo", op: "contains_any", value: ["urgent"] },
+      ],
+      [
+        "If the new device from the customer's latest earlier device change is missing or null, then approve it with no fraud reason, and keep checking the rest.",
+        { fact: "f.new_device", op: "is_missing" },
+      ],
+      [
+        "If full minutes since the customer last added this payee as a beneficiary is 30 minutes or less, then hold it for the analysts as account takeover, and keep checking the rest.",
+        {
+          fact: "counterparty.mins_since_beneficiary_add",
+          op: "lte",
+          value: 30,
+        },
+      ],
+      [
+        "If the sum of amounts over earlier transfers of the same account whose first-seen date is missing or null in the 90 minutes before this event is 50000 or more, then decline it as mule activity, and don't check any further rules.",
+        { fact: "f.out_new_sum_90m", op: "gte", value: 50000 },
+      ],
+    ];
+
+    for (const [text, expectedWhen] of cases) {
+      const parsed = parseRule(text);
+      expect(parsed.ok, `Failed to parse: ${text}`).toBe(true);
+      if (parsed.ok) {
+        expect(parsed.compiled.when, `Mismatch on: ${text}`).toEqual(
+          expectedWhen,
+        );
+      }
+    }
+  });
+
+  it("maps undefined metrics and unlisted windows to unknown.* instead of guessing nearest keywords", () => {
+    const unlistedWindow = parseRule(
+      "If the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 40 minutes before this event is 3 or more, then hold it for the analysts as mule activity, and keep checking the rest.",
+    );
+    expect(unlistedWindow.ok).toBe(true);
+    if (unlistedWindow.ok) {
+      const leaf = unlistedWindow.compiled.when as { fact: string };
+      expect(leaf.fact.startsWith("unknown.")).toBe(true);
+    }
+
+    const unknownMetric = parseRule(
+      "If the external risk score is 85 or more, then decline it as card testing, and don't check any further rules.",
+    );
+    expect(unknownMetric.ok).toBe(true);
+    if (unknownMetric.ok) {
+      expect(unknownMetric.compiled.when).toEqual({
+        fact: "unknown.the_external_risk_score",
+        op: "gte",
+        value: 85,
+      });
+    }
+  });
+
+  it("fails cleanly (422 trigger) on unparseable ruleset text", async () => {
+    const res = await parserRuleCompiler.compileRuleset(
+      {
+        version: "R-BAD",
+        default: { decision: "APPROVE", reason: "NONE" },
+        rules: [
+          {
+            id: "R-BROKEN",
+            priority: 1,
+            enabled: true,
+            text: "__FAIL_COMPILE__",
+          },
+        ],
+      },
+      env,
+    );
+    expect(res.ok).toBe(false);
+  });
+});

@@ -1,5 +1,5 @@
 import type { RawRuleset } from "../domain/types";
-import { dummyRuleCompiler } from "./dummy-compiler";
+import { parserRuleCompiler } from "./parser-compiler";
 import type { CompileResult, RuleCompiler } from "./types";
 
 export type {
@@ -16,11 +16,10 @@ export type {
 export const COMPILE_TIMEOUT_MS = 5500;
 
 /**
- * Active RuleCompiler swap seam.
- * Replace `dummyRuleCompiler` with an API-backed compiler (plus optional D1 `env.DB`
- * cache keyed by rule text) once text-to-ruleset generation is ready.
+ * Active in-Worker deterministic RuleCompiler (no external LLM calls).
+ * Can be swapped back to an API-backed compiler here if needed later.
  */
-export const activeRuleCompiler: RuleCompiler = dummyRuleCompiler;
+export const activeRuleCompiler: RuleCompiler = parserRuleCompiler;
 
 /** Run a RuleCompiler under an abortable timeout, catching sync throws and rejections. */
 export function compileWithTimeout(
