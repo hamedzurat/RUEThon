@@ -7,7 +7,7 @@ The service receives a night's stream of banking events (logins, SIM swaps, tran
 It runs on Cloudflare Workers, with one Durable Object per night (`session_id`) acting as a single-threaded sequencer backed by its own SQLite database.
 
 <p align="center">
-  <a href="docs/images/pipeline-full-light.svg"><img alt="Full Night Watch pipeline: money event decision steps, request flow, and out-of-order delivery" src="docs/images/pipeline-full.png" width="100%"></a>
+  <a href="docs/images/pipeline-full.svg"><img alt="Full Night Watch pipeline: decision steps, request flow, out-of-order delivery, Cloudflare architecture, rule compile flow and serverless lifecycle" src="docs/images/pipeline-full.png" width="100%"></a>
   <br>
   <sub>The whole pipeline at a glance. Click any diagram to open the full-size vector version. Each part is broken out below.</sub>
 </p>
@@ -18,9 +18,12 @@ It runs on Cloudflare Workers, with one Durable Object per night (`session_id`) 
 
 - [API](#api)
 - [How it works](#how-it-works)
+  - [Cloudflare architecture](#cloudflare-architecture)
   - [Request flow and decision pipeline](#request-flow-and-decision-pipeline)
   - [Out-of-order delivery](#out-of-order-delivery)
+  - [Rule compile flow](#rule-compile-flow)
   - [Rules and facts](#rules-and-facts)
+  - [Serverless lifecycle](#serverless-lifecycle)
 - [Tech stack](#tech-stack)
 - [Project structure](#project-structure)
 - [Setup](#setup)
@@ -65,6 +68,22 @@ Control events (`SESSION_START`, `RULES_UPDATE`, `LOGIN`, `SIM_SWAP`, `ANALYST_V
 
 ## How it works
 
+### Cloudflare architecture
+
+<p align="center">
+  <a href="docs/images/cloudflare-architecture.svg"><img alt="Cloudflare architecture: Worker, static assets, NightSession Durable Object, DO SQLite, D1, Workers Logs, and the external rule compiler service with the Groq API" src="docs/images/cloudflare-architecture.png" width="100%"></a>
+  <br>
+  <sub>Solid lines are code that exists today. Dashed lines are planned or not connected yet.</sub>
+</p>
+
+- **Worker (Hono app):** the HTTPS entry point (`src/index.ts`, `src/app.ts`) for `/decide`, `/health` and `/openapi.json`. `GET /docs` is answered by Static Assets (`public/docs.html`) without running the Worker.
+- **NightSession Durable Object:** one object per `session_id`, reached by RPC `decide()` through the `NIGHT_SESSION` binding. It orders events by `seq`, removes duplicates and waits for gaps, then hands each event to the decision engine (facts, rules, balances, freezes, holds).
+- **DO SQLite:** 7 tables, written in 1 transaction per event.
+- **Fallback compiler:** the built-in compiler for known rule texts, used when Groq fails.
+- **D1 (`ruethon-db`):** bound to the Worker but not queried yet.
+- **Workers Logs:** `observability` is enabled in `wrangler.toml`.
+- **Outside Cloudflare (planned):** the `night-watch-rules` rule compiler service (Node 22, Docker, port 4000) takes English rules on `POST /compile` and calls the Groq API with `GROQ_API_KEY`. The Durable Object is not wired to it yet.
+
 ### Request flow and decision pipeline
 
 <table>
@@ -74,10 +93,10 @@ Control events (`SESSION_START`, `RULES_UPDATE`, `LOGIN`, `SIM_SWAP`, `ANALYST_V
   </tr>
   <tr>
     <td valign="top">
-      <a href="docs/images/request-flow-light.svg"><img alt="Request flow from the Worker into the NightSession Durable Object and SQLite" src="docs/images/request-flow.png" width="100%"></a>
+      <a href="docs/images/request-flow.svg"><img alt="Request flow from the Worker into the NightSession Durable Object and SQLite" src="docs/images/request-flow.png" width="100%"></a>
     </td>
     <td valign="top">
-      <a href="docs/images/money-pipeline-light.svg"><img alt="Seven-step money event decision pipeline" src="docs/images/money-pipeline.png" width="100%"></a>
+      <a href="docs/images/money-pipeline.svg"><img alt="Seven-step money event decision pipeline" src="docs/images/money-pipeline.png" width="100%"></a>
     </td>
   </tr>
 </table>
@@ -106,13 +125,31 @@ Control events (`SESSION_START`, `RULES_UPDATE`, `LOGIN`, `SIM_SWAP`, `ANALYST_V
 ### Out-of-order delivery
 
 <p align="center">
-  <a href="docs/images/out-of-order-light.svg"><img alt="Sequence diagram of the Night 0 out-of-order wave [4, 3] and the dropped-event case" src="docs/images/out-of-order.png" width="100%"></a>
+  <a href="docs/images/out-of-order.svg"><img alt="Sequence diagram of the Night 0 out-of-order wave [4, 3] and the dropped-event case" src="docs/images/out-of-order.png" width="100%"></a>
 </p>
 
 This is the Night 0 wave `[4, 3]`. With `nextSeq = 3`, event 4 arrives first and waits in `pending[4]`.
 
 - **Event 3 arrives within 1500 ms:** 3 is committed, then 4, and both requests get their answers in order.
 - **Event 3 is dropped:** the timer fires, `seq` 3 is skipped and 4 is processed. If 3 turns up later it gets `409 STALE_SEQ` and changes nothing.
+
+### Rule compile flow
+
+<p align="center">
+  <a href="docs/images/rule-compile-flow.svg"><img alt="Rule compile flow: compiler cache, Groq call, buildTree and checkAgainstText validation, retries across Groq models, fallback, and the resulting condition tree" src="docs/images/rule-compile-flow.png" width="100%"></a>
+</p>
+
+Compilation runs only on `SESSION_START` and `RULES_UPDATE`.
+
+1. The NightSession DO starts compiling as soon as the event arrives, with a 5.5 s limit.
+2. Rule texts already in the compiler cache skip Groq.
+3. All new rules go to Groq in one call, which turns the English text into a JSON condition.
+4. `buildTree` + `checkAgainstText` check the result against the original text: fact names, time windows, numbers and quoted strings.
+5. A valid tree is added to the cache. If it is invalid, the compiler retries with the reject reason and moves to the next Groq model after an error or a 2 s wait, up to 5 tries and 5 s in total.
+6. When tries run out, the fallback is used if every rule text is a known one. Otherwise the event gets `422 COMPILATION_FAILED`: a `SESSION_START` keeps only the default decision, and a `RULES_UPDATE` keeps the old rules.
+7. The compiled ruleset waits for its `seq` turn, is saved as `active_ruleset_json` in DO SQLite, and the event returns `200 ACK`.
+
+The right side of the diagram shows what the compiler returns. A rule like "SIM swapped within the last 60 minutes, payee is new, and either the amount is at least 50,000 or something was sent in the last 10 minutes" becomes an `all` node with an `any` node inside it. A match means `DECLINE` with `ACCOUNT_TAKEOVER`, freeze the account and stop checking rules.
 
 ### Rules and facts
 
@@ -123,7 +160,23 @@ Facts come from two places (`src/domain/keywords.ts`, `src/engine/features.ts`):
 - **8 built-in facts** such as `account.balance`, `txn.hour`, `counterparty.is_new` and `counterparty.confirmed_fraud`.
 - **49 windowed features** such as `f.mins_since_sim_swap`, `f.failed_logins_45m`, `f.out_sum_60m` and `f.dev_people_60m`, computed over the session's event history on Dhaka time.
 
-Rule compilation sits behind a `RuleCompiler` interface (`src/compiler/index.ts`). The compiler that ships today is deterministic. It maps the known Night 0 rule texts to their exact trees, passes through pre-compiled rules, and turns unrecognised text into a harmless no-match rule so the service never goes down over a rule it cannot read. Replacing `activeRuleCompiler` is the only change needed to plug in a model-backed compiler, optionally cached in D1 by rule text.
+Rule compilation sits behind a `RuleCompiler` interface (`src/compiler/index.ts`). In this repo the active compiler is the deterministic fallback. It maps the known Night 0 rule texts to their exact trees, passes through pre-compiled rules, and turns unrecognised text into a harmless no-match rule so the service never goes down over a rule it cannot read. Connecting the Groq-backed compiler service means replacing `activeRuleCompiler`; nothing else in the pipeline changes.
+
+### Serverless lifecycle
+
+<p align="center">
+  <a href="docs/images/serverless-lifecycle.svg"><img alt="Serverless lifecycle: cold and warm Worker isolates, Durable Object construction and hydration from SQLite, in-memory decide, commit, and eviction" src="docs/images/serverless-lifecycle.png" width="85%"></a>
+</p>
+
+No server stays on. Cloudflare starts the code when a request comes in.
+
+1. If no Worker isolate is warm, Cloudflare starts a V8 isolate and loads the Worker code (a cold start).
+2. The Worker validates and routes the request. It keeps no session state.
+3. `idFromName(session_id)` always points to the same Durable Object.
+4. If that object is not in memory, its `constructor()` runs inside `blockConcurrencyWhile`: it creates the tables if needed and reloads state from DO SQLite with `hydrateSession`.
+5. `decide()` works in memory and applies events in `seq` order.
+6. `transactionSync` commits state, history and stored responses to SQLite, and only then is the HTTP response sent.
+7. After a while idle, the object is evicted and its memory is lost. The SQLite data survives, so the next request rebuilds the same state.
 
 ---
 
@@ -133,7 +186,7 @@ Rule compilation sits behind a `RuleCompiler` interface (`src/compiler/index.ts`
 | ---------------- | -------------------------------------------------------------------------------------------------- |
 | Runtime          | [Cloudflare Workers](https://developers.cloudflare.com/workers/) (`nodejs_compat`)                   |
 | Per-night state  | [Durable Objects](https://developers.cloudflare.com/durable-objects/) with embedded SQLite storage   |
-| Shared database  | [Cloudflare D1](https://developers.cloudflare.com/d1/) (bound as `DB`, reserved for a compile cache) |
+| Shared database  | [Cloudflare D1](https://developers.cloudflare.com/d1/) (bound as `DB`, not queried yet)             |
 | HTTP framework   | [Hono](https://hono.dev/)                                                                          |
 | Validation       | [Valibot](https://valibot.dev/) + `@hono/valibot-validator`                                         |
 | API docs         | `hono-openapi` → `/openapi.json`, rendered by [Scalar](https://scalar.com/) at `/docs`              |
@@ -143,6 +196,8 @@ Rule compilation sits behind a `RuleCompiler` interface (`src/compiler/index.ts`
 | Lint / format    | [Biome](https://biomejs.dev/)                                                                      |
 | Package manager  | [Bun](https://bun.sh/)                                                                             |
 | Tooling          | Wrangler 4                                                                                         |
+| Observability    | Workers Logs (`observability.enabled = true`)                                                      |
+| Rule compiler (planned) | `night-watch-rules` service on Node 22 in Docker, calling the [Groq API](https://groq.com/) (`gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b`) |
 
 ---
 
@@ -252,7 +307,9 @@ The Durable Object class `NightSession` is created by the `v1` migration in `wra
 
 ## AI disclosure
 
-We used AI tools while building this project, for writing and reviewing code, debugging, writing tests, drawing diagrams and drafting documentation. Every change was read, tested and committed by the team. The deployed service does not call any AI model at runtime: rules are compiled by the deterministic compiler described above.
+We used AI tools while building this project, for writing and reviewing code, debugging, writing tests, drawing diagrams and drafting documentation. Every change was read, tested and committed by the team.
+
+At runtime, the Worker in this repo does not call an AI model yet: rules are compiled by the deterministic fallback compiler. The planned rule compiler service will call Groq-hosted models (`gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b`) to turn English rules into condition trees, as shown in the [rule compile flow](#rule-compile-flow).
 
 Models and tools used:
 
