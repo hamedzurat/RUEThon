@@ -21,6 +21,7 @@
     "test/**/*.ts",
     "vitest.config.ts",
     "drizzle.config.ts",
+    "drizzle.do.config.ts",
     "worker-configuration.d.ts"
   ]
 }

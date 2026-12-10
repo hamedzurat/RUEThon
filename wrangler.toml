@@ -17,6 +17,20 @@ database_name = "ruethon-db"
 database_id = "3b18a672-21fe-4cb3-b326-f7fbccea883b"
 migrations_dir = "drizzle"
 
+[durable_objects]
+bindings = [
+  { name = "NIGHT_SESSION", class_name = "NightSession" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["NightSession"]
+
+[[rules]]
+type = "Text"
+globs = ["**/*.sql"]
+fallthrough = true
+
 # Stub out unused optional schema vendors referenced dynamically by hono-openapi
 [alias]
 "zod/v4/core" = "./src/stubs/empty.ts"
