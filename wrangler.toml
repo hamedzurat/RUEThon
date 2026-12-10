@@ -1,0 +1,21 @@
+name = "ruethon"
+main = "src/index.ts"
+compatibility_date = "2026-08-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ruethon-db"
+database_id = "3b18a672-21fe-4cb3-b326-f7fbccea883b"
+migrations_dir = "drizzle"
+
+# Stub out unused optional schema vendors referenced dynamically by hono-openapi
+[alias]
+"zod/v4/core" = "./src/stubs/empty.ts"
+"zod-to-json-schema" = "./src/stubs/empty.ts"
+"zod-openapi" = "./src/stubs/empty.ts"
+"effect" = "./src/stubs/empty.ts"
+"sury" = "./src/stubs/empty.ts"

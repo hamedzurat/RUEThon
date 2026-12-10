@@ -1,0 +1,37 @@
+{
+  "name": "ruethon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types worker-configuration.d.ts",
+    "typecheck": "tsc --noEmit",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply ruethon-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply ruethon-db --remote"
+  },
+  "dependencies": {
+    "@hono/valibot-validator": "^0.6.2",
+    "@valibot/to-json-schema": "^1.8.1",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.24",
+    "hono-openapi": "^1.6.0",
+    "valibot": "^1.6.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.172.1"
+  }
+}
