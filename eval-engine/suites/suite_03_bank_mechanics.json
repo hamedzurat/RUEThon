@@ -1,0 +1,373 @@
+{
+  "night": "BANK-01",
+  "description": "Tests 7-step bank mechanics: money-in on frozen account, frozen/insufficient short-circuits, Dhaka-hour hold capacity overflow, ANALYST_VERDICT release/capture & confirmed_fraud, permanent freeze, and Taka saved.",
+  "saved_reference": 3000,
+  "deliveries": [
+    {
+      "label": "SESSION_START",
+      "wave": "seq",
+      "dimension": "ledger",
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 1,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 1,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            { "account_id": "A-401", "customer_id": "C-401", "balance": 10000 },
+            { "account_id": "A-402", "customer_id": "C-402", "balance": 5000 }
+          ],
+          "rules": {
+            "version": "R-BANK-1",
+            "default": { "decision": "APPROVE", "reason": "NONE" },
+            "rules": [
+              {
+                "id": "R-DISABLED",
+                "priority": 1,
+                "enabled": false,
+                "text": "If the number of different devices used across earlier logins of the same customer in the 60 minutes before this event is 0 or more, decline it as card testing, and don't check any further rules."
+              },
+              {
+                "id": "R-CONF",
+                "priority": 5,
+                "enabled": true,
+                "text": "If the bank's analysts have confirmed this payee as a fraudster, then decline it as mule activity, freeze the account, and don't check any further rules."
+              },
+              {
+                "id": "R-HOLD",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the amount is 3000 Taka or more, hold it for the analysts as a social engineering scam, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "status": 200,
+      "body": { "decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": [] }
+    },
+    {
+      "label": "INTERNAL transfer 4000 -> HOLD (reserves A-401, does not credit A-402)",
+      "wave": "seq",
+      "dimension": "ledger",
+      "taka": { "kind": "LEGIT", "amount": 4000 },
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 2,
+        "ts": "2026-12-10T22:10:00+06:00",
+        "received_at": "2026-12-10T22:10:01+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-401", "segment": "GENERAL", "age_band": "26-35",
+          "account_age_days": 500, "last_active_days": 1, "avg_monthly_out": 15000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-401",
+        "amount": 4000,
+        "rail": "INTERNAL",
+        "device_id": "D-401",
+        "geo": "Dhaka",
+        "counterparty": { "account_id": "A-402", "bank": "Byte City Bank", "name": "C402", "first_seen": "2026-11-10" }
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": ["SOCIAL_ENGINEERING_SCAM"],
+        "matched_rules": ["R-HOLD"],
+        "actions": [],
+        "balance_after": 6000,
+        "facts": { "counterparty.confirmed_fraud": false }
+      }
+    },
+    {
+      "label": "INTERNAL transfer 3500 -> HOLD_CAPACITY_EXCEEDED flips to APPROVE & credits A-402",
+      "wave": "seq",
+      "dimension": "ledger",
+      "taka": { "kind": "FRAUD", "amount": 3500 },
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 3,
+        "ts": "2026-12-10T22:15:00+06:00",
+        "received_at": "2026-12-10T22:15:01+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-401", "segment": "GENERAL", "age_band": "26-35",
+          "account_age_days": 500, "last_active_days": 1, "avg_monthly_out": 15000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-401",
+        "amount": 3500,
+        "rail": "INTERNAL",
+        "device_id": "D-401",
+        "geo": "Dhaka",
+        "counterparty": { "account_id": "A-402", "bank": "Byte City Bank", "name": "C402", "first_seen": "2026-11-10" }
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": ["HOLD_CAPACITY_EXCEEDED"],
+        "matched_rules": ["R-HOLD"],
+        "actions": [],
+        "balance_after": 2500,
+        "facts": { "counterparty.confirmed_fraud": false }
+      }
+    },
+    {
+      "label": "ANALYST_VERDICT LEGIT on held INTERNAL seq=2 -> credits A-402 (+4000 => 12500)",
+      "wave": "seq",
+      "dimension": "ledger",
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 4,
+        "ts": "2026-12-10T22:20:00+06:00",
+        "received_at": "2026-12-10T22:20:00+06:00",
+        "type": "ANALYST_VERDICT",
+        "ref_seq": 2,
+        "verdict": "LEGIT"
+      },
+      "status": 200,
+      "body": { "decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": [] }
+    },
+    {
+      "label": "BILL_PAY 3000 on A-401 (bal 2500) -> INSUFFICIENT_FUNDS (no facts)",
+      "wave": "seq",
+      "dimension": "ledger",
+      "forbidFacts": true,
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 5,
+        "ts": "2026-12-10T22:25:00+06:00",
+        "received_at": "2026-12-10T22:25:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-401", "segment": "GENERAL", "age_band": "26-35",
+          "account_age_days": 500, "last_active_days": 1, "avg_monthly_out": 15000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-401",
+        "amount": 3000,
+        "biller_category": "ELECTRICITY"
+      },
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": ["INSUFFICIENT_FUNDS"],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 2500
+      }
+    },
+    {
+      "label": "ANALYST_VERDICT FRAUD on APPROVED seq=3 -> marks A-402 confirmed_fraud",
+      "wave": "seq",
+      "dimension": "ledger",
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 6,
+        "ts": "2026-12-10T22:30:00+06:00",
+        "received_at": "2026-12-10T22:30:00+06:00",
+        "type": "ANALYST_VERDICT",
+        "ref_seq": 3,
+        "verdict": "FRAUD"
+      },
+      "status": 200,
+      "body": { "decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": [] }
+    },
+    {
+      "label": "Transfer to confirmed fraud payee A-402 -> DECLINE + FREEZE A-401",
+      "wave": "seq",
+      "dimension": "consequences",
+      "taka": { "kind": "FRAUD", "amount": 1000 },
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 7,
+        "ts": "2026-12-10T22:35:00+06:00",
+        "received_at": "2026-12-10T22:35:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-401", "segment": "GENERAL", "age_band": "26-35",
+          "account_age_days": 500, "last_active_days": 1, "avg_monthly_out": 15000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-401",
+        "amount": 1000,
+        "rail": "INTERNAL",
+        "device_id": "D-401",
+        "geo": "Dhaka",
+        "counterparty": { "account_id": "A-402", "bank": "Byte City Bank", "name": "C402", "first_seen": "2026-11-10" }
+      },
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": ["MULE_ACTIVITY"],
+        "matched_rules": ["R-CONF"],
+        "actions": [{ "type": "FREEZE", "account_id": "A-401" }],
+        "balance_after": 2500,
+        "facts": { "counterparty.confirmed_fraud": true }
+      }
+    },
+    {
+      "label": "Money-out on frozen A-401 -> ACCOUNT_FROZEN (no facts)",
+      "wave": "seq",
+      "dimension": "ledger",
+      "forbidFacts": true,
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 8,
+        "ts": "2026-12-10T22:40:00+06:00",
+        "received_at": "2026-12-10T22:40:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-401", "segment": "GENERAL", "age_band": "26-35",
+          "account_age_days": 500, "last_active_days": 1, "avg_monthly_out": 15000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-401",
+        "amount": 100,
+        "biller_category": "GAS"
+      },
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": ["ACCOUNT_FROZEN"],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 2500
+      }
+    },
+    {
+      "label": "SALARY_CREDIT into frozen A-401 -> APPROVE +20000 (22500)",
+      "wave": "seq",
+      "dimension": "ledger",
+      "forbidFacts": true,
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 9,
+        "ts": "2026-12-10T22:45:00+06:00",
+        "received_at": "2026-12-10T22:45:00+06:00",
+        "type": "SALARY_CREDIT",
+        "customer": {
+          "id": "C-401", "segment": "GENERAL", "age_band": "26-35",
+          "account_age_days": 500, "last_active_days": 1, "avg_monthly_out": 15000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-401",
+        "amount": 20000,
+        "source": "Acme Ltd"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": ["NONE"],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 22500
+      }
+    },
+    {
+      "label": "New Dhaka hour 23: A-402 transfer 8000 -> HOLD (bal 12500 -> 4500)",
+      "wave": "seq",
+      "dimension": "consequences",
+      "taka": { "kind": "FRAUD", "amount": 8000 },
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 10,
+        "ts": "2026-12-10T23:05:00+06:00",
+        "received_at": "2026-12-10T23:05:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-402", "segment": "GENERAL", "age_band": "26-35",
+          "account_age_days": 500, "last_active_days": 1, "avg_monthly_out": 15000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-402",
+        "amount": 8000,
+        "rail": "NPSB",
+        "device_id": "D-402",
+        "geo": "Dhaka",
+        "counterparty": { "account_id": "X-777", "bank": "DBBL", "name": "MuleX", "first_seen": null }
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": ["SOCIAL_ENGINEERING_SCAM"],
+        "matched_rules": ["R-HOLD"],
+        "actions": [],
+        "balance_after": 4500,
+        "facts": { "counterparty.confirmed_fraud": false }
+      }
+    },
+    {
+      "label": "ANALYST_VERDICT FRAUD on held seq=10 -> refunds 8000 to A-402 (12500)",
+      "wave": "seq",
+      "dimension": "ledger",
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 11,
+        "ts": "2026-12-10T23:10:00+06:00",
+        "received_at": "2026-12-10T23:10:00+06:00",
+        "type": "ANALYST_VERDICT",
+        "ref_seq": 10,
+        "verdict": "FRAUD"
+      },
+      "status": 200,
+      "body": { "decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": [] }
+    },
+    {
+      "label": "Repeated ANALYST_VERDICT on seq=10 -> no double refund",
+      "wave": "seq",
+      "dimension": "ledger",
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 12,
+        "ts": "2026-12-10T23:15:00+06:00",
+        "received_at": "2026-12-10T23:15:00+06:00",
+        "type": "ANALYST_VERDICT",
+        "ref_seq": 10,
+        "verdict": "FRAUD"
+      },
+      "status": 200,
+      "body": { "decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": [] }
+    },
+    {
+      "label": "Hour 23 capacity stays 1/1 (never replenishes): BILL_PAY 12500 -> APPROVE, bal=0, confirmed_fraud=null",
+      "wave": "seq",
+      "dimension": "ledger",
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 13,
+        "ts": "2026-12-10T23:20:00+06:00",
+        "received_at": "2026-12-10T23:20:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-402", "segment": "GENERAL", "age_band": "26-35",
+          "account_age_days": 500, "last_active_days": 1, "avg_monthly_out": 15000, "home_geo": "Dhaka"
+        },
+        "account_id": "A-402",
+        "amount": 12500,
+        "biller_category": "INTERNET"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": ["HOLD_CAPACITY_EXCEEDED"],
+        "matched_rules": ["R-HOLD"],
+        "actions": [],
+        "balance_after": 0,
+        "facts": { "counterparty.confirmed_fraud": null }
+      }
+    },
+    {
+      "label": "SESSION_END",
+      "wave": "seq",
+      "dimension": "ledger",
+      "event": {
+        "session_id": "S-BANK-01",
+        "seq": 14,
+        "ts": "2026-12-10T23:30:00+06:00",
+        "received_at": "2026-12-10T23:30:00+06:00",
+        "type": "SESSION_END"
+      },
+      "status": 200,
+      "body": { "decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": [] }
+    }
+  ]
+}

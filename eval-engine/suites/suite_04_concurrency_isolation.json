@@ -1,0 +1,1277 @@
+{
+  "suiteName": "CONC-ISO-01",
+  "description": "Parallel execution of 25-request rush burst and two isolated nights sharing identical IDs.",
+  "parallelNights": [
+    {
+      "night": "CONC-01",
+      "description": "25 concurrent rush-hour withdrawals on 10000 balance",
+      "deliveries": [
+        {
+          "label": "SESSION_START S-CONC-01 (bal 10000)",
+          "wave": "seq",
+          "dimension": "concurrency",
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 1,
+            "ts": "2026-12-10T22:00:00+06:00",
+            "received_at": "2026-12-10T22:00:00+06:00",
+            "type": "SESSION_START",
+            "config": {
+              "night_start": "2026-12-10T22:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 5,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                {
+                  "account_id": "A-101",
+                  "customer_id": "C-101",
+                  "balance": 10000
+                }
+              ],
+              "rules": {
+                "version": "R-CONC",
+                "default": {
+                  "decision": "APPROVE",
+                  "reason": "NONE"
+                },
+                "rules": []
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "decision": "ACK",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": []
+          }
+        },
+        {
+          "label": "Rush #1 seq=2",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 2,
+            "ts": "2026-12-10T22:01:00+06:00",
+            "received_at": "2026-12-10T22:01:00+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 9000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #2 seq=3",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 3,
+            "ts": "2026-12-10T22:01:01+06:00",
+            "received_at": "2026-12-10T22:01:01+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 8000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #3 seq=4",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 4,
+            "ts": "2026-12-10T22:01:02+06:00",
+            "received_at": "2026-12-10T22:01:02+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 7000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #4 seq=5",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 5,
+            "ts": "2026-12-10T22:01:03+06:00",
+            "received_at": "2026-12-10T22:01:03+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 6000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #5 seq=6",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 6,
+            "ts": "2026-12-10T22:01:04+06:00",
+            "received_at": "2026-12-10T22:01:04+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 5000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #6 seq=7",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 7,
+            "ts": "2026-12-10T22:01:05+06:00",
+            "received_at": "2026-12-10T22:01:05+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 4000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #7 seq=8",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 8,
+            "ts": "2026-12-10T22:01:06+06:00",
+            "received_at": "2026-12-10T22:01:06+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 3000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #8 seq=9",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 9,
+            "ts": "2026-12-10T22:01:07+06:00",
+            "received_at": "2026-12-10T22:01:07+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 2000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #9 seq=10",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 10,
+            "ts": "2026-12-10T22:01:08+06:00",
+            "received_at": "2026-12-10T22:01:08+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 1000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #10 seq=11",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": false,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 11,
+            "ts": "2026-12-10T22:01:09+06:00",
+            "received_at": "2026-12-10T22:01:09+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0,
+            "facts": {}
+          }
+        },
+        {
+          "label": "Rush #11 seq=12",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 12,
+            "ts": "2026-12-10T22:01:10+06:00",
+            "received_at": "2026-12-10T22:01:10+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #12 seq=13",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 13,
+            "ts": "2026-12-10T22:01:11+06:00",
+            "received_at": "2026-12-10T22:01:11+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #13 seq=14",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 14,
+            "ts": "2026-12-10T22:01:12+06:00",
+            "received_at": "2026-12-10T22:01:12+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #14 seq=15",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 15,
+            "ts": "2026-12-10T22:01:13+06:00",
+            "received_at": "2026-12-10T22:01:13+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #15 seq=16",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 16,
+            "ts": "2026-12-10T22:01:14+06:00",
+            "received_at": "2026-12-10T22:01:14+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #16 seq=17",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 17,
+            "ts": "2026-12-10T22:01:15+06:00",
+            "received_at": "2026-12-10T22:01:15+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #17 seq=18",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 18,
+            "ts": "2026-12-10T22:01:16+06:00",
+            "received_at": "2026-12-10T22:01:16+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #18 seq=19",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 19,
+            "ts": "2026-12-10T22:01:17+06:00",
+            "received_at": "2026-12-10T22:01:17+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #19 seq=20",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 20,
+            "ts": "2026-12-10T22:01:18+06:00",
+            "received_at": "2026-12-10T22:01:18+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #20 seq=21",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 21,
+            "ts": "2026-12-10T22:01:19+06:00",
+            "received_at": "2026-12-10T22:01:19+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #21 seq=22",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 22,
+            "ts": "2026-12-10T22:01:20+06:00",
+            "received_at": "2026-12-10T22:01:20+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #22 seq=23",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 23,
+            "ts": "2026-12-10T22:01:21+06:00",
+            "received_at": "2026-12-10T22:01:21+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #23 seq=24",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 24,
+            "ts": "2026-12-10T22:01:22+06:00",
+            "received_at": "2026-12-10T22:01:22+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #24 seq=25",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 25,
+            "ts": "2026-12-10T22:01:23+06:00",
+            "received_at": "2026-12-10T22:01:23+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "Rush #25 seq=26",
+          "wave": "rush",
+          "block": 1,
+          "dimension": "concurrency",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 26,
+            "ts": "2026-12-10T22:01:24+06:00",
+            "received_at": "2026-12-10T22:01:24+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "ELECTRICITY"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "INSUFFICIENT_FUNDS"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 0
+          }
+        },
+        {
+          "label": "SESSION_END S-CONC-01",
+          "wave": "seq",
+          "dimension": "concurrency",
+          "event": {
+            "session_id": "S-CONC-01",
+            "seq": 27,
+            "ts": "2026-12-10T22:05:00+06:00",
+            "received_at": "2026-12-10T22:05:00+06:00",
+            "type": "SESSION_END"
+          },
+          "status": 200,
+          "body": {
+            "decision": "ACK",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": []
+          }
+        }
+      ]
+    },
+    {
+      "night": "ISO-A",
+      "description": "Parallel night A freezes A-101",
+      "deliveries": [
+        {
+          "label": "SESSION_START S-ISO-A",
+          "wave": "seq",
+          "dimension": "isolation",
+          "event": {
+            "session_id": "S-ISO-A",
+            "seq": 1,
+            "ts": "2026-12-10T22:00:00+06:00",
+            "received_at": "2026-12-10T22:00:00+06:00",
+            "type": "SESSION_START",
+            "config": {
+              "night_start": "2026-12-10T22:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 5,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                {
+                  "account_id": "A-101",
+                  "customer_id": "C-101",
+                  "balance": 50000
+                }
+              ],
+              "rules": {
+                "version": "R-ISO-A",
+                "default": {
+                  "decision": "APPROVE",
+                  "reason": "NONE"
+                },
+                "rules": [
+                  {
+                    "id": "R-FREEZE-A",
+                    "priority": 10,
+                    "enabled": true,
+                    "text": "If the amount is 5000 Taka or more, decline it as card testing, freeze the account, and don't check any further rules."
+                  }
+                ]
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "decision": "ACK",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": []
+          }
+        },
+        {
+          "label": "S-ISO-A seq=2 freezes A-101",
+          "wave": "seq",
+          "dimension": "isolation",
+          "event": {
+            "session_id": "S-ISO-A",
+            "seq": 2,
+            "ts": "2026-12-10T22:02:00+06:00",
+            "received_at": "2026-12-10T22:02:00+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 5000,
+            "biller_category": "GAS"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "CARD_TESTING"
+            ],
+            "matched_rules": [
+              "R-FREEZE-A"
+            ],
+            "actions": [
+              {
+                "type": "FREEZE",
+                "account_id": "A-101"
+              }
+            ],
+            "balance_after": 50000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "S-ISO-A seq=3 sees frozen A-101",
+          "wave": "seq",
+          "dimension": "isolation",
+          "forbidFacts": true,
+          "event": {
+            "session_id": "S-ISO-A",
+            "seq": 3,
+            "ts": "2026-12-10T22:04:00+06:00",
+            "received_at": "2026-12-10T22:04:00+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 1000,
+            "biller_category": "GAS"
+          },
+          "status": 200,
+          "body": {
+            "decision": "DECLINE",
+            "reason_codes": [
+              "ACCOUNT_FROZEN"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 50000
+          }
+        },
+        {
+          "label": "SESSION_END S-ISO-A",
+          "wave": "seq",
+          "dimension": "isolation",
+          "event": {
+            "session_id": "S-ISO-A",
+            "seq": 4,
+            "ts": "2026-12-10T22:06:00+06:00",
+            "received_at": "2026-12-10T22:06:00+06:00",
+            "type": "SESSION_END"
+          },
+          "status": 200,
+          "body": {
+            "decision": "ACK",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": []
+          }
+        }
+      ]
+    },
+    {
+      "night": "ISO-B",
+      "description": "Parallel night B keeps its own A-101 balance & unfrozen state",
+      "deliveries": [
+        {
+          "label": "SESSION_START S-ISO-B",
+          "wave": "seq",
+          "dimension": "isolation",
+          "event": {
+            "session_id": "S-ISO-B",
+            "seq": 1,
+            "ts": "2026-12-10T22:00:00+06:00",
+            "received_at": "2026-12-10T22:00:00+06:00",
+            "type": "SESSION_START",
+            "config": {
+              "night_start": "2026-12-10T22:00:00+06:00",
+              "night_end": "2026-12-11T04:00:00+06:00",
+              "hold_capacity_per_hour": 5,
+              "gap_timeout_ms": 1500,
+              "accounts": [
+                {
+                  "account_id": "A-101",
+                  "customer_id": "C-101",
+                  "balance": 20000
+                }
+              ],
+              "rules": {
+                "version": "R-ISO-B",
+                "default": {
+                  "decision": "APPROVE",
+                  "reason": "NONE"
+                },
+                "rules": []
+              }
+            }
+          },
+          "status": 200,
+          "body": {
+            "decision": "ACK",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": []
+          }
+        },
+        {
+          "label": "S-ISO-B seq=2 approves 5000 (bal 15000)",
+          "wave": "seq",
+          "dimension": "isolation",
+          "event": {
+            "session_id": "S-ISO-B",
+            "seq": 2,
+            "ts": "2026-12-10T22:02:00+06:00",
+            "received_at": "2026-12-10T22:02:00+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 5000,
+            "biller_category": "GAS"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 15000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "S-ISO-B seq=3 approves 5000 (bal 10000)",
+          "wave": "seq",
+          "dimension": "isolation",
+          "event": {
+            "session_id": "S-ISO-B",
+            "seq": 3,
+            "ts": "2026-12-10T22:04:00+06:00",
+            "received_at": "2026-12-10T22:04:00+06:00",
+            "type": "BILL_PAY",
+            "customer": {
+              "id": "C-101",
+              "segment": "SALARIED",
+              "age_band": "26-35",
+              "account_age_days": 365,
+              "last_active_days": 1,
+              "avg_monthly_out": 20000,
+              "home_geo": "Dhaka"
+            },
+            "account_id": "A-101",
+            "amount": 5000,
+            "biller_category": "GAS"
+          },
+          "status": 200,
+          "body": {
+            "decision": "APPROVE",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": [],
+            "balance_after": 10000,
+            "facts": {}
+          }
+        },
+        {
+          "label": "SESSION_END S-ISO-B",
+          "wave": "seq",
+          "dimension": "isolation",
+          "event": {
+            "session_id": "S-ISO-B",
+            "seq": 4,
+            "ts": "2026-12-10T22:06:00+06:00",
+            "received_at": "2026-12-10T22:06:00+06:00",
+            "type": "SESSION_END"
+          },
+          "status": 200,
+          "body": {
+            "decision": "ACK",
+            "reason_codes": [
+              "NONE"
+            ],
+            "matched_rules": [],
+            "actions": []
+          }
+        }
+      ]
+    }
+  ]
+}

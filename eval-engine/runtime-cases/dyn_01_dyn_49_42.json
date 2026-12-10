@@ -1,0 +1,1049 @@
+{
+  "night": "DYN-49-42",
+  "description": "Dynamic 49-feature coverage night (seed 42)",
+  "source": "dynamic",
+  "deliveries": [
+    {
+      "label": "SESSION_START (49 features active)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 1,
+        "ts": "2026-12-10T22:00:00+06:00",
+        "received_at": "2026-12-10T22:00:00+06:00",
+        "type": "SESSION_START",
+        "config": {
+          "night_start": "2026-12-10T22:00:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 10,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-D49",
+              "customer_id": "C-D49",
+              "balance": 500000
+            }
+          ],
+          "rules": {
+            "version": "R-D49-42",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "R-F49-1",
+                "priority": 10,
+                "enabled": true,
+                "text": "If all of these: the number of different MFS agents across earlier MFS cash-outs of the same account in the 90 minutes before this event including this event is 1 or more, and the number of earlier bill payments of the same account in the 20 minutes before this event is 1 or more, and the number of earlier card payments of the same card in the 30 minutes before this event is 1 or more, and the number of earlier card payments of the same card in the 5 minutes before this event is 1 or more, and the number of earlier card payments of the same card in the 10 minutes before this event is 1 or more, and the largest amount among earlier card payments of the same card in the 120 minutes before this event including this event is 100 or more, and the largest amount among earlier card payments of the same card in the 30 minutes before this event is 100 or more, then hold it for the analysts as account takeover, and keep checking the rest."
+              },
+              {
+                "id": "R-F49-2",
+                "priority": 17,
+                "enabled": true,
+                "text": "If all of these: the number of earlier card payments of the same card in the 15 minutes before this event is 1 or more, and the number of earlier MFS cash-outs of the same customer in the 60 minutes before this event is 1 or more, and the largest amount among earlier MFS cash-outs of the same account in the 45 minutes before this event is 100 or more, and the number of earlier MFS cash-outs of the same account in the 10 minutes before this event is 1 or more, and the number of different sender accounts across earlier transfers to the same payee account in the 30 minutes before this event including this event is 1 or more, and the sum of amounts over earlier transfers or logins of the same customer in the 60 minutes before this event is 100 or more, and the number of earlier transfers or MFS cash-outs of the same device whose amount is at least 10000 in the 60 minutes before this event is 1 or more, then hold it for the analysts as account takeover, and keep checking the rest."
+              },
+              {
+                "id": "R-F49-3",
+                "priority": 24,
+                "enabled": true,
+                "text": "If all of these: the number of earlier failed logins of the same device in the 30 minutes before this event is 1 or more, and the number of different customers across earlier logins or transfers of the same device in the 60 minutes before this event is 1 or more, and the number of different devices across earlier logins of the same customer in the 60 minutes before this event is 1 or more, and the number of earlier failed logins of the same customer in the 25 minutes before this event is 1 or more, and the number of earlier failed logins of the same customer in the 20 minutes before this event is 1 or more, and the number of earlier failed logins of the same customer in the 30 minutes before this event is 1 or more, and the number of earlier failed logins of the same customer in the 45 minutes before this event is 1 or more, then hold it for the analysts as account takeover, and keep checking the rest."
+              },
+              {
+                "id": "R-F49-4",
+                "priority": 31,
+                "enabled": true,
+                "text": "If all of these: the number of earlier failed logins of the same customer in the 60 minutes before this event is 1 or more, and the memo of the latest earlier transfer of the same account is not equal to \"__NEVER__\", and the memo of the latest earlier transfer or MFS cash-out of the same account is not equal to \"__NEVER__\", and the reset method of the latest earlier password reset of the same customer is not equal to \"__NEVER__\", and the whole minutes since the latest earlier device change of the same customer is 0 or more, and the whole minutes since the latest earlier failed login of the same customer is 0 or more, and the whole minutes since the latest earlier successful login of the same customer is 0 or more, then hold it for the analysts as account takeover, and keep checking the rest."
+              },
+              {
+                "id": "R-F49-5",
+                "priority": 38,
+                "enabled": true,
+                "text": "If all of these: the whole minutes since the latest earlier outgoing payment (transfer, MFS cash-out, card payment or bill payment) of the same account is 0 or more, and the whole minutes since the latest earlier password reset of the same customer is 0 or more, and the whole minutes since the latest earlier SIM swap of the same customer is 0 or more, and the new device of the latest earlier device change of the same customer is not equal to \"__NEVER__\", and the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 60 minutes before this event is 1 or more, and the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 10 minutes before this event is 1 or more, and the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 15 minutes before this event is 1 or more, then hold it for the analysts as account takeover, and keep checking the rest."
+              },
+              {
+                "id": "R-F49-6",
+                "priority": 45,
+                "enabled": true,
+                "text": "If all of these: the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 20 minutes before this event is 1 or more, and the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 25 minutes before this event is 1 or more, and the number of earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event is 1 or more, and the sum of amounts over earlier transfers to new payees of the same account in the 90 minutes before this event is 100 or more, and the sum of amounts over outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event including this event is 100 or more, and the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 15 minutes before this event is 100 or more, and the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 30 minutes before this event is 100 or more, then hold it for the analysts as account takeover, and keep checking the rest."
+              },
+              {
+                "id": "R-F49-7",
+                "priority": 52,
+                "enabled": true,
+                "text": "If all of these: the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 60 minutes before this event is 100 or more, and the sum of amounts over earlier outgoing payments (transfers, MFS cash-outs, card payments or bill payments) of the same account in the 90 minutes before this event is 100 or more, and the number of different sender accounts across earlier transfers to the same payee account in the 60 minutes before this event is 1 or more, and the number of different sender accounts across earlier transfers to the same payee account in the 15 minutes before this event including this event is 1 or more, and the number of different sender accounts across earlier transfers to the same payee account in the 60 minutes before this event including this event is 1 or more, and the number of earlier card payments of the same card whose amount is at most 100 in the 10 minutes before this event is 1 or more, and the largest amount among earlier transfers of the same account in the 60 minutes before this event is 100 or more, then hold it for the analysts as account takeover, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "Failed login",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 2,
+        "ts": "2026-12-10T22:01:00+06:00",
+        "received_at": "2026-12-10T22:01:00+06:00",
+        "type": "LOGIN",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "DEV-1",
+        "geo": "Dhaka",
+        "success": false
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "Success login",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 3,
+        "ts": "2026-12-10T22:02:00+06:00",
+        "received_at": "2026-12-10T22:02:00+06:00",
+        "type": "LOGIN",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "DEV-2",
+        "geo": "Dhaka",
+        "success": true
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "SIM swap",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 4,
+        "ts": "2026-12-10T22:03:00+06:00",
+        "received_at": "2026-12-10T22:03:00+06:00",
+        "type": "SIM_SWAP",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "Device change",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 5,
+        "ts": "2026-12-10T22:04:00+06:00",
+        "received_at": "2026-12-10T22:04:00+06:00",
+        "type": "DEVICE_CHANGE",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "old_device_id": "DEV-1",
+        "new_device_id": "DEV-2"
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "Password reset",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 6,
+        "ts": "2026-12-10T22:05:00+06:00",
+        "received_at": "2026-12-10T22:05:00+06:00",
+        "type": "PASSWORD_RESET",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "device_id": "DEV-2",
+        "method": "SMS_OTP"
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "Beneficiary add",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 7,
+        "ts": "2026-12-10T22:06:00+06:00",
+        "received_at": "2026-12-10T22:06:00+06:00",
+        "type": "BENEFICIARY_ADD",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "beneficiary": {
+          "account_id": "X-D49",
+          "bank": "BRAC",
+          "name": "Payee"
+        }
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "label": "Small card txn (80)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 8,
+        "ts": "2026-12-10T22:07:00+06:00",
+        "received_at": "2026-12-10T22:07:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-D49",
+        "amount": 80,
+        "card_id": "CARD-1",
+        "merchant": {
+          "id": "M-1",
+          "category": "GROCERY",
+          "country": "BD"
+        },
+        "entry_mode": "POS"
+      },
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 499920,
+        "facts": {
+          "f.agents_90m": 0,
+          "f.bills_20m": 0,
+          "f.card_30m": 0,
+          "f.card_cnt_5m": 0,
+          "f.card_count_10m": 0,
+          "f.card_max_120m": 80,
+          "f.card_max_30m": null,
+          "f.card_txn_15m": 0,
+          "f.cash_count_60m": 0,
+          "f.cash_max_45m": null,
+          "f.cashouts_10m": 0,
+          "f.cp_senders_30m": null,
+          "f.cust_amt_60m": 0,
+          "f.dev_big_60m": null,
+          "f.dev_fail_30m": null,
+          "f.dev_people_60m": null,
+          "f.devices_60m": 2,
+          "f.failed_25m": 1,
+          "f.failed_logins_20m": 1,
+          "f.failed_logins_30m": 1,
+          "f.failed_logins_45m": 1,
+          "f.failed_logins_60m": 1,
+          "f.last_memo": null,
+          "f.last_out_memo": null,
+          "f.last_reset_method": "SMS_OTP",
+          "f.mins_since_device_change": 3,
+          "f.mins_since_fail": 6,
+          "f.mins_since_login": 5,
+          "f.mins_since_out": null,
+          "f.mins_since_reset": 2,
+          "f.mins_since_sim_swap": 4,
+          "f.new_device": "DEV-2",
+          "f.out_cnt_60m": 0,
+          "f.out_count_10m": 0,
+          "f.out_count_15m": 0,
+          "f.out_count_20m": 0,
+          "f.out_count_25m": 0,
+          "f.out_count_30m": 0,
+          "f.out_new_sum_90m": 0,
+          "f.out_sum_30m_inc": 80,
+          "f.out_sum_15m": 0,
+          "f.out_sum_30m": 0,
+          "f.out_sum_60m": 0,
+          "f.out_sum_90m": 0,
+          "f.payers_60m": null,
+          "f.senders_15m": null,
+          "f.senders_to_cp_60m": null,
+          "f.small_card_10m": 0,
+          "f.tr_max_60m": null
+        }
+      }
+    },
+    {
+      "label": "Card txn (500)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 9,
+        "ts": "2026-12-10T22:08:00+06:00",
+        "received_at": "2026-12-10T22:08:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-D49",
+        "amount": 500,
+        "card_id": "CARD-1",
+        "merchant": {
+          "id": "M-2",
+          "category": "RETAIL",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "R-F49-5"
+        ],
+        "actions": [],
+        "balance_after": 499420,
+        "facts": {
+          "f.agents_90m": 0,
+          "f.bills_20m": 0,
+          "f.card_30m": 1,
+          "f.card_cnt_5m": 1,
+          "f.card_count_10m": 1,
+          "f.card_max_120m": 500,
+          "f.card_max_30m": 80,
+          "f.card_txn_15m": 1,
+          "f.cash_count_60m": 0,
+          "f.cash_max_45m": null,
+          "f.cashouts_10m": 0,
+          "f.cp_senders_30m": null,
+          "f.cust_amt_60m": 0,
+          "f.dev_big_60m": null,
+          "f.dev_fail_30m": null,
+          "f.dev_people_60m": null,
+          "f.devices_60m": 2,
+          "f.failed_25m": 1,
+          "f.failed_logins_20m": 1,
+          "f.failed_logins_30m": 1,
+          "f.failed_logins_45m": 1,
+          "f.failed_logins_60m": 1,
+          "f.last_memo": null,
+          "f.last_out_memo": null,
+          "f.last_reset_method": "SMS_OTP",
+          "f.mins_since_device_change": 4,
+          "f.mins_since_fail": 7,
+          "f.mins_since_login": 6,
+          "f.mins_since_out": 1,
+          "f.mins_since_reset": 3,
+          "f.mins_since_sim_swap": 5,
+          "f.new_device": "DEV-2",
+          "f.out_cnt_60m": 1,
+          "f.out_count_10m": 1,
+          "f.out_count_15m": 1,
+          "f.out_count_20m": 1,
+          "f.out_count_25m": 1,
+          "f.out_count_30m": 1,
+          "f.out_new_sum_90m": 0,
+          "f.out_sum_30m_inc": 580,
+          "f.out_sum_15m": 80,
+          "f.out_sum_30m": 80,
+          "f.out_sum_60m": 80,
+          "f.out_sum_90m": 80,
+          "f.payers_60m": null,
+          "f.senders_15m": null,
+          "f.senders_to_cp_60m": null,
+          "f.small_card_10m": 1,
+          "f.tr_max_60m": null
+        }
+      }
+    },
+    {
+      "label": "Bill pay (400)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 10,
+        "ts": "2026-12-10T22:09:00+06:00",
+        "received_at": "2026-12-10T22:09:00+06:00",
+        "type": "BILL_PAY",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-D49",
+        "amount": 400,
+        "biller_category": "ELECTRICITY"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "R-F49-5"
+        ],
+        "actions": [],
+        "balance_after": 499020,
+        "facts": {
+          "f.agents_90m": 0,
+          "f.bills_20m": 0,
+          "f.card_30m": null,
+          "f.card_cnt_5m": null,
+          "f.card_count_10m": null,
+          "f.card_max_120m": null,
+          "f.card_max_30m": null,
+          "f.card_txn_15m": null,
+          "f.cash_count_60m": 0,
+          "f.cash_max_45m": null,
+          "f.cashouts_10m": 0,
+          "f.cp_senders_30m": null,
+          "f.cust_amt_60m": 0,
+          "f.dev_big_60m": null,
+          "f.dev_fail_30m": null,
+          "f.dev_people_60m": null,
+          "f.devices_60m": 2,
+          "f.failed_25m": 1,
+          "f.failed_logins_20m": 1,
+          "f.failed_logins_30m": 1,
+          "f.failed_logins_45m": 1,
+          "f.failed_logins_60m": 1,
+          "f.last_memo": null,
+          "f.last_out_memo": null,
+          "f.last_reset_method": "SMS_OTP",
+          "f.mins_since_device_change": 5,
+          "f.mins_since_fail": 8,
+          "f.mins_since_login": 7,
+          "f.mins_since_out": 1,
+          "f.mins_since_reset": 4,
+          "f.mins_since_sim_swap": 6,
+          "f.new_device": "DEV-2",
+          "f.out_cnt_60m": 2,
+          "f.out_count_10m": 2,
+          "f.out_count_15m": 2,
+          "f.out_count_20m": 2,
+          "f.out_count_25m": 2,
+          "f.out_count_30m": 2,
+          "f.out_new_sum_90m": 0,
+          "f.out_sum_30m_inc": 980,
+          "f.out_sum_15m": 580,
+          "f.out_sum_30m": 580,
+          "f.out_sum_60m": 580,
+          "f.out_sum_90m": 580,
+          "f.payers_60m": null,
+          "f.senders_15m": null,
+          "f.senders_to_cp_60m": null,
+          "f.small_card_10m": null,
+          "f.tr_max_60m": null
+        }
+      }
+    },
+    {
+      "label": "MFS cashout (1200)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 11,
+        "ts": "2026-12-10T22:10:00+06:00",
+        "received_at": "2026-12-10T22:10:00+06:00",
+        "type": "MFS_CASHOUT",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-D49",
+        "amount": 1200,
+        "agent_id": "AG-1",
+        "geo": "Dhaka",
+        "memo": "cash"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "R-F49-5"
+        ],
+        "actions": [],
+        "balance_after": 497820,
+        "facts": {
+          "f.agents_90m": 1,
+          "f.bills_20m": 1,
+          "f.card_30m": null,
+          "f.card_cnt_5m": null,
+          "f.card_count_10m": null,
+          "f.card_max_120m": null,
+          "f.card_max_30m": null,
+          "f.card_txn_15m": null,
+          "f.cash_count_60m": 0,
+          "f.cash_max_45m": null,
+          "f.cashouts_10m": 0,
+          "f.cp_senders_30m": null,
+          "f.cust_amt_60m": 0,
+          "f.dev_big_60m": null,
+          "f.dev_fail_30m": null,
+          "f.dev_people_60m": null,
+          "f.devices_60m": 2,
+          "f.failed_25m": 1,
+          "f.failed_logins_20m": 1,
+          "f.failed_logins_30m": 1,
+          "f.failed_logins_45m": 1,
+          "f.failed_logins_60m": 1,
+          "f.last_memo": null,
+          "f.last_out_memo": null,
+          "f.last_reset_method": "SMS_OTP",
+          "f.mins_since_device_change": 6,
+          "f.mins_since_fail": 9,
+          "f.mins_since_login": 8,
+          "f.mins_since_out": 1,
+          "f.mins_since_reset": 5,
+          "f.mins_since_sim_swap": 7,
+          "f.new_device": "DEV-2",
+          "f.out_cnt_60m": 3,
+          "f.out_count_10m": 3,
+          "f.out_count_15m": 3,
+          "f.out_count_20m": 3,
+          "f.out_count_25m": 3,
+          "f.out_count_30m": 3,
+          "f.out_new_sum_90m": 0,
+          "f.out_sum_30m_inc": 2180,
+          "f.out_sum_15m": 980,
+          "f.out_sum_30m": 980,
+          "f.out_sum_60m": 980,
+          "f.out_sum_90m": 980,
+          "f.payers_60m": null,
+          "f.senders_15m": null,
+          "f.senders_to_cp_60m": null,
+          "f.small_card_10m": null,
+          "f.tr_max_60m": null
+        }
+      }
+    },
+    {
+      "label": "Big transfer to new payee (12000)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 12,
+        "ts": "2026-12-10T22:11:00+06:00",
+        "received_at": "2026-12-10T22:11:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-D49",
+        "amount": 12000,
+        "rail": "NPSB",
+        "device_id": "DEV-2",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-D49",
+          "bank": "BRAC",
+          "name": "Payee",
+          "first_seen": null
+        },
+        "memo": "wire"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "R-F49-5"
+        ],
+        "actions": [],
+        "balance_after": 485820,
+        "facts": {
+          "f.agents_90m": 1,
+          "f.bills_20m": 1,
+          "f.card_30m": null,
+          "f.card_cnt_5m": null,
+          "f.card_count_10m": null,
+          "f.card_max_120m": null,
+          "f.card_max_30m": null,
+          "f.card_txn_15m": null,
+          "f.cash_count_60m": 1,
+          "f.cash_max_45m": 1200,
+          "f.cashouts_10m": 1,
+          "f.cp_senders_30m": 1,
+          "f.cust_amt_60m": 0,
+          "f.dev_big_60m": 0,
+          "f.dev_fail_30m": 0,
+          "f.dev_people_60m": 1,
+          "f.devices_60m": 2,
+          "f.failed_25m": 1,
+          "f.failed_logins_20m": 1,
+          "f.failed_logins_30m": 1,
+          "f.failed_logins_45m": 1,
+          "f.failed_logins_60m": 1,
+          "f.last_memo": null,
+          "f.last_out_memo": "cash",
+          "f.last_reset_method": "SMS_OTP",
+          "f.mins_since_device_change": 7,
+          "f.mins_since_fail": 10,
+          "f.mins_since_login": 9,
+          "f.mins_since_out": 1,
+          "f.mins_since_reset": 6,
+          "f.mins_since_sim_swap": 8,
+          "f.new_device": "DEV-2",
+          "f.out_cnt_60m": 4,
+          "f.out_count_10m": 4,
+          "f.out_count_15m": 4,
+          "f.out_count_20m": 4,
+          "f.out_count_25m": 4,
+          "f.out_count_30m": 4,
+          "f.out_new_sum_90m": 0,
+          "f.out_sum_30m_inc": 14180,
+          "f.out_sum_15m": 2180,
+          "f.out_sum_30m": 2180,
+          "f.out_sum_60m": 2180,
+          "f.out_sum_90m": 2180,
+          "f.payers_60m": 0,
+          "f.senders_15m": 1,
+          "f.senders_to_cp_60m": 1,
+          "f.small_card_10m": null,
+          "f.tr_max_60m": null
+        }
+      }
+    },
+    {
+      "label": "Probe CARD_TXN (all 49 features)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 13,
+        "ts": "2026-12-10T22:12:00+06:00",
+        "received_at": "2026-12-10T22:12:00+06:00",
+        "type": "CARD_TXN",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-D49",
+        "amount": 250,
+        "card_id": "CARD-1",
+        "merchant": {
+          "id": "M-3",
+          "category": "FOOD",
+          "country": "BD"
+        },
+        "entry_mode": "ONLINE"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "R-F49-1",
+          "R-F49-4",
+          "R-F49-5",
+          "R-F49-6"
+        ],
+        "actions": [],
+        "balance_after": 485570,
+        "facts": {
+          "f.agents_90m": 1,
+          "f.bills_20m": 1,
+          "f.card_30m": 2,
+          "f.card_cnt_5m": 2,
+          "f.card_count_10m": 2,
+          "f.card_max_120m": 500,
+          "f.card_max_30m": 500,
+          "f.card_txn_15m": 2,
+          "f.cash_count_60m": 1,
+          "f.cash_max_45m": 1200,
+          "f.cashouts_10m": 1,
+          "f.cp_senders_30m": null,
+          "f.cust_amt_60m": 12000,
+          "f.dev_big_60m": null,
+          "f.dev_fail_30m": null,
+          "f.dev_people_60m": null,
+          "f.devices_60m": 2,
+          "f.failed_25m": 1,
+          "f.failed_logins_20m": 1,
+          "f.failed_logins_30m": 1,
+          "f.failed_logins_45m": 1,
+          "f.failed_logins_60m": 1,
+          "f.last_memo": "wire",
+          "f.last_out_memo": "wire",
+          "f.last_reset_method": "SMS_OTP",
+          "f.mins_since_device_change": 8,
+          "f.mins_since_fail": 11,
+          "f.mins_since_login": 10,
+          "f.mins_since_out": 1,
+          "f.mins_since_reset": 7,
+          "f.mins_since_sim_swap": 9,
+          "f.new_device": "DEV-2",
+          "f.out_cnt_60m": 5,
+          "f.out_count_10m": 5,
+          "f.out_count_15m": 5,
+          "f.out_count_20m": 5,
+          "f.out_count_25m": 5,
+          "f.out_count_30m": 5,
+          "f.out_new_sum_90m": 12000,
+          "f.out_sum_30m_inc": 14430,
+          "f.out_sum_15m": 14180,
+          "f.out_sum_30m": 14180,
+          "f.out_sum_60m": 14180,
+          "f.out_sum_90m": 14180,
+          "f.payers_60m": null,
+          "f.senders_15m": null,
+          "f.senders_to_cp_60m": null,
+          "f.small_card_10m": 1,
+          "f.tr_max_60m": 12000
+        }
+      }
+    },
+    {
+      "label": "Probe MFS_CASHOUT (all 49 features)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 14,
+        "ts": "2026-12-10T22:13:00+06:00",
+        "received_at": "2026-12-10T22:13:00+06:00",
+        "type": "MFS_CASHOUT",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-D49",
+        "amount": 300,
+        "agent_id": "AG-2",
+        "geo": "Dhaka",
+        "memo": "cash2"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "R-F49-4",
+          "R-F49-5",
+          "R-F49-6"
+        ],
+        "actions": [],
+        "balance_after": 485270,
+        "facts": {
+          "f.agents_90m": 2,
+          "f.bills_20m": 1,
+          "f.card_30m": null,
+          "f.card_cnt_5m": null,
+          "f.card_count_10m": null,
+          "f.card_max_120m": null,
+          "f.card_max_30m": null,
+          "f.card_txn_15m": null,
+          "f.cash_count_60m": 1,
+          "f.cash_max_45m": 1200,
+          "f.cashouts_10m": 1,
+          "f.cp_senders_30m": null,
+          "f.cust_amt_60m": 12000,
+          "f.dev_big_60m": null,
+          "f.dev_fail_30m": null,
+          "f.dev_people_60m": null,
+          "f.devices_60m": 2,
+          "f.failed_25m": 1,
+          "f.failed_logins_20m": 1,
+          "f.failed_logins_30m": 1,
+          "f.failed_logins_45m": 1,
+          "f.failed_logins_60m": 1,
+          "f.last_memo": "wire",
+          "f.last_out_memo": "wire",
+          "f.last_reset_method": "SMS_OTP",
+          "f.mins_since_device_change": 9,
+          "f.mins_since_fail": 12,
+          "f.mins_since_login": 11,
+          "f.mins_since_out": 1,
+          "f.mins_since_reset": 8,
+          "f.mins_since_sim_swap": 10,
+          "f.new_device": "DEV-2",
+          "f.out_cnt_60m": 6,
+          "f.out_count_10m": 6,
+          "f.out_count_15m": 6,
+          "f.out_count_20m": 6,
+          "f.out_count_25m": 6,
+          "f.out_count_30m": 6,
+          "f.out_new_sum_90m": 12000,
+          "f.out_sum_30m_inc": 14730,
+          "f.out_sum_15m": 14430,
+          "f.out_sum_30m": 14430,
+          "f.out_sum_60m": 14430,
+          "f.out_sum_90m": 14430,
+          "f.payers_60m": null,
+          "f.senders_15m": null,
+          "f.senders_to_cp_60m": null,
+          "f.small_card_10m": null,
+          "f.tr_max_60m": 12000
+        }
+      }
+    },
+    {
+      "label": "Probe TRANSFER (all 49 features)",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 15,
+        "ts": "2026-12-10T22:14:00+06:00",
+        "received_at": "2026-12-10T22:14:00+06:00",
+        "type": "TRANSFER",
+        "customer": {
+          "id": "C-D49",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 730,
+          "last_active_days": 3,
+          "avg_monthly_out": 25000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-D49",
+        "amount": 1500,
+        "rail": "RTGS",
+        "device_id": "DEV-2",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-D49",
+          "bank": "BRAC",
+          "name": "Payee",
+          "first_seen": "2026-12-01"
+        },
+        "memo": "final"
+      },
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": [
+          "ACCOUNT_TAKEOVER"
+        ],
+        "matched_rules": [
+          "R-F49-4",
+          "R-F49-5",
+          "R-F49-6"
+        ],
+        "actions": [],
+        "balance_after": 483770,
+        "facts": {
+          "f.agents_90m": 2,
+          "f.bills_20m": 1,
+          "f.card_30m": null,
+          "f.card_cnt_5m": null,
+          "f.card_count_10m": null,
+          "f.card_max_120m": null,
+          "f.card_max_30m": null,
+          "f.card_txn_15m": null,
+          "f.cash_count_60m": 2,
+          "f.cash_max_45m": 1200,
+          "f.cashouts_10m": 2,
+          "f.cp_senders_30m": 1,
+          "f.cust_amt_60m": 12000,
+          "f.dev_big_60m": 1,
+          "f.dev_fail_30m": 0,
+          "f.dev_people_60m": 1,
+          "f.devices_60m": 2,
+          "f.failed_25m": 1,
+          "f.failed_logins_20m": 1,
+          "f.failed_logins_30m": 1,
+          "f.failed_logins_45m": 1,
+          "f.failed_logins_60m": 1,
+          "f.last_memo": "wire",
+          "f.last_out_memo": "cash2",
+          "f.last_reset_method": "SMS_OTP",
+          "f.mins_since_device_change": 10,
+          "f.mins_since_fail": 13,
+          "f.mins_since_login": 12,
+          "f.mins_since_out": 1,
+          "f.mins_since_reset": 9,
+          "f.mins_since_sim_swap": 11,
+          "f.new_device": "DEV-2",
+          "f.out_cnt_60m": 7,
+          "f.out_count_10m": 7,
+          "f.out_count_15m": 7,
+          "f.out_count_20m": 7,
+          "f.out_count_25m": 7,
+          "f.out_count_30m": 7,
+          "f.out_new_sum_90m": 12000,
+          "f.out_sum_30m_inc": 16230,
+          "f.out_sum_15m": 14730,
+          "f.out_sum_30m": 14730,
+          "f.out_sum_60m": 14730,
+          "f.out_sum_90m": 14730,
+          "f.payers_60m": 1,
+          "f.senders_15m": 1,
+          "f.senders_to_cp_60m": 1,
+          "f.small_card_10m": null,
+          "f.tr_max_60m": 12000
+        }
+      }
+    },
+    {
+      "label": "SESSION_END",
+      "wave": "seq",
+      "dimension": "facts_features",
+      "event": {
+        "session_id": "S-DYN49-42",
+        "seq": 16,
+        "ts": "2026-12-10T22:15:00+06:00",
+        "received_at": "2026-12-10T22:15:00+06:00",
+        "type": "SESSION_END"
+      },
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": [
+          "NONE"
+        ],
+        "matched_rules": [],
+        "actions": []
+      }
+    }
+  ]
+}
