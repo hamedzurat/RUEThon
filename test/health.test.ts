@@ -1,4 +1,4 @@
-import { SELF } from "cloudflare:test";
+import { env, SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 
 describe("health & openapi", () => {
@@ -27,8 +27,11 @@ describe("health & openapi", () => {
     expect(spec.paths["/docs"]).toBeUndefined();
   });
 
-  it("GET /docs serves Scalar OpenAPI web UI pointing to /openapi.json", async () => {
-    const res = await SELF.fetch("http://example.com/docs");
+  it("GET /docs serves static Scalar web UI via ASSETS without invoking worker", async () => {
+    const workerRes = await SELF.fetch("http://example.com/docs");
+    expect(workerRes.status).toBe(404);
+
+    const res = await env.ASSETS.fetch("http://example.com/docs");
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/html");
 
