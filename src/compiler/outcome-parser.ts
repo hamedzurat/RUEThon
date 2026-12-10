@@ -122,7 +122,7 @@ function stripTrailingStopSentence(text: string): {
   stopText: string;
 } {
   const trailingStopRe =
-    /(?:[,;]\s*and|\.\s*(?:once that matches|if it matches|when that matches|if this rule matches|when it matches)?,?\s*(?:then\s+)?|\.\s+then\s+|;\s*)\s*((?:don'?t|do not) check any further rules|keep checking the rest|continue checking(?: the rest)?)\s*\.?\s*$/i;
+    /(?:[,;]\s*and|\s+and|\.\s*(?:once that matches|if it matches|when that matches|if this rule matches|when it matches)?,?\s*(?:then\s+)?|\.\s+then\s+|;\s*)\s*((?:don'?t|do not) check any further rules|keep checking the rest|continue checking(?: the rest)?)\s*\.?\s*$/i;
   const m = trailingStopRe.exec(text);
   if (m) {
     return {
@@ -164,7 +164,8 @@ export function splitRuleText(
   if (!trimmed) return { ok: false, error: "Empty rule text" };
 
   const { masked, quotes } = maskQuotedStrings(trimmed);
-  const { body, stopText } = stripTrailingStopSentence(masked);
+  const normalized = masked.replace(/[\u2018\u2019]/g, "'");
+  const { body, stopText } = stripTrailingStopSentence(normalized);
 
   let outcomePart = "";
   let conditionPart = "";

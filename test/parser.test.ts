@@ -605,4 +605,244 @@ describe("In-Worker deterministic English rule parser", () => {
       if (res.ok) expect(res.compiled.when).toEqual(expected);
     }
   });
+
+  it("passes all re-check v2 adversarial probes (findings 1-13)", () => {
+    const checkWhen = (probe: string, expectedWhen: unknown) => {
+      const ruleText = `If ${probe}, then hold it for the analysts as mule activity, and keep checking the rest.`;
+      const res = parseRule(ruleText);
+      expect(res.ok, `Failed: ${ruleText}`).toBe(true);
+      if (res.ok) expect(res.compiled.when, probe).toEqual(expectedWhen);
+    };
+
+    const checkUnknown = (probe: string) => {
+      const ruleText = `If ${probe}, then hold it for the analysts as mule activity, and keep checking the rest.`;
+      const res = parseRule(ruleText);
+      expect(res.ok, `Failed: ${ruleText}`).toBe(true);
+      if (res.ok) {
+        const leaf = res.compiled.when as { fact: string };
+        expect(
+          leaf.fact.startsWith("unknown."),
+          `${probe} -> ${leaf.fact}`,
+        ).toBe(true);
+      }
+    };
+
+    // 1. Critical: `no more than N` compiles to lte (longest match beats inner `more than`)
+    checkWhen("the amount is no more than 50000 Taka", {
+      fact: "event.amount",
+      op: "lte",
+      value: 50000,
+    });
+
+    // 2. Critical: `not counting` / `without counting` never trigger inclusive features
+    checkWhen(
+      "the total amount of outgoing payments (transfers, MFS cash-outs, card payments, or bill payments) from this account in the 30 minutes before this one, not counting this one, is at least 5",
+      { fact: "f.out_sum_30m", op: "gte", value: 5 },
+    );
+    checkWhen(
+      "the total amount of outgoing payments (transfers, MFS cash-outs, card payments, or bill payments) from this account in the 30 minutes before this one, without counting this one, is at least 5",
+      { fact: "f.out_sum_30m", op: "gte", value: 5 },
+    );
+    checkWhen(
+      "the number of different accounts that sent a transfer to this payee in the 60 minutes before this one, not counting this one, is at least 5",
+      { fact: "f.payers_60m", op: "gte", value: 5 },
+    );
+
+    // 3. Critical: device-change recency maps to `f.mins_since_device_change`
+    checkWhen(
+      "the customer's latest device change was 30 minutes ago or less",
+      {
+        fact: "f.mins_since_device_change",
+        op: "lte",
+        value: 30,
+      },
+    );
+    checkWhen("the customer last changed devices 30 minutes ago or less", {
+      fact: "f.mins_since_device_change",
+      op: "lte",
+      value: 30,
+    });
+
+    // 4. Critical: outcome-first with stop clause and no comma
+    const noCommaHold = parseRule(
+      "Hold it as mule activity when the amount is at least 5 and keep checking the rest.",
+    );
+    expect(noCommaHold.ok).toBe(true);
+    if (noCommaHold.ok) {
+      expect(noCommaHold.compiled.outcome).toEqual({
+        decision: "HOLD",
+        reason: "MULE_ACTIVITY",
+        freeze: false,
+      });
+      expect(noCommaHold.compiled.stop).toBe(false);
+    }
+    const noCommaDecline = parseRule(
+      "Decline it as card testing when the amount is at least 5 and don't check any further rules.",
+    );
+    expect(noCommaDecline.ok).toBe(true);
+    if (noCommaDecline.ok) {
+      expect(noCommaDecline.compiled.outcome).toEqual({
+        decision: "DECLINE",
+        reason: "CARD_TESTING",
+        freeze: false,
+      });
+      expect(noCommaDecline.compiled.stop).toBe(true);
+    }
+
+    // 5. High: negated phrasing preserves negation
+    checkWhen("the payee is not a new payee", {
+      fact: "counterparty.is_new",
+      op: "eq",
+      value: false,
+    });
+    checkWhen("the payee has not been confirmed as a fraudster", {
+      fact: "counterparty.confirmed_fraud",
+      op: "eq",
+      value: false,
+    });
+    checkWhen("the payee is not a confirmed fraudster", {
+      fact: "counterparty.confirmed_fraud",
+      op: "eq",
+      value: false,
+    });
+    checkWhen("the customer is not aged 60 or more", {
+      fact: "event.customer.age_band",
+      op: "neq",
+      value: "60+",
+    });
+    checkWhen("it is not sent by RTGS", {
+      fact: "event.rail",
+      op: "neq",
+      value: "RTGS",
+    });
+    checkWhen("the event does not come from the customer's home city", {
+      fact: "txn.geo_is_home",
+      op: "eq",
+      value: false,
+    });
+
+    // 6. High: `saved payee` resolves to `event.beneficiary.*` instead of `counterparty.*`
+    checkWhen('the saved payee\'s bank is "X"', {
+      fact: "event.beneficiary.bank",
+      op: "eq",
+      value: "X",
+    });
+    checkWhen('the saved payee\'s name is "Y"', {
+      fact: "event.beneficiary.name",
+      op: "eq",
+      value: "Y",
+    });
+    checkWhen('the saved payee\'s account is "B-1"', {
+      fact: "event.beneficiary.account_id",
+      op: "eq",
+      value: "B-1",
+    });
+
+    // 7. High: percent of monthly average resolves to `txn.amount_pct_of_monthly_avg`
+    checkWhen(
+      "the amount is 300 percent or more of the customer's average monthly outgoing amount",
+      {
+        fact: "txn.amount_pct_of_monthly_avg",
+        op: "gte",
+        value: 300,
+      },
+    );
+
+    // 8. High: natural feature wordings resolve cleanly
+    checkWhen(
+      "the total amount of transfers from the same account to payees never paid before in the 90 minutes before this one is at least 1000",
+      { fact: "f.out_new_sum_90m", op: "gte", value: 1000 },
+    );
+    checkWhen(
+      "the number of different customers who logged in or sent a transfer from this device in the 60 minutes before this one is 3 or more",
+      { fact: "f.dev_people_60m", op: "gte", value: 3 },
+    );
+    checkWhen(
+      "the customer has made 3 or more outgoing payments (transfers, MFS cash-outs, card payments, or bill payments) from this account in the 10 minutes before this one",
+      { fact: "f.out_count_10m", op: "gte", value: 3 },
+    );
+    checkWhen(
+      "the number of transfers or MFS cash-outs of 10000 Taka or more made on this device in the 60 minutes before this one is 2 or more",
+      { fact: "f.dev_big_60m", op: "gte", value: 2 },
+    );
+    checkWhen(
+      "the number of logins from this device that failed in the 30 minutes before this one is 3 or more",
+      { fact: "f.dev_fail_30m", op: "gte", value: 3 },
+    );
+
+    // 9. High: `during the N minutes` recognized as window
+    checkWhen(
+      "the number of outgoing payments (transfers, MFS cash-outs, card payments, or bill payments) from this account during the 10 minutes before this one is at least 3",
+      { fact: "f.out_count_10m", op: "gte", value: 3 },
+    );
+
+    // 10. Medium: missing verb & login forms
+    checkWhen('the salary comes from "ACME"', {
+      fact: "event.source",
+      op: "eq",
+      value: "ACME",
+    });
+    checkWhen('the remittance comes from one of "UAE" or "KSA"', {
+      fact: "event.source_country",
+      op: "in",
+      value: ["UAE", "KSA"],
+    });
+    checkWhen('the password was reset by "SMS_OTP"', {
+      fact: "event.method",
+      op: "eq",
+      value: "SMS_OTP",
+    });
+    checkWhen("the login did not work", {
+      fact: "event.success",
+      op: "eq",
+      value: false,
+    });
+    checkWhen("the login was unsuccessful", {
+      fact: "event.success",
+      op: "eq",
+      value: false,
+    });
+    checkWhen("the payee is not new", {
+      fact: "counterparty.is_new",
+      op: "eq",
+      value: false,
+    });
+
+    // 11. Medium: plain enum wording
+    checkWhen("the customer is in the 46-59 age band", {
+      fact: "event.customer.age_band",
+      op: "eq",
+      value: "46-59",
+    });
+    checkWhen("the customer is in the general segment", {
+      fact: "event.customer.segment",
+      op: "eq",
+      value: "GENERAL",
+    });
+    checkWhen("it is a card payment made online", {
+      fact: "event.entry_mode",
+      op: "eq",
+      value: "ONLINE",
+    });
+
+    // 12. Medium: non-table payee account attributes -> `unknown.*`
+    checkUnknown("the balance of the payee's account is at least 3");
+    checkUnknown(
+      "the number of days since the payee's account was opened is at least 3",
+    );
+
+    // 13. Medium: curly apostrophe normalized outside quotes
+    const curlyStop = parseRule(
+      "If the customer’s amount is 50000 or more, then decline it as mule activity, and don’t check any further rules.",
+    );
+    expect(curlyStop.ok).toBe(true);
+    if (curlyStop.ok) {
+      expect(curlyStop.compiled.when).toEqual({
+        fact: "event.amount",
+        op: "gte",
+        value: 50000,
+      });
+      expect(curlyStop.compiled.stop).toBe(true);
+    }
+  });
 });

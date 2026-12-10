@@ -13,8 +13,14 @@ const NON_BOOL_WORD_PAIRS: ReadonlyArray<[RegExp, RegExp]> = [
   [/\blogins?\s+$/i, /^transfers?\b/i],
   [/\bcard payments?\s+$/i, /^bill payments?\b/i],
   [/\bbill payments?\s+$/i, /^card payments?\b/i],
-  [/\blogged\s+in\s+$/i, /^transferred\b/i],
-  [/\btransferred\s+$/i, /^logged\s+in\b/i],
+  [
+    /\blogged\s+in\s+$/i,
+    /^(?:transferred|sent\s+(?:a\s+)?transfers?|made\s+(?:a\s+)?transfers?)\b/i,
+  ],
+  [
+    /\b(?:transferred|sent\s+(?:a\s+)?transfers?|made\s+(?:a\s+)?transfers?)\s+$/i,
+    /^logged\s+in\b/i,
+  ],
   [/\bSIM swaps?\s+$/i, /^password resets?\b/i],
   [/\bpassword resets?\s+$/i, /^SIM swaps?\b/i],
   [/\bONLINE\s+$/i, /^POS\b/i],
@@ -38,7 +44,7 @@ const FILLER_PREFIXES: readonly RegExp[] = [
 ];
 
 const VALUE_LIST_TRIGGER_RE =
-  /\b(?:is one of|is none of|contains any of|(?:was paid by|is paid by|came from|was made in|happened in|occurred in|sells)\s+(?:one of|none of))(?:\s+(?:these|the following))?(?:\s+(?:values|items))?(?:,?\s*ignoring case)?\s*:?\s*/gi;
+  /\b(?:is one of|is none of|contains any of|(?:was paid by|is paid by|came from|comes from|was made in|happened in|occurred in|sells|(?:was\s+)?reset\s+(?:by|via|using|with))\s+(?:one of|none of))(?:\s+(?:these|the following))?(?:\s+(?:values|items))?(?:,?\s*ignoring case)?\s*:?\s*/gi;
 
 const WORD_COUNT_RE = "(?:two|three|four|five|six|seven|eight|nine|ten|\\d+)";
 
@@ -211,7 +217,7 @@ function isNonBooleanAnd(text: string, idx: number, sepLen: number): boolean {
   const right = text.slice(idx + sepLen).trimStart();
   if (matchesNonBoolPair(text, idx, sepLen)) return true;
   if (
-    /^(?:(?:with\s+)?(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:also\s+counts|not\s+counted|included|excluded)|(?:also\s+counting|counting|including|excluding|not\s+counting)\s+(?:this|the current)\s+(?:one|event))\b/i.test(
+    /^(?:(?:with\s+)?(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:also\s+counts|not\s+counted|included|excluded)|(?:also\s+counting|counting|including|excluding|(?:not|without)\s+counting)\s+(?:this|the current)\s+(?:one|event))\b/i.test(
       right,
     )
   ) {
@@ -222,7 +228,7 @@ function isNonBooleanAnd(text: string, idx: number, sepLen: number): boolean {
 
 function isNonBooleanComma(text: string, commaIdx: number): boolean {
   const right = text.slice(commaIdx + 1).trimStart();
-  return /^(?:ignoring case\b|whose\b|rounded down\b|both ends\b|which is (?:never|always) true\b|MFS cash-?outs?\b|card payments?\b|bill payments?\b|transfers?\b|logins?\b|Banglish\b|English\b|with\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:not\s+counting|excluding|including|also\s+counting|counting)\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:not\s+counted|included|excluded|also\s+counts)\b|(?:is|are|was|were|equals|does not equal)\b)/i.test(
+  return /^(?:ignoring case\b|whose\b|rounded down\b|both ends\b|which is (?:never|always) true\b|MFS cash-?outs?\b|card payments?\b|bill payments?\b|transfers?\b|logins?\b|Banglish\b|English\b|with\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:(?:not|without)\s+counting|excluding|including|also\s+counting|counting)\s+(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\b|(?:this|the current)\s+(?:one|event|transaction|payment|transfer|cash-?out)\s+(?:not\s+counted|included|excluded|also\s+counts)\b|(?:is|are|was|were|equals|does not equal)\b)/i.test(
     right,
   );
 }
