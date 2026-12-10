@@ -1,0 +1,70 @@
+deliveries: 1582
+nights: 30
+
+waves: {"seq": 677, "ooo": 216, "invalid": 74, "foreign": 3, "late": 24, "dup": 48, "mismatch": 14, "burst": 526}
+error codes: {"MALFORMED_JSON": 7, "INVALID_FIELD": 34, "MISSING_FIELD": 27, "UNKNOWN_TYPE": 2, "UNKNOWN_ACCOUNT": 4, "UNKNOWN_SESSION": 3, "STALE_SEQ": 24, "PAYLOAD_MISMATCH": 14}
+decisions: {"ACK": 414, "HOLD": 142, "APPROVE": 532, "DECLINE": 379}
+reason codes: {"NONE": 724, "ACCOUNT_TAKEOVER": 26, "INSUFFICIENT_FUNDS": 151, "MULE_ACTIVITY": 132, "SOCIAL_ENGINEERING_SCAM": 41, "ACCOUNT_FROZEN": 96, "CARD_TESTING": 60, "HOLD_CAPACITY_EXCEEDED": 231, "DORMANT_REACTIVATION": 10}
+tags: {"official": 7, "sequential": 677, "out_of_order": 256, "ledger": 1055, "rule_engine": 807, "facts": 769, "consequences": 605, "account_takeover": 29, "validation": 96, "idempotency": 73, "concurrency": 531, "assumption:multi_match": 5, "isolation": 28, "stress": 926}
+
+keyword-table facts/features read by some rule: 57/57
+not read by any rule: none
+
+non-null values seen per keyword (in expected facts):
+  account.balance                               200
+  counterparty.confirmed_fraud                  73
+  counterparty.first_seen_days                  16
+  counterparty.is_new                           243
+  counterparty.mins_since_beneficiary_add       12
+  f.agents_90m                                  99
+  f.bills_20m                                   26
+  f.card_30m                                    16
+  f.card_cnt_5m                                 16
+  f.card_count_10m                              31
+  f.card_max_120m                               16
+  f.card_max_30m                                13
+  f.card_txn_15m                                16
+  f.cash_count_60m                              14
+  f.cash_max_45m                                11
+  f.cashouts_10m                                14
+  f.cp_senders_30m                              15
+  f.cust_amt_60m                                23
+  f.dev_big_60m                                 12
+  f.dev_fail_30m                                10
+  f.dev_people_60m                              72
+  f.devices_60m                                 9
+  f.failed_25m                                  11
+  f.failed_logins_20m                           16
+  f.failed_logins_30m                           95
+  f.failed_logins_45m                           13
+  f.failed_logins_60m                           12
+  f.last_memo                                   6
+  f.last_out_memo                               45
+  f.last_reset_method                           4
+  f.mins_since_device_change                    47
+  f.mins_since_fail                             6
+  f.mins_since_login                            3
+  f.mins_since_out                              21
+  f.mins_since_reset                            63
+  f.mins_since_sim_swap                         42
+  f.new_device                                  9
+  f.out_cnt_60m                                 26
+  f.out_count_10m                               92
+  f.out_count_15m                               26
+  f.out_count_20m                               26
+  f.out_count_25m                               26
+  f.out_count_30m                               29
+  f.out_new_sum_90m                             15
+  f.out_sum_15m                                 26
+  f.out_sum_30m                                 26
+  f.out_sum_30m_inc                             45
+  f.out_sum_60m                                 303
+  f.out_sum_90m                                 26
+  f.payers_60m                                  15
+  f.senders_15m                                 178
+  f.senders_to_cp_60m                           15
+  f.small_card_10m                              16
+  f.tr_max_60m                                  14
+  txn.amount_pct_of_monthly_avg                 318
+  txn.geo_is_home                               188
+  txn.hour                                      396

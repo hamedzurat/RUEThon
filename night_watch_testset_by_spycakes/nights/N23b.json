@@ -1,0 +1,794 @@
+{
+ "night": "N23b",
+ "title": "Isolation twin N23b: same account and customer ids as its twin",
+ "purpose": [
+  "two nights run at the same time with identical account ids, customer ids, payees, cards and seqs",
+  "balances, holds, capacity, features and rules must never leak between them"
+ ],
+ "session_ids": [
+  "T-N23b"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [],
+ "multi_match_events": 0,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:03+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 0,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 80000
+      }
+     ],
+     "rules": {
+      "version": "ISO-N23b",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-ISO-9000",
+        "priority": 10,
+        "enabled": true,
+        "text": "Hold it for the analysts as mule activity when the amount is at least 9000 Taka, and don't check any further rules."
+       },
+       {
+        "id": "R-ISO-CNT",
+        "priority": 5,
+        "enabled": true,
+        "text": "Decline it as card testing when this account already made 3 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "isolation",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 9,
+    "received_at": "2026-12-10T22:07:32+06:00",
+    "ts": "2026-12-10T22:07:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 8000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-ISO-CNT"
+    ],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 7
+    },
+    "explanation": "DECLINE by R-ISO-CNT (CARD_TESTING); facts: f.out_count_10m=7."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 0
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 10,
+    "received_at": "2026-12-10T22:08:30+06:00",
+    "ts": "2026-12-10T22:08:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 9000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-ISO-CNT"
+    ],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 8
+    },
+    "explanation": "DECLINE by R-ISO-CNT (CARD_TESTING); facts: f.out_count_10m=8."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 6
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 7,
+    "received_at": "2026-12-10T22:05:31+06:00",
+    "ts": "2026-12-10T22:05:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 6000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-ISO-CNT"
+    ],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 5
+    },
+    "explanation": "DECLINE by R-ISO-CNT (CARD_TESTING); facts: f.out_count_10m=5."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 12
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 8,
+    "received_at": "2026-12-10T22:06:34+06:00",
+    "ts": "2026-12-10T22:06:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 7000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-ISO-CNT"
+    ],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 6
+    },
+    "explanation": "DECLINE by R-ISO-CNT (CARD_TESTING); facts: f.out_count_10m=6."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 18
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 13,
+    "received_at": "2026-12-10T22:11:34+06:00",
+    "ts": "2026-12-10T22:11:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 12000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-ISO-CNT"
+    ],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 10
+    },
+    "explanation": "DECLINE by R-ISO-CNT (CARD_TESTING); facts: f.out_count_10m=10."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 24
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 6,
+    "received_at": "2026-12-10T22:04:33+06:00",
+    "ts": "2026-12-10T22:04:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-ISO-CNT"
+    ],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 4
+    },
+    "explanation": "DECLINE by R-ISO-CNT (CARD_TESTING); facts: f.out_count_10m=4."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 30
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 11,
+    "received_at": "2026-12-10T22:09:33+06:00",
+    "ts": "2026-12-10T22:09:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 10000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-ISO-CNT"
+    ],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 9
+    },
+    "explanation": "DECLINE by R-ISO-CNT (CARD_TESTING); facts: f.out_count_10m=9."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 36
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 12,
+    "received_at": "2026-12-10T22:10:31+06:00",
+    "ts": "2026-12-10T22:10:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 11000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-ISO-CNT"
+    ],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 10
+    },
+    "explanation": "DECLINE by R-ISO-CNT (CARD_TESTING); facts: f.out_count_10m=10."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 42
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 2,
+    "received_at": "2026-12-10T22:00:31+06:00",
+    "ts": "2026-12-10T22:00:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 79000,
+    "facts": {
+     "f.out_count_10m": 0
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_count_10m=0."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 48
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 5,
+    "received_at": "2026-12-10T22:03:30+06:00",
+    "ts": "2026-12-10T22:03:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 4000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-ISO-CNT"
+    ],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 3
+    },
+    "explanation": "DECLINE by R-ISO-CNT (CARD_TESTING); facts: f.out_count_10m=3."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 54
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 4,
+    "received_at": "2026-12-10T22:02:32+06:00",
+    "ts": "2026-12-10T22:02:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 3000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 74000,
+    "facts": {
+     "f.out_count_10m": 2
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_count_10m=2."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 60
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 3,
+    "received_at": "2026-12-10T22:01:34+06:00",
+    "ts": "2026-12-10T22:01:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 77000,
+    "facts": {
+     "f.out_count_10m": 1
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_count_10m=1."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "isolation",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 66
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N23b",
+    "seq": 14,
+    "received_at": "2026-12-10T22:30:02+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "isolation",
+    "sequential"
+   ]
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (ISO-N23b)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-ISO-9000",
+     "priority": 10,
+     "enabled": true,
+     "text": "Hold it for the analysts as mule activity when the amount is at least 9000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "event.amount",
+      "op": "gte",
+      "value": 9000
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-ISO-CNT",
+     "priority": 5,
+     "enabled": true,
+     "text": "Decline it as card testing when this account already made 3 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, and don't check any further rules.",
+     "when": {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 3
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "CARD_TESTING",
+      "freeze": false
+     },
+     "stop": true
+    }
+   ]
+  }
+ }
+}

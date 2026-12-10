@@ -1,0 +1,1116 @@
+{
+ "night": "N18",
+ "title": "Logins and devices: failure windows 20/25/30/45/60, device features",
+ "purpose": [
+  "dev_fail_30m is per device across customers",
+  "failed_25m vs failed_logins_20m isolates a 20-25 min band",
+  "not(...) over a window",
+  "dev_big_60m: only transfers/cash-outs >= 10000 on the same device",
+  "cust_amt_60m skips logins (no amount)"
+ ],
+ "session_ids": [
+  "T-N18"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [],
+ "multi_match_events": 0,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:03+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 100,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1901",
+       "customer_id": "C-1901",
+       "balance": 500000
+      },
+      {
+       "account_id": "A-1902",
+       "customer_id": "C-1902",
+       "balance": 500000
+      }
+     ],
+     "rules": {
+      "version": "DV-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-DV-1",
+        "priority": 10,
+        "enabled": true,
+        "text": "Decline it as an account takeover when the number of earlier failed logins on this same device in the 30 minutes before this one is 3 or more, and don't check any further rules."
+       },
+       {
+        "id": "R-DV-2",
+        "priority": 20,
+        "enabled": true,
+        "text": "Hold it for the analysts as an account takeover if the customer failed to log in 2 or more times in the 25 minutes before this event and failed to log in fewer than 2 times in the 20 minutes before this event, and don't check any further rules."
+       },
+       {
+        "id": "R-DV-3",
+        "priority": 30,
+        "enabled": true,
+        "text": "Hold it for the analysts as an account takeover when the customer failed to log in at least 4 times in the 60 minutes before this event and it is not the case that the customer failed to log in 1 or more times in the 30 minutes before this event. Don't check any further rules."
+       },
+       {
+        "id": "R-DV-4",
+        "priority": 40,
+        "enabled": true,
+        "text": "Decline it as mule activity when the number of earlier transfers or MFS cash-outs of 10000 Taka or more made from this same device in the 60 minutes before this one is at least 2, and don't check any further rules."
+       },
+       {
+        "id": "R-DV-5",
+        "priority": 50,
+        "enabled": true,
+        "text": "Hold it for the analysts as mule activity when the total amount of this customer's earlier transfers and logins in the 60 minutes before this one is 30000 Taka or more, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 2,
+    "received_at": "2026-12-10T22:00:31+06:00",
+    "ts": "2026-12-10T22:00:30+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-X",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 3,
+    "received_at": "2026-12-10T22:01:04+06:00",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1902",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-X",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 4,
+    "received_at": "2026-12-10T22:02:02+06:00",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-X",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 5,
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1902",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1902",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-X",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-DV-1"
+    ],
+    "actions": [],
+    "balance_after": 500000,
+    "facts": {
+     "f.dev_fail_30m": 3,
+     "f.failed_25m": 1,
+     "f.failed_logins_20m": 1,
+     "f.failed_logins_60m": 1,
+     "f.failed_logins_30m": 1,
+     "f.dev_big_60m": 0,
+     "f.cust_amt_60m": 0
+    },
+    "explanation": "DECLINE by R-DV-1 (ACCOUNT_TAKEOVER); facts: f.dev_fail_30m=3, f.failed_25m=1, f.failed_logins_20m=1, f.failed_logins_60m=1, f.failed_logins_30m=1, f.dev_big_60m=0, f.cust_amt_60m=0."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 6,
+    "received_at": "2026-12-10T22:24:03+06:00",
+    "ts": "2026-12-10T22:24:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1901",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-Y",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-DV-2"
+    ],
+    "actions": [],
+    "balance_after": 499900,
+    "facts": {
+     "f.dev_fail_30m": 0,
+     "f.failed_25m": 2,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 2,
+     "f.failed_logins_30m": 2,
+     "f.dev_big_60m": 0,
+     "f.cust_amt_60m": 0
+    },
+    "explanation": "HOLD by R-DV-2 (ACCOUNT_TAKEOVER); facts: f.dev_fail_30m=0, f.failed_25m=2, f.failed_logins_20m=0, f.failed_logins_60m=2, f.failed_logins_30m=2, f.dev_big_60m=0, f.cust_amt_60m=0."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 7,
+    "received_at": "2026-12-10T22:26:01+06:00",
+    "ts": "2026-12-10T22:26:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1901",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-Y",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 499800,
+    "facts": {
+     "f.dev_fail_30m": 0,
+     "f.failed_25m": 1,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 2,
+     "f.failed_logins_30m": 2,
+     "f.dev_big_60m": 0,
+     "f.cust_amt_60m": 100
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.dev_fail_30m=0, f.failed_25m=1, f.failed_logins_20m=0, f.failed_logins_60m=2, f.failed_logins_30m=2, f.dev_big_60m=0, f.cust_amt_60m=100."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 8,
+    "received_at": "2026-12-10T22:30:04+06:00",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1902",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-Z",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 9,
+    "received_at": "2026-12-10T22:31:02+06:00",
+    "ts": "2026-12-10T22:31:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1902",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-Z",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 10,
+    "received_at": "2026-12-10T22:32:00+06:00",
+    "ts": "2026-12-10T22:32:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1902",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-Z",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 11,
+    "received_at": "2026-12-10T22:33:03+06:00",
+    "ts": "2026-12-10T22:33:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-1902",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-Z",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 12,
+    "received_at": "2026-12-10T23:02:01+06:00",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1902",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1902",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-Z",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 499900,
+    "facts": {
+     "f.dev_fail_30m": 2,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 4,
+     "f.failed_logins_30m": 2,
+     "f.dev_big_60m": 0,
+     "f.cust_amt_60m": 100
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.dev_fail_30m=2, f.failed_25m=0, f.failed_logins_20m=0, f.failed_logins_60m=4, f.failed_logins_30m=2, f.dev_big_60m=0, f.cust_amt_60m=100."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 13,
+    "received_at": "2026-12-10T23:04:04+06:00",
+    "ts": "2026-12-10T23:04:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1902",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1902",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-Z",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-DV-3"
+    ],
+    "actions": [],
+    "balance_after": 499800,
+    "facts": {
+     "f.dev_fail_30m": 0,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 4,
+     "f.failed_logins_30m": 0,
+     "f.dev_big_60m": 0,
+     "f.cust_amt_60m": 100
+    },
+    "explanation": "HOLD by R-DV-3 (ACCOUNT_TAKEOVER); facts: f.dev_fail_30m=0, f.failed_25m=0, f.failed_logins_20m=0, f.failed_logins_60m=4, f.failed_logins_30m=0, f.dev_big_60m=0, f.cust_amt_60m=100."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 14,
+    "received_at": "2026-12-10T23:10:02+06:00",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1901",
+    "amount": 10000,
+    "rail": "NPSB",
+    "device_id": "D-BIG",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 489800,
+    "facts": {
+     "f.dev_fail_30m": 0,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 0,
+     "f.failed_logins_30m": 0,
+     "f.dev_big_60m": 0,
+     "f.cust_amt_60m": 200
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.dev_fail_30m=0, f.failed_25m=0, f.failed_logins_20m=0, f.failed_logins_60m=0, f.failed_logins_30m=0, f.dev_big_60m=0, f.cust_amt_60m=200."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 15,
+    "received_at": "2026-12-10T23:11:00+06:00",
+    "ts": "2026-12-10T23:11:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1901",
+    "amount": 9999,
+    "rail": "NPSB",
+    "device_id": "D-BIG",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 479801,
+    "facts": {
+     "f.dev_fail_30m": 0,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 0,
+     "f.failed_logins_30m": 0,
+     "f.dev_big_60m": 1,
+     "f.cust_amt_60m": 10200
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.dev_fail_30m=0, f.failed_25m=0, f.failed_logins_20m=0, f.failed_logins_60m=0, f.failed_logins_30m=0, f.dev_big_60m=1, f.cust_amt_60m=10200."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 16,
+    "received_at": "2026-12-10T23:12:03+06:00",
+    "ts": "2026-12-10T23:12:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1901",
+    "amount": 15000,
+    "rail": "NPSB",
+    "device_id": "D-BIG",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 464801,
+    "facts": {
+     "f.dev_fail_30m": 0,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 0,
+     "f.failed_logins_30m": 0,
+     "f.dev_big_60m": 1,
+     "f.cust_amt_60m": 20199
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.dev_fail_30m=0, f.failed_25m=0, f.failed_logins_20m=0, f.failed_logins_60m=0, f.failed_logins_30m=0, f.dev_big_60m=1, f.cust_amt_60m=20199."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 17,
+    "received_at": "2026-12-10T23:13:01+06:00",
+    "ts": "2026-12-10T23:13:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1901",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-BIG",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-DV-4"
+    ],
+    "actions": [],
+    "balance_after": 464801,
+    "facts": {
+     "f.dev_fail_30m": 0,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 0,
+     "f.failed_logins_30m": 0,
+     "f.dev_big_60m": 2,
+     "f.cust_amt_60m": 35199
+    },
+    "explanation": "DECLINE by R-DV-4 (MULE_ACTIVITY); facts: f.dev_fail_30m=0, f.failed_25m=0, f.failed_logins_20m=0, f.failed_logins_60m=0, f.failed_logins_30m=0, f.dev_big_60m=2, f.cust_amt_60m=35199."
+   },
+   "tags": [
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 18,
+    "received_at": "2026-12-10T23:14:04+06:00",
+    "ts": "2026-12-10T23:14:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1901",
+    "amount": 100,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-DV-5"
+    ],
+    "actions": [],
+    "balance_after": 464701,
+    "facts": {
+     "f.dev_fail_30m": null,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 0,
+     "f.failed_logins_30m": 0,
+     "f.dev_big_60m": null,
+     "f.cust_amt_60m": 35299
+    },
+    "explanation": "HOLD by R-DV-5 (MULE_ACTIVITY); facts: f.dev_fail_30m=null, f.failed_25m=0, f.failed_logins_20m=0, f.failed_logins_60m=0, f.failed_logins_30m=0, f.dev_big_60m=null, f.cust_amt_60m=35299."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 19,
+    "received_at": "2026-12-10T23:15:02+06:00",
+    "ts": "2026-12-10T23:15:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-1901",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-1901",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-OTHER",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-DV-5"
+    ],
+    "actions": [],
+    "balance_after": 464601,
+    "facts": {
+     "f.dev_fail_30m": 0,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.failed_logins_60m": 0,
+     "f.failed_logins_30m": 0,
+     "f.dev_big_60m": 0,
+     "f.cust_amt_60m": 35299
+    },
+    "explanation": "HOLD by R-DV-5 (MULE_ACTIVITY); facts: f.dev_fail_30m=0, f.failed_25m=0, f.failed_logins_20m=0, f.failed_logins_60m=0, f.failed_logins_30m=0, f.dev_big_60m=0, f.cust_amt_60m=35299."
+   },
+   "tags": [
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N18",
+    "seq": 20,
+    "received_at": "2026-12-10T23:30:00+06:00",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "facts",
+    "rule_engine",
+    "sequential"
+   ]
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (DV-1)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-DV-1",
+     "priority": 10,
+     "enabled": true,
+     "text": "Decline it as an account takeover when the number of earlier failed logins on this same device in the 30 minutes before this one is 3 or more, and don't check any further rules.",
+     "when": {
+      "fact": "f.dev_fail_30m",
+      "op": "gte",
+      "value": 3
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-DV-2",
+     "priority": 20,
+     "enabled": true,
+     "text": "Hold it for the analysts as an account takeover if the customer failed to log in 2 or more times in the 25 minutes before this event and failed to log in fewer than 2 times in the 20 minutes before this event, and don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.failed_25m",
+        "op": "gte",
+        "value": 2
+       },
+       {
+        "fact": "f.failed_logins_20m",
+        "op": "lt",
+        "value": 2
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-DV-3",
+     "priority": 30,
+     "enabled": true,
+     "text": "Hold it for the analysts as an account takeover when the customer failed to log in at least 4 times in the 60 minutes before this event and it is not the case that the customer failed to log in 1 or more times in the 30 minutes before this event. Don't check any further rules.",
+     "when": {
+      "all": [
+       {
+        "fact": "f.failed_logins_60m",
+        "op": "gte",
+        "value": 4
+       },
+       {
+        "not": {
+         "fact": "f.failed_logins_30m",
+         "op": "gte",
+         "value": 1
+        }
+       }
+      ]
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-DV-4",
+     "priority": 40,
+     "enabled": true,
+     "text": "Decline it as mule activity when the number of earlier transfers or MFS cash-outs of 10000 Taka or more made from this same device in the 60 minutes before this one is at least 2, and don't check any further rules.",
+     "when": {
+      "fact": "f.dev_big_60m",
+      "op": "gte",
+      "value": 2
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-DV-5",
+     "priority": 50,
+     "enabled": true,
+     "text": "Hold it for the analysts as mule activity when the total amount of this customer's earlier transfers and logins in the 60 minutes before this one is 30000 Taka or more, and don't check any further rules.",
+     "when": {
+      "fact": "f.cust_amt_60m",
+      "op": "gte",
+      "value": 30000
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    }
+   ]
+  }
+ }
+}

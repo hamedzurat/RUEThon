@@ -1,0 +1,3085 @@
+{
+ "night": "N07",
+ "title": "Rush hour: bursts of ~30 concurrent requests on the same accounts",
+ "purpose": [
+  "30 requests fired within ~200 ms in random order; answers must equal seq-order processing",
+  "balance races: payments past the available balance must be declined in seq order",
+  "INTERNAL credit in the middle of a burst funds later payments of the receiver",
+  "hold capacity (3/h) runs out inside a burst",
+  "duplicates fired inside the burst"
+ ],
+ "session_ids": [
+  "T-N07"
+ ],
+ "gap_timeout_ms": 1500,
+ "dropped_seqs": [],
+ "multi_match_events": 0,
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 1,
+    "received_at": "2026-12-10T22:00:03+06:00",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "type": "SESSION_START",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 3,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-801",
+       "customer_id": "C-801",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-802",
+       "customer_id": "C-802",
+       "balance": 5000
+      },
+      {
+       "account_id": "A-803",
+       "customer_id": "C-803",
+       "balance": 0
+      }
+     ],
+     "rules": {
+      "version": "C-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-SUM-01",
+        "priority": 10,
+        "enabled": true,
+        "text": "Decline it as mule activity when the total amount of this account's outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, counting this one too, is more than 80000 Taka, and don't check any further rules."
+       },
+       {
+        "id": "R-VEL-02",
+        "priority": 20,
+        "enabled": true,
+        "text": "If this account already made 5 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as card testing, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "concurrency",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 23,
+    "received_at": "2026-12-10T22:15:19+06:00",
+    "ts": "2026-12-10T22:15:15+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 1021,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 1943,
+    "facts": {
+     "f.out_sum_30m_inc": 6057,
+     "f.out_count_10m": 5
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=6057, f.out_count_10m=5."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 0
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 7,
+    "received_at": "2026-12-10T22:11:16+06:00",
+    "ts": "2026-12-10T22:11:15+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 3005,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-81",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 85934,
+    "facts": {
+     "f.out_sum_30m_inc": 14066,
+     "f.out_count_10m": 3
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=14066, f.out_count_10m=3."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 6
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 17,
+    "received_at": "2026-12-10T22:13:46+06:00",
+    "ts": "2026-12-10T22:13:45+06:00",
+    "type": "SALARY_CREDIT",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 3000,
+    "source": "Byte City Garments Ltd"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 3982,
+    "explanation": "APPROVE: incoming SALARY_CREDIT of 3000 credited."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 0,
+   "send_offset_ms": 12
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 31,
+    "received_at": "2026-12-10T22:17:18+06:00",
+    "ts": "2026-12-10T22:17:15+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 3029,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-81",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 20557,
+    "facts": {
+     "f.out_sum_30m_inc": 79443,
+     "f.out_count_10m": 18
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=79443, f.out_count_10m=18."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 18
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 9,
+    "received_at": "2026-12-10T22:11:47+06:00",
+    "ts": "2026-12-10T22:11:45+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 15000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-803",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-02-02"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 70934,
+    "facts": {
+     "f.out_sum_30m_inc": 29066,
+     "f.out_count_10m": 4
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=29066, f.out_count_10m=4."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 24
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 30,
+    "received_at": "2026-12-10T22:17:00+06:00",
+    "ts": "2026-12-10T22:17:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 4280,
+    "card_id": "CARD-801",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 23586,
+    "facts": {
+     "f.out_sum_30m_inc": 76414,
+     "f.out_count_10m": 17
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=76414, f.out_count_10m=17."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 30
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 11,
+    "received_at": "2026-12-10T22:12:18+06:00",
+    "ts": "2026-12-10T22:12:15+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 1009,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 982,
+    "facts": {
+     "f.out_sum_30m_inc": 4018,
+     "f.out_count_10m": 3
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=4018, f.out_count_10m=3."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 36
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 2,
+    "received_at": "2026-12-10T22:10:01+06:00",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 4000,
+    "facts": {
+     "f.out_sum_30m_inc": 1000,
+     "f.out_count_10m": 0
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=1000, f.out_count_10m=0."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 42
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 15,
+    "received_at": "2026-12-10T22:13:15+06:00",
+    "ts": "2026-12-10T22:13:15+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 3013,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-81",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 56730,
+    "facts": {
+     "f.out_sum_30m_inc": 43270,
+     "f.out_count_10m": 8
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=43270, f.out_count_10m=8."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 48
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 10,
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 4080,
+    "card_id": "CARD-801",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 66854,
+    "facts": {
+     "f.out_sum_30m_inc": 33146,
+     "f.out_count_10m": 5
+    },
+    "explanation": "HOLD by R-VEL-02 (CARD_TESTING); facts: f.out_sum_30m_inc=33146, f.out_count_10m=5."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 54
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 29,
+    "received_at": "2026-12-10T22:16:47+06:00",
+    "ts": "2026-12-10T22:16:45+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-803",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-803",
+    "amount": 5000,
+    "card_id": "CARD-803",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "f.out_sum_30m_inc": 15000,
+     "f.out_count_10m": 2
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=15000, f.out_count_10m=2."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 60
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 24,
+    "received_at": "2026-12-10T22:15:32+06:00",
+    "ts": "2026-12-10T22:15:30+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 4220,
+    "card_id": "CARD-801",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 38174,
+    "facts": {
+     "f.out_sum_30m_inc": 61826,
+     "f.out_count_10m": 13
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=61826, f.out_count_10m=13."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 66
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 28,
+    "received_at": "2026-12-10T22:16:34+06:00",
+    "ts": "2026-12-10T22:16:30+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 4260,
+    "card_id": "CARD-801",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 27866,
+    "facts": {
+     "f.out_sum_30m_inc": 72134,
+     "f.out_count_10m": 16
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=72134, f.out_count_10m=16."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 72
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 16,
+    "received_at": "2026-12-10T22:13:33+06:00",
+    "ts": "2026-12-10T22:13:30+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 4140,
+    "card_id": "CARD-801",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 52590,
+    "facts": {
+     "f.out_sum_30m_inc": 47410,
+     "f.out_count_10m": 9
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=47410, f.out_count_10m=9."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 78
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 25,
+    "received_at": "2026-12-10T22:15:45+06:00",
+    "ts": "2026-12-10T22:15:45+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 3023,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-83",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 35151,
+    "facts": {
+     "f.out_sum_30m_inc": 64849,
+     "f.out_count_10m": 14
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=64849, f.out_count_10m=14."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 84
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 26,
+    "received_at": "2026-12-10T22:16:03+06:00",
+    "ts": "2026-12-10T22:16:00+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 1024,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 919,
+    "facts": {
+     "f.out_sum_30m_inc": 7081,
+     "f.out_count_10m": 6
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=7081, f.out_count_10m=6."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 90
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 21,
+    "received_at": "2026-12-10T22:14:48+06:00",
+    "ts": "2026-12-10T22:14:45+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 3019,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-83",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 42394,
+    "facts": {
+     "f.out_sum_30m_inc": 57606,
+     "f.out_count_10m": 12
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=57606, f.out_count_10m=12."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 96
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 8,
+    "received_at": "2026-12-10T22:11:34+06:00",
+    "ts": "2026-12-10T22:11:30+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 1006,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1991,
+    "facts": {
+     "f.out_sum_30m_inc": 3009,
+     "f.out_count_10m": 2
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=3009, f.out_count_10m=2."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 102
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 18,
+    "received_at": "2026-12-10T22:14:04+06:00",
+    "ts": "2026-12-10T22:14:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 4160,
+    "card_id": "CARD-801",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 48430,
+    "facts": {
+     "f.out_sum_30m_inc": 51570,
+     "f.out_count_10m": 10
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=51570, f.out_count_10m=10."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 108
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 27,
+    "received_at": "2026-12-10T22:16:16+06:00",
+    "ts": "2026-12-10T22:16:15+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 3025,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-81",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 32126,
+    "facts": {
+     "f.out_sum_30m_inc": 67874,
+     "f.out_count_10m": 15
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=67874, f.out_count_10m=15."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 114
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 20,
+    "received_at": "2026-12-10T22:14:30+06:00",
+    "ts": "2026-12-10T22:14:30+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 1018,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2964,
+    "facts": {
+     "f.out_sum_30m_inc": 5036,
+     "f.out_count_10m": 4
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=5036, f.out_count_10m=4."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 120
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 13,
+    "received_at": "2026-12-10T22:12:49+06:00",
+    "ts": "2026-12-10T22:12:45+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 3011,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-83",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 59743,
+    "facts": {
+     "f.out_sum_30m_inc": 40257,
+     "f.out_count_10m": 7
+    },
+    "explanation": "HOLD by R-VEL-02 (CARD_TESTING); facts: f.out_sum_30m_inc=40257, f.out_count_10m=7."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 126
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 5,
+    "received_at": "2026-12-10T22:10:45+06:00",
+    "ts": "2026-12-10T22:10:45+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 1003,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2997,
+    "facts": {
+     "f.out_sum_30m_inc": 2003,
+     "f.out_count_10m": 1
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=2003, f.out_count_10m=1."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 132
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 19,
+    "received_at": "2026-12-10T22:14:17+06:00",
+    "ts": "2026-12-10T22:14:15+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 3017,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-81",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 45413,
+    "facts": {
+     "f.out_sum_30m_inc": 54587,
+     "f.out_count_10m": 11
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=54587, f.out_count_10m=11."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 138
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 4,
+    "received_at": "2026-12-10T22:10:32+06:00",
+    "ts": "2026-12-10T22:10:30+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 4020,
+    "card_id": "CARD-801",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 92979,
+    "facts": {
+     "f.out_sum_30m_inc": 7021,
+     "f.out_count_10m": 1
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=7021, f.out_count_10m=1."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 144
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 3,
+    "received_at": "2026-12-10T22:10:19+06:00",
+    "ts": "2026-12-10T22:10:15+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 3001,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-81",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 96999,
+    "facts": {
+     "f.out_sum_30m_inc": 3001,
+     "f.out_count_10m": 0
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=3001, f.out_count_10m=0."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 150
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 22,
+    "received_at": "2026-12-10T22:15:01+06:00",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-803",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-803",
+    "amount": 5000,
+    "card_id": "CARD-803",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5000,
+    "facts": {
+     "f.out_sum_30m_inc": 10000,
+     "f.out_count_10m": 1
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=10000, f.out_count_10m=1."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 156
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 14,
+    "received_at": "2026-12-10T22:13:02+06:00",
+    "ts": "2026-12-10T22:13:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-803",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-803",
+    "amount": 5000,
+    "card_id": "CARD-803",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 10000,
+    "facts": {
+     "f.out_sum_30m_inc": 5000,
+     "f.out_count_10m": 0
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=5000, f.out_count_10m=0."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 162
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 6,
+    "received_at": "2026-12-10T22:11:03+06:00",
+    "ts": "2026-12-10T22:11:00+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 4040,
+    "card_id": "CARD-801",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 88939,
+    "facts": {
+     "f.out_sum_30m_inc": 11061,
+     "f.out_count_10m": 2
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=11061, f.out_count_10m=2."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 168
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 12,
+    "received_at": "2026-12-10T22:12:31+06:00",
+    "ts": "2026-12-10T22:12:30+06:00",
+    "type": "CARD_TXN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 4100,
+    "card_id": "CARD-801",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 62754,
+    "facts": {
+     "f.out_sum_30m_inc": 37246,
+     "f.out_count_10m": 6
+    },
+    "explanation": "HOLD by R-VEL-02 (CARD_TESTING); facts: f.out_sum_30m_inc=37246, f.out_count_10m=6."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 174
+  },
+  {
+   "wave": "dup",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 5,
+    "received_at": "2026-12-10T22:10:45+06:00",
+    "ts": "2026-12-10T22:10:45+06:00",
+    "type": "BILL_PAY",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 1003,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2997,
+    "facts": {
+     "f.out_sum_30m_inc": 2003,
+     "f.out_count_10m": 1
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=2003, f.out_count_10m=1."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "idempotency",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 0,
+   "send_offset_ms": 180
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 32,
+    "received_at": "2026-12-10T22:20:01+06:00",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "type": "LOGIN",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "device_id": "D-8",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "concurrency",
+    "sequential"
+   ]
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 46,
+    "received_at": "2026-12-10T22:42:13+06:00",
+    "ts": "2026-12-10T22:42:10+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2513,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 15533,
+    "facts": {
+     "f.out_sum_30m_inc": 66349,
+     "f.out_count_10m": 7
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=66349, f.out_count_10m=7."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 0
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 56,
+    "received_at": "2026-12-10T22:43:53+06:00",
+    "ts": "2026-12-10T22:43:50+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2523,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 422,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 6
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 54,
+    "received_at": "2026-12-10T22:43:32+06:00",
+    "ts": "2026-12-10T22:43:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2521,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 2944,
+    "facts": {
+     "f.out_sum_30m_inc": 68814,
+     "f.out_count_10m": 12
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=68814, f.out_count_10m=12."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 12
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 36,
+    "received_at": "2026-12-10T22:40:33+06:00",
+    "ts": "2026-12-10T22:40:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2503,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-SUM-01"
+    ],
+    "actions": [],
+    "balance_after": 20557,
+    "facts": {
+     "f.out_sum_30m_inc": 83948,
+     "f.out_count_10m": 2
+    },
+    "explanation": "DECLINE by R-SUM-01 (MULE_ACTIVITY); facts: f.out_sum_30m_inc=83948, f.out_count_10m=2."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 18
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 52,
+    "received_at": "2026-12-10T22:43:11+06:00",
+    "ts": "2026-12-10T22:43:10+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2519,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 5465,
+    "facts": {
+     "f.out_sum_30m_inc": 69306,
+     "f.out_count_10m": 11
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=69306, f.out_count_10m=11."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 24
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 41,
+    "received_at": "2026-12-10T22:41:23+06:00",
+    "ts": "2026-12-10T22:41:20+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-803",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-803",
+    "amount": 1000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-801",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-02-02"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 30
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 33,
+    "received_at": "2026-12-10T22:40:04+06:00",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 500,
+    "agent_id": "AG-0",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 419,
+    "facts": {
+     "f.out_sum_30m_inc": 7581,
+     "f.out_count_10m": 0
+    },
+    "explanation": "APPROVE by default (NONE); facts: f.out_sum_30m_inc=7581, f.out_count_10m=0."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 36
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 44,
+    "received_at": "2026-12-10T22:41:52+06:00",
+    "ts": "2026-12-10T22:41:50+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2511,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 18046,
+    "facts": {
+     "f.out_sum_30m_inc": 67916,
+     "f.out_count_10m": 6
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=67916, f.out_count_10m=6."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 42
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 37,
+    "received_at": "2026-12-10T22:40:41+06:00",
+    "ts": "2026-12-10T22:40:40+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-803",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-803",
+    "amount": 1000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-801",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-02-02"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 48
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 40,
+    "received_at": "2026-12-10T22:41:10+06:00",
+    "ts": "2026-12-10T22:41:10+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2507,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-SUM-01"
+    ],
+    "actions": [],
+    "balance_after": 20557,
+    "facts": {
+     "f.out_sum_30m_inc": 80901,
+     "f.out_count_10m": 4
+    },
+    "explanation": "DECLINE by R-SUM-01 (MULE_ACTIVITY); facts: f.out_sum_30m_inc=80901, f.out_count_10m=4."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 54
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 34,
+    "received_at": "2026-12-10T22:40:12+06:00",
+    "ts": "2026-12-10T22:40:10+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2501,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-SUM-01"
+    ],
+    "actions": [],
+    "balance_after": 20557,
+    "facts": {
+     "f.out_sum_30m_inc": 81944,
+     "f.out_count_10m": 0
+    },
+    "explanation": "DECLINE by R-SUM-01 (MULE_ACTIVITY); facts: f.out_sum_30m_inc=81944, f.out_count_10m=0."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 60
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 35,
+    "received_at": "2026-12-10T22:40:20+06:00",
+    "ts": "2026-12-10T22:40:20+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2502,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-SUM-01"
+    ],
+    "actions": [],
+    "balance_after": 20557,
+    "facts": {
+     "f.out_sum_30m_inc": 81445,
+     "f.out_count_10m": 1
+    },
+    "explanation": "DECLINE by R-SUM-01 (MULE_ACTIVITY); facts: f.out_sum_30m_inc=81445, f.out_count_10m=1."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 66
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 45,
+    "received_at": "2026-12-10T22:42:00+06:00",
+    "ts": "2026-12-10T22:42:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-803",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-803",
+    "amount": 1000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-801",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-02-02"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 72
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 42,
+    "received_at": "2026-12-10T22:41:31+06:00",
+    "ts": "2026-12-10T22:41:30+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2509,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-SUM-01"
+    ],
+    "actions": [],
+    "balance_after": 20557,
+    "facts": {
+     "f.out_sum_30m_inc": 80405,
+     "f.out_count_10m": 5
+    },
+    "explanation": "DECLINE by R-SUM-01 (MULE_ACTIVITY); facts: f.out_sum_30m_inc=80405, f.out_count_10m=5."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 78
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 43,
+    "received_at": "2026-12-10T22:41:44+06:00",
+    "ts": "2026-12-10T22:41:40+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 510,
+    "agent_id": "AG-10",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 419,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 84
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 48,
+    "received_at": "2026-12-10T22:42:34+06:00",
+    "ts": "2026-12-10T22:42:30+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 515,
+    "agent_id": "AG-15",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 419,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 90
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 53,
+    "received_at": "2026-12-10T22:43:24+06:00",
+    "ts": "2026-12-10T22:43:20+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 520,
+    "agent_id": "AG-20",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 419,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 96
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 38,
+    "received_at": "2026-12-10T22:40:54+06:00",
+    "ts": "2026-12-10T22:40:50+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 505,
+    "agent_id": "AG-5",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 419,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 102
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 39,
+    "received_at": "2026-12-10T22:41:02+06:00",
+    "ts": "2026-12-10T22:41:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2506,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "R-SUM-01"
+    ],
+    "actions": [],
+    "balance_after": 20557,
+    "facts": {
+     "f.out_sum_30m_inc": 82434,
+     "f.out_count_10m": 3
+    },
+    "explanation": "DECLINE by R-SUM-01 (MULE_ACTIVITY); facts: f.out_sum_30m_inc=82434, f.out_count_10m=3."
+   },
+   "tags": [
+    "concurrency",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 108
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 51,
+    "received_at": "2026-12-10T22:43:03+06:00",
+    "ts": "2026-12-10T22:43:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2518,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 7984,
+    "facts": {
+     "f.out_sum_30m_inc": 66787,
+     "f.out_count_10m": 10
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=66787, f.out_count_10m=10."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 114
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 49,
+    "received_at": "2026-12-10T22:42:42+06:00",
+    "ts": "2026-12-10T22:42:40+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-803",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-803",
+    "amount": 1000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-801",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-02-02"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 120
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 55,
+    "received_at": "2026-12-10T22:43:40+06:00",
+    "ts": "2026-12-10T22:43:40+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2522,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 422,
+    "facts": {
+     "f.out_sum_30m_inc": 67196,
+     "f.out_count_10m": 13
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=67196, f.out_count_10m=13."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 126
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 57,
+    "received_at": "2026-12-10T22:44:01+06:00",
+    "ts": "2026-12-10T22:44:00+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-803",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-803",
+    "amount": 1000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-801",
+     "bank": "Byte City Bank",
+     "name": "Payee",
+     "first_seen": "2026-02-02"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 132
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 50,
+    "received_at": "2026-12-10T22:42:50+06:00",
+    "ts": "2026-12-10T22:42:50+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2517,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 10502,
+    "facts": {
+     "f.out_sum_30m_inc": 64269,
+     "f.out_count_10m": 9
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=64269, f.out_count_10m=9."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 138
+  },
+  {
+   "wave": "burst",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 47,
+    "received_at": "2026-12-10T22:42:21+06:00",
+    "ts": "2026-12-10T22:42:20+06:00",
+    "type": "TRANSFER",
+    "customer": {
+     "id": "C-801",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-801",
+    "amount": 2514,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-80",
+     "bank": "Eastern Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "R-VEL-02"
+    ],
+    "actions": [],
+    "balance_after": 13019,
+    "facts": {
+     "f.out_sum_30m_inc": 68863,
+     "f.out_count_10m": 8
+    },
+    "explanation": "APPROVE by R-VEL-02 (HOLD_CAPACITY_EXCEEDED); facts: f.out_sum_30m_inc=68863, f.out_count_10m=8."
+   },
+   "tags": [
+    "concurrency",
+    "consequences",
+    "facts",
+    "ledger",
+    "rule_engine"
+   ],
+   "block": 1,
+   "send_offset_ms": 144
+  },
+  {
+   "wave": "dup",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 43,
+    "received_at": "2026-12-10T22:41:44+06:00",
+    "ts": "2026-12-10T22:41:40+06:00",
+    "type": "MFS_CASHOUT",
+    "customer": {
+     "id": "C-802",
+     "segment": "STUDENT",
+     "age_band": "18-25",
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "account_age_days": 1460,
+     "last_active_days": 1
+    },
+    "account_id": "A-802",
+    "amount": 510,
+    "agent_id": "AG-10",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 419,
+    "explanation": "DECLINE: available balance is lower than the amount."
+   },
+   "tags": [
+    "concurrency",
+    "idempotency",
+    "ledger"
+   ],
+   "block": 1,
+   "send_offset_ms": 150
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "T-N07",
+    "seq": 58,
+    "received_at": "2026-12-10T23:00:04+06:00",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "type": "SESSION_END"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "tags": [
+    "concurrency",
+    "sequential"
+   ]
+  }
+ ],
+ "compiled_rules": {
+  "seq 1 (C-1)": {
+   "default": {
+    "decision": "APPROVE",
+    "reason": "NONE"
+   },
+   "rules": [
+    {
+     "id": "R-SUM-01",
+     "priority": 10,
+     "enabled": true,
+     "text": "Decline it as mule activity when the total amount of this account's outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 30 minutes before this one, counting this one too, is more than 80000 Taka, and don't check any further rules.",
+     "when": {
+      "fact": "f.out_sum_30m_inc",
+      "op": "gt",
+      "value": 80000
+     },
+     "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+     },
+     "stop": true
+    },
+    {
+     "id": "R-VEL-02",
+     "priority": 20,
+     "enabled": true,
+     "text": "If this account already made 5 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as card testing, and keep checking the rest.",
+     "when": {
+      "fact": "f.out_count_10m",
+      "op": "gte",
+      "value": 5
+     },
+     "then": {
+      "decision": "HOLD",
+      "reason": "CARD_TESTING",
+      "freeze": false
+     },
+     "stop": false
+    }
+   ]
+  }
+ }
+}
